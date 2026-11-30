@@ -1,5 +1,5 @@
 package dtos;
 
-public sealed interface Request extends Message permits LoginRequestDTO, RegisterRequestDTO, LoginUsingTokenRequestDTO, GetWalletBalanceRequestDTO {
+public sealed interface Request extends Message permits CreateListingRequestDTO, GetWalletBalanceRequestDTO, LoginRequestDTO, LoginUsingTokenRequestDTO, RegisterRequestDTO, UploadListingFileRequestDTO {
     long requestId();
 }

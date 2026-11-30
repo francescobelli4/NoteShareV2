@@ -9,11 +9,30 @@ import java.util.Map;
 
 public class DemoStoreDAO implements StoreDAO {
 
+    private final Map<String, StoreListingEntity> pendingListings = new HashMap<>();
     private final Map<String, StoreListingEntity> listings = new HashMap<>();
+
+
+    @Override
+    public boolean addPendingListing(StoreListingEntity listingEntity) {
+        return pendingListings.putIfAbsent(listingEntity.id(), listingEntity) == null;
+    }
 
     @Override
     public boolean saveListing(StoreListingEntity listingEntity) {
         return listings.putIfAbsent(listingEntity.id(), listingEntity) == null;
+    }
+
+    @Override
+    public boolean savePendingListing(String listingId, byte[] file) {
+
+        StoreListingEntity pendingListing = pendingListings.get(listingId);
+
+        if (pendingListing == null) return false;
+
+        // TODO: use byte[] file :D
+
+        return saveListing(pendingListing);
     }
 
     @Override

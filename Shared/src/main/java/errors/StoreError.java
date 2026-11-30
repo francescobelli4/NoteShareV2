@@ -1,3 +1,3 @@
 package errors;
 
-public sealed interface StoreError extends ErrorCode permits CreateListingError { }
+public sealed interface StoreError extends ErrorCode permits CreateListingError, StoreServiceError { }

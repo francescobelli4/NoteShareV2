@@ -2,6 +2,7 @@ package app.network;
 
 import app.exceptions.AuthServiceException;
 import app.exceptions.ProfileServiceException;
+import app.exceptions.StoreServiceException;
 import app.services.Services;
 import dtos.*;
 
@@ -34,7 +35,6 @@ public class MessageHandler {
 
         switch (request) {
             case LoginRequestDTO loginReq -> {
-
                 try {
                     return services.authService().performLogin(loginReq, userSession);
                 } catch (AuthServiceException e) {
@@ -42,7 +42,6 @@ public class MessageHandler {
                 }
             }
             case RegisterRequestDTO registerReq -> {
-
                 try {
                     return services.authService().performRegister(registerReq, userSession);
                 } catch (AuthServiceException e) {
@@ -61,6 +60,20 @@ public class MessageHandler {
                     return services.walletService().getWalletBalance(getWalletBalanceRequestDTO, userSession);
                 } catch (ProfileServiceException e) {
                     return new ErrorResponseDTO(getWalletBalanceRequestDTO.requestId(), e.getProfileError());
+                }
+            }
+            case CreateListingRequestDTO createListingRequestDTO -> {
+                try {
+                    return services.storeService().allowSaveListing(createListingRequestDTO, userSession);
+                } catch (StoreServiceException e) {
+                    return new ErrorResponseDTO(createListingRequestDTO.requestId(), e.getStoreError());
+                }
+            }
+            case UploadListingFileRequestDTO uploadListingFileRequestDTO -> {
+                try {
+                    return services.storeService().performSaveListing(uploadListingFileRequestDTO, userSession);
+                } catch (StoreServiceException e){
+                    return new ErrorResponseDTO(uploadListingFileRequestDTO.requestId(), e.getStoreError());
                 }
             }
         }

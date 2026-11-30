@@ -150,6 +150,7 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
             }
 
             // StoreController createListing :D
+
         });
 
         navigator.showOverlay(dialog);
