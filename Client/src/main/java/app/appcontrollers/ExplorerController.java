@@ -20,6 +20,10 @@ public class ExplorerController {
         explorerModel.setSelectedItem(itemEntity);
     }
 
+    /**
+     * This function should set a new explorerMode in the explorer model to make it switch items
+     * @param explorerMode the new explorer mode
+     */
     public void setExplorerMode(ExplorerMode explorerMode) {
         explorerModel.setMode(explorerMode);
     }

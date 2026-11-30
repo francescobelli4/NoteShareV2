@@ -9,8 +9,10 @@ import app.views.GraphicController;
 import app.views.fx.FxNavigator;
 import app.views.fx.FxViewFactory;
 import app.views.fx.pages.dialog.FxDialogView;
+import errors.CreateListingError;
 import errors.LibraryError;
 import utils.LibraryRules;
+import utils.StoreRules;
 
 import java.util.Optional;
 
@@ -115,5 +117,41 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
 
     public void onDeleteButtonPressed() {
         libraryController.deleteSelectedItem();
+    }
+
+    public void onSellButtonPressed() {
+        FxDialogView dialog = factory.createFxDialogView();
+        DialogSpecs dialogSpecs = new DialogSpecs();
+
+        dialogSpecs.addTextField("listing_name", Locales.get("dialog.listing_name"));
+        dialogSpecs.addNumberField("listing_price", Locales.get("dialog.listing_price"), StoreRules.PRICE_MAX);
+
+        dialog.populate(Locales.get("dialog.create_listing"), dialogSpecs, output -> {
+
+            String listingName = output.get("listing_name");
+            int listingPrice = -1;
+
+            try {
+                listingPrice = Integer.parseInt(output.get("listing_price"));
+            } catch (NumberFormatException _) {
+                notificationController.showError(errorTitle, Locales.get("CreateListingError.PRICE_NOT_VALID"));
+            }
+
+            Optional<CreateListingError> listingNameError = StoreRules.isNameValid(listingName);
+            if (listingNameError.isPresent()) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(listingNameError.get()));
+                return;
+            }
+
+            Optional<CreateListingError> listingPriceError = StoreRules.isPriceValid(listingPrice);
+            if (listingPriceError.isPresent()) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(listingPriceError.get()));
+                return;
+            }
+
+            // StoreController createListing :D
+        });
+
+        navigator.showOverlay(dialog);
     }
 }

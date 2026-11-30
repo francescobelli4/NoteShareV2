@@ -40,7 +40,7 @@
                   <Insets bottom="24" left="16" right="16" top="24" />
               </padding>
               <Button fx:id="yourNotesButton" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="%your_notes" />
-              <Button fx:id="exploreButton" maxWidth="Infinity" styleClass="nav-button" text="%explore" visible="false" managed="false" />
+              <Button fx:id="storeButton" maxWidth="Infinity" styleClass="nav-button" text="%store" visible="false" managed="false" />
               <Button fx:id="sharedNotesButton" maxWidth="Infinity" styleClass="nav-button" text="%shared_notes" visible="false" managed="false" />
           </VBox>
          <Region VBox.vgrow="ALWAYS" />
@@ -72,7 +72,7 @@
     <StackPane styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">
       <VBox StackPane.alignment="TOP_LEFT">
          <children>
-              <Label styleClass="page-title" text="%your_notes">
+              <Label fx:id="pageTitle" styleClass="page-title" text="%your_notes">
                   <padding>
                       <Insets left="40" top="32" />
                   </padding>

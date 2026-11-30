@@ -10,6 +10,7 @@ import app.views.fx.graphiccontrollers.home.explorer.FxExplorerController;
 import app.views.fx.graphiccontrollers.home.FxHomeViewController;
 import app.views.fx.graphiccontrollers.home.FxUserBoxController;
 import app.views.fx.graphiccontrollers.home.explorer.FxLibraryExplorerTopBarController;
+import app.views.fx.graphiccontrollers.home.explorer.FxStoreExplorerTopBarController;
 import app.views.fx.graphiccontrollers.notification.FxNotificationController;
 import app.views.fx.graphiccontrollers.viewer.FxViewerController;
 import app.views.fx.pages.auth.FxAuthLoginView;
@@ -20,6 +21,7 @@ import app.views.fx.pages.home.explorer.FxExplorerView;
 import app.views.fx.pages.home.FxHomeView;
 import app.views.fx.pages.home.FxUserBoxView;
 import app.views.fx.pages.home.explorer.FxLibraryExplorerTopBarView;
+import app.views.fx.pages.home.explorer.FxStoreExplorerTopBarView;
 import app.views.fx.pages.notification.FxNotificationView;
 import app.views.fx.pages.viewer.FxViewerView;
 
@@ -65,12 +67,17 @@ public class FxViewFactory {
 
     public FxExplorerView createFxExplorerView() {
         FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), navigator, this);
-        return new FxExplorerView(graphicsController, models.explorerModel(), this::createFxLibraryExplorerTopBarView);
+        return new FxExplorerView(graphicsController, models.explorerModel(), this::createFxLibraryExplorerTopBarView, this::createFxStoreExplorerTopBarView);
     }
 
     public FxLibraryExplorerTopBarView createFxLibraryExplorerTopBarView() {
         FxLibraryExplorerTopBarController graphicsController = new FxLibraryExplorerTopBarController(appControllers.libraryController(), appControllers.notificationController(), this, navigator);
         return new FxLibraryExplorerTopBarView(graphicsController, models.libraryModel(), models.userModel(), models.explorerModel());
+    }
+
+    public FxStoreExplorerTopBarView createFxStoreExplorerTopBarView() {
+        FxStoreExplorerTopBarController graphicsController = new FxStoreExplorerTopBarController();
+        return new FxStoreExplorerTopBarView(graphicsController);
     }
 
     public FxNotificationView createFxNotificationView() {

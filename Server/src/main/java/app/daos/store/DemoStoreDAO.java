@@ -1,0 +1,47 @@
+package app.daos.store;
+
+import app.entities.StoreListingEntity;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class DemoStoreDAO implements StoreDAO {
+
+    private final Map<String, StoreListingEntity> listings = new HashMap<>();
+
+    @Override
+    public boolean saveListing(StoreListingEntity listingEntity) {
+        return listings.putIfAbsent(listingEntity.id(), listingEntity) == null;
+    }
+
+    @Override
+    public StoreListingEntity findListingById(String listingId) {
+        return listings.get(listingId);
+    }
+
+    @Override
+    public List<StoreListingEntity> findListingByName(String listingName) {
+
+        List<StoreListingEntity> foundListings = new ArrayList<>();
+
+        listings.forEach((_, listing) -> {
+            if (listing.name().toLowerCase().contains(listingName.toLowerCase())) foundListings.add(listing);
+        });
+
+        return List.copyOf(foundListings);
+    }
+
+    @Override
+    public List<StoreListingEntity> findListingBySeller(String sellerUsername) {
+
+        List<StoreListingEntity> foundListings = new ArrayList<>();
+
+        listings.forEach((_, listing) -> {
+            if (listing.sellerUsername().toLowerCase().contains(sellerUsername.toLowerCase())) foundListings.add(listing);
+        });
+
+        return List.copyOf(foundListings);
+    }
+}

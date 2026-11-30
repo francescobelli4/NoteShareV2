@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 public class FxExplorerView extends FxView<FxExplorerController> implements ExplorerModelListener {
 
     private final Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier;
+    private final Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier;
     private FxView<?> topBarView;
 
     @FXML
@@ -36,10 +37,14 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     private final ExplorerModel explorerModel;
     private final Map<ExplorerItemEntity, FxExplorerItem> items = new HashMap<>();
 
-    public FxExplorerView(FxExplorerController controller, ExplorerModel explorerModel, Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier) {
+    public FxExplorerView(FxExplorerController controller, ExplorerModel explorerModel,
+            Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier,
+            Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier)
+    {
         super(controller);
         this.explorerModel = explorerModel;
         this.libraryExplorerTopBarViewSupplier = libraryExplorerTopBarViewSupplier;
+        this.storeExplorerTopBarViewSupplier = storeExplorerTopBarViewSupplier;
     }
 
     @Override
@@ -102,7 +107,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
 
             switch (mode) {
                 case LIBRARY -> controller.onLibraryModeSet();
-                case STORE -> controller.onExplorerModeSet();
+                case STORE -> controller.onStoreModeSet();
                 default -> {
                     // No-op
                 }
@@ -122,11 +127,10 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     }
 
     private void updateTopBar(ExplorerMode mode) {
-
-        if (Objects.requireNonNull(mode) == ExplorerMode.LIBRARY) {
-            setTopBar(libraryExplorerTopBarViewSupplier.get());
-        } else {
-            clearTopBar();
+        switch (mode) {
+            case LIBRARY -> setTopBar(libraryExplorerTopBarViewSupplier.get());
+            case STORE -> setTopBar(storeExplorerTopBarViewSupplier.get());
+            default -> clearTopBar();
         }
     }
 

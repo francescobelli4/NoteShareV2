@@ -46,7 +46,7 @@ public class FxExplorerController implements GraphicController {
         libraryController.loadLibrary();
     }
 
-    public void onExplorerModeSet() {
+    public void onStoreModeSet() {
 
     }
 }
