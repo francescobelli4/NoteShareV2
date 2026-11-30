@@ -24,13 +24,13 @@ public class DemoStoreDAO implements StoreDAO {
     }
 
     @Override
-    public boolean savePendingListing(String listingId, byte[] file) {
+    public boolean savePendingListing(String listingId) {
 
-        StoreListingEntity pendingListing = pendingListings.get(listingId);
+        StoreListingEntity pendingListing = findPendingListingById(listingId);
 
         if (pendingListing == null) return false;
 
-        // TODO: use byte[] file :D
+        pendingListings.remove(listingId);
 
         return saveListing(pendingListing);
     }
@@ -38,6 +38,11 @@ public class DemoStoreDAO implements StoreDAO {
     @Override
     public StoreListingEntity findListingById(String listingId) {
         return listings.get(listingId);
+    }
+
+    @Override
+    public StoreListingEntity findPendingListingById(String listingId) {
+        return pendingListings.get(listingId);
     }
 
     @Override

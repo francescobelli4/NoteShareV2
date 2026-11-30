@@ -10,6 +10,7 @@ import errors.StoreServiceError;
 import permissions.Permission;
 import utils.StoreRules;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -57,7 +58,12 @@ public class StoreService {
 
         if (!userSession.hasPermission(Permission.UPLOAD_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_UPLOAD_NOTES);
 
-        if (!storeDAO.savePendingListing(uploadListingFileRequestDTO.listingId(), uploadListingFileRequestDTO.listingFile())) throw new StoreServiceException(StoreServiceError.FAILURE_SAVING_LISTING);
+        StoreListingEntity pendingListing = storeDAO.findPendingListingById(uploadListingFileRequestDTO.listingId());
+        if (pendingListing == null || !Objects.equals(userSession.getUsername(), pendingListing.sellerUsername())) throw new StoreServiceException(StoreServiceError.PENDING_LISTING_NOT_FOUND);
+
+        if (!storeDAO.savePendingListing(uploadListingFileRequestDTO.listingId())) throw new StoreServiceException(StoreServiceError.FAILURE_SAVING_LISTING);
+
+        // TODO: save PDF file!!!!
 
         return new UploadListingFileResponseDTO(uploadListingFileRequestDTO.requestId());
     }

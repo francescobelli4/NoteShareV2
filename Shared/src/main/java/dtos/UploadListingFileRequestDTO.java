@@ -11,6 +11,6 @@ public record UploadListingFileRequestDTO(long requestId, String listingId, byte
 
     @Override
     public String toString() {
-        return "UploadListingFileRequestDTO[requestId=" + requestId + ", listingName=" + listingId + ", listingPrice-length = " + listingFile.length + "]";
+        return "UploadListingFileRequestDTO[requestId=" + requestId + ", listingId=" + listingId + ", listingFile-length = " + listingFile.length + "]";
     }
 }
