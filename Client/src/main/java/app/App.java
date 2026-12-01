@@ -12,6 +12,7 @@ import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
 import app.models.notemodel.NoteModel;
 import app.models.notificationmodel.NotificationModel;
+import app.models.storemodel.StoreModel;
 import app.models.usermodel.UserModel;
 import app.models.walletmodel.WalletModel;
 import app.network.ConnectionManager;
@@ -66,7 +67,8 @@ public class App {
                 new ExplorerModel(),
                 new LibraryModel(),
                 new NotificationModel(),
-                new NoteModel()
+                new NoteModel(),
+                new StoreModel()
         );
 
         AppControllers appControllers = new AppControllers(
@@ -75,7 +77,8 @@ public class App {
                 new LibraryController(models.userModel(), models.explorerModel(), models.libraryModel(), libraryDAO),
                 new NotificationController(models.notificationModel()),
                 new NotesController(models.noteModel()),
-                new ExplorerController(models.explorerModel())
+                new ExplorerController(models.explorerModel()),
+                new StoreController(models.storeModel(), models.explorerModel())
         );
 
         if (APPCONFIG.guiType() == GuiType.FX) {

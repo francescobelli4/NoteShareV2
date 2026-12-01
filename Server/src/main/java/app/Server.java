@@ -3,6 +3,8 @@ package app;
 import app.config.AppConfig;
 import app.config.Mode;
 import app.daos.DAOs;
+import app.daos.listing.DemoListingFileDAO;
+import app.daos.listing.ListingFileDAO;
 import app.daos.store.DemoStoreDAO;
 import app.daos.store.StoreDAO;
 import app.daos.user.DemoUserDAO;
@@ -46,11 +48,12 @@ public class Server {
         UserDAO userDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoUserDAO() : null;
         WalletDAO walletDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoWalletDAO() : null;
         StoreDAO storeDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoStoreDAO() : null;
-        DAOs daos = new DAOs(userDAO, walletDAO, storeDAO);
+        ListingFileDAO listingFileDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoListingFileDAO() : null;
+        DAOs daos = new DAOs(userDAO, walletDAO, storeDAO, listingFileDAO);
 
         AuthService authService = new AuthService(daos.userDAO(), daos.walletDAO());
         WalletService walletService = new WalletService(daos.walletDAO());
-        StoreService storeService = new StoreService(daos.storeDAO());
+        StoreService storeService = new StoreService(daos.storeDAO(), daos.listingFileDAO());
         Services services = new Services(authService, walletService, storeService);
 
         MessageHandler messageHandler = new MessageHandler(services);

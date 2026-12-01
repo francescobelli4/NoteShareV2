@@ -1,5 +1,6 @@
 package app.services;
 
+import app.daos.listing.ListingFileDAO;
 import app.daos.store.StoreDAO;
 import app.entities.StoreListingEntity;
 import app.exceptions.StoreServiceException;
@@ -10,16 +11,16 @@ import errors.StoreServiceError;
 import permissions.Permission;
 import utils.StoreRules;
 
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 public class StoreService {
 
     private final StoreDAO storeDAO;
+    private final ListingFileDAO listingFileDAO;
 
-    public StoreService(StoreDAO storeDAO) {
+    public StoreService(StoreDAO storeDAO, ListingFileDAO listingFileDAO) {
         this.storeDAO = storeDAO;
+        this.listingFileDAO = listingFileDAO;
     }
 
     public Response allowSaveListing(CreateListingRequestDTO createListingRequestDTO, Session userSession) throws StoreServiceException {
@@ -44,7 +45,9 @@ public class StoreService {
                 listingId,
                 createListingRequestDTO.listingName(),
                 userSession.getUsername(),
-                createListingRequestDTO.listingPrice()
+                createListingRequestDTO.listingPrice(),
+                0,
+                0
         );
 
         if (!storeDAO.addPendingListing(pendingListingEntity)) throw new StoreServiceException(StoreServiceError.PENDING_LISTING_ALREADY_EXISTS);
@@ -52,7 +55,7 @@ public class StoreService {
         return new CreateListingResponseDTO(createListingRequestDTO.requestId(), listingId);
     }
 
-    public Response performSaveListing(UploadListingFileRequestDTO uploadListingFileRequestDTO, Session userSession) {
+    public Response performSaveListing(UploadListingFileRequestDTO uploadListingFileRequestDTO, Session userSession) throws StoreServiceException {
 
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
@@ -63,16 +66,31 @@ public class StoreService {
 
         if (!storeDAO.savePendingListing(uploadListingFileRequestDTO.listingId())) throw new StoreServiceException(StoreServiceError.FAILURE_SAVING_LISTING);
 
-        // TODO: save PDF file!!!!
+        if (!listingFileDAO.saveListing(uploadListingFileRequestDTO.listingId(), uploadListingFileRequestDTO.listingFile())) {
+            storeDAO.deleteListing(uploadListingFileRequestDTO.listingId());
+            throw new StoreServiceException(StoreServiceError.FAILURE_SAVING_FILE);
+        }
 
         return new UploadListingFileResponseDTO(uploadListingFileRequestDTO.requestId());
     }
 
-    public Response performListingQueryByName() {
-        return null;
-    }
+    public Response performListingQuery(QueryListingsRequestDTO queryListingsRequestDTO, Session userSession) throws StoreServiceException {
 
-    public Response performListingQueryById() {
-        return null;
+        if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
+
+        List<StoreListingEntity> query =  storeDAO.queryListings(queryListingsRequestDTO.nameQuery(), queryListingsRequestDTO.order());
+
+        List<ListingDTO> result = new ArrayList<>();
+        query.forEach(listing -> result.add(new ListingDTO(
+                listing.id(),
+                listing.name(),
+                listing.sellerUsername(),
+                listing.price(),
+                listing.ratingsNumber(),
+                listing.ratingsSum())
+                )
+        );
+
+        return new QueryListingsResponseDTO(queryListingsRequestDTO.requestId(), result);
     }
 }

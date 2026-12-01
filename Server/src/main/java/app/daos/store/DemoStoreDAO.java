@@ -1,17 +1,19 @@
 package app.daos.store;
 
 import app.entities.StoreListingEntity;
+import utils.ListingQueryOrder;
+import utils.Utils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DemoStoreDAO implements StoreDAO {
 
-    private final Map<String, StoreListingEntity> pendingListings = new HashMap<>();
-    private final Map<String, StoreListingEntity> listings = new HashMap<>();
-
+    private final Map<String, StoreListingEntity> pendingListings = new ConcurrentHashMap<>();
+    private final Map<String, StoreListingEntity> listings = new ConcurrentHashMap<>();
 
     @Override
     public boolean addPendingListing(StoreListingEntity listingEntity) {
@@ -67,5 +69,30 @@ public class DemoStoreDAO implements StoreDAO {
         });
 
         return List.copyOf(foundListings);
+    }
+
+    @Override
+    public List<StoreListingEntity> queryListings(String nameQuery, ListingQueryOrder order) {
+
+        List<StoreListingEntity> filteredListings = listings.values().stream().toList();
+        if (nameQuery != null && nameQuery.isBlank()) {
+            filteredListings = findListingByName(nameQuery);
+        }
+
+        StoreListingEntity[] orderedArray = filteredListings.toArray(new StoreListingEntity[0]);
+        if (orderedArray.length == 0) return List.of();
+
+        switch (order) {
+            case BY_AVERAGE_RATING -> Utils.quickSort(orderedArray, StoreListingEntity::getAvgRating);
+            case BY_NUMBER_OF_RATINGS -> Utils.quickSort(orderedArray, StoreListingEntity::ratingsNumber);
+        }
+
+        return List.of(orderedArray);
+    }
+
+
+    @Override
+    public boolean deleteListing(String listingId) {
+        return listings.remove(listingId) == null;
     }
 }

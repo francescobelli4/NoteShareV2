@@ -1,7 +1,9 @@
 package app.appcontrollers;
 
 import app.beans.CreateListingBean;
+import app.beans.QueryListingsBean;
 import app.entities.LibraryNoteEntity;
+import app.entities.StoreListingEntity;
 import app.exceptions.StoreException;
 import app.models.explorermodel.ExplorerModel;
 import app.models.storemodel.StoreModel;
@@ -13,6 +15,8 @@ import errors.StoreError;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -24,6 +28,36 @@ public class StoreController {
     public StoreController(StoreModel storeModel, ExplorerModel explorerModel) {
         this.storeModel = storeModel;
         this.explorerModel = explorerModel;
+    }
+
+    public CompletableFuture<Void> performQueryListings(QueryListingsBean queryListingsBean) {
+
+        QueryListingsRequestDTO request = new QueryListingsRequestDTO(
+                ConnectionManager.nextRequestId(),
+                queryListingsBean.nameQuery(),
+                queryListingsBean.listingQueryOrder()
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case QueryListingsResponseDTO queryListingsResponseDTO -> {
+                            List<StoreListingEntity> listings = new ArrayList<>();
+                            queryListingsResponseDTO.listings().forEach(l -> listings.add(new StoreListingEntity(
+                                    l.id(),
+                                    l.name(),
+                                    l.sellerUsername(),
+                                    l.price(),
+                                    l.ratingsNumber(),
+                                    l.getAvgRating()
+                            )));
+
+                            storeModel.setListings(listings);
+                        }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
     }
 
     public CompletableFuture<Void> performCreateListing(CreateListingBean createListingBean) throws StoreException {
@@ -48,8 +82,7 @@ public class StoreController {
                         case ErrorResponseDTO error -> CompletableFuture.failedFuture(new StoreException((StoreError) error.error()));
                         default -> CompletableFuture.failedFuture(new IllegalStateException("Unexpected Response"));
                     }
-                ).thenAccept(response -> {
-
+                ).thenAccept(_ -> {
 
                 });
     }

@@ -5,6 +5,7 @@ import app.exceptions.ProfileServiceException;
 import app.exceptions.StoreServiceException;
 import app.services.Services;
 import dtos.*;
+import errors.StoreServiceError;
 
 import java.util.logging.Logger;
 
@@ -74,6 +75,13 @@ public class MessageHandler {
                     return services.storeService().performSaveListing(uploadListingFileRequestDTO, userSession);
                 } catch (StoreServiceException e){
                     return new ErrorResponseDTO(uploadListingFileRequestDTO.requestId(), e.getStoreError());
+                }
+            }
+            case QueryListingsRequestDTO queryListingsRequestDTO -> {
+                try {
+                    return services.storeService().performListingQuery(queryListingsRequestDTO, userSession);
+                } catch (StoreServiceException e) {
+                    return new ErrorResponseDTO(queryListingsRequestDTO.requestId(), e.getStoreError());
                 }
             }
         }

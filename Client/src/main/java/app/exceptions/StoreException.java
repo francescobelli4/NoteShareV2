@@ -11,7 +11,7 @@ public class StoreException extends RuntimeException {
         this.storeError = storeError;
     }
 
-    public StoreError getAuthError() {
+    public StoreError getStoreError() {
         return storeError;
     }
 }

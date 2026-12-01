@@ -2,7 +2,10 @@ package app.views.fx.graphiccontrollers.home.explorer;
 
 import app.appcontrollers.LibraryController;
 import app.appcontrollers.NotificationController;
+import app.appcontrollers.StoreController;
+import app.beans.CreateListingBean;
 import app.exceptions.LibraryException;
+import app.exceptions.StoreException;
 import app.utils.Locales;
 import app.utils.dialogs.DialogSpecs;
 import app.views.GraphicController;
@@ -19,14 +22,16 @@ import java.util.Optional;
 public class FxLibraryExplorerTopBarController implements GraphicController {
 
     private final LibraryController libraryController;
+    private final StoreController storeController;
     private final NotificationController notificationController;
     private final FxViewFactory factory;
     private final FxNavigator navigator;
 
     private final String errorTitle = Locales.get("error");
 
-    public FxLibraryExplorerTopBarController(LibraryController libraryController, NotificationController notificationController, FxViewFactory factory, FxNavigator navigator) {
+    public FxLibraryExplorerTopBarController(LibraryController libraryController, StoreController storeController, NotificationController notificationController, FxViewFactory factory, FxNavigator navigator) {
         this.libraryController = libraryController;
+        this.storeController = storeController;
         this.notificationController = notificationController;
         this.factory = factory;
         this.navigator = navigator;
@@ -149,8 +154,21 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
                 return;
             }
 
-            // StoreController createListing :D
+            CreateListingBean createListingBean = new CreateListingBean(listingName, listingPrice);
+            try {
+                storeController.performCreateListing(createListingBean).exceptionally(error -> {
 
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof StoreException storeException) {
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
+                    }
+
+                    return null;
+                });
+            } catch (StoreException e) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(e.getStoreError()));
+            }
         });
 
         navigator.showOverlay(dialog);

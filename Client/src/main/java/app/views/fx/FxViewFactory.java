@@ -71,7 +71,7 @@ public class FxViewFactory {
     }
 
     public FxLibraryExplorerTopBarView createFxLibraryExplorerTopBarView() {
-        FxLibraryExplorerTopBarController graphicsController = new FxLibraryExplorerTopBarController(appControllers.libraryController(), appControllers.notificationController(), this, navigator);
+        FxLibraryExplorerTopBarController graphicsController = new FxLibraryExplorerTopBarController(appControllers.libraryController(), appControllers.storeController(), appControllers.notificationController(), this, navigator);
         return new FxLibraryExplorerTopBarView(graphicsController, models.libraryModel(), models.userModel(), models.explorerModel());
     }
 
