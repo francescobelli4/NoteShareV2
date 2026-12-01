@@ -16,4 +16,24 @@ public final class StoreListingEntity extends ExplorerItemEntity {
         this.ratingsNumber = ratingsNumber;
         this.averageRating = averageRating;
     }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getSellerUsername() {
+        return sellerUsername;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public int getRatingsNumber() {
+        return ratingsNumber;
+    }
+
+    public double getAverageRating() {
+        return averageRating;
+    }
 }
