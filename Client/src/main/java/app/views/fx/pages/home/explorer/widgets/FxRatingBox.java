@@ -1,6 +1,5 @@
 package app.views.fx.pages.home.explorer.widgets;
 
-import app.utils.Locales;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;

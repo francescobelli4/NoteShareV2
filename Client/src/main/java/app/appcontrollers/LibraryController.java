@@ -4,6 +4,7 @@ import app.daos.library.LibraryDAO;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.StoreListingEntity;
 import app.exceptions.LibraryException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
@@ -150,6 +151,7 @@ public class LibraryController {
         switch (clipboardItem) {
             case LibraryFolderEntity libFolder -> pasteFolderIntoActive(libFolder);
             case LibraryNoteEntity libNote -> pasteNoteIntoActive(libNote);
+            default -> { /* No-op */ }
         }
     }
 
@@ -203,6 +205,7 @@ public class LibraryController {
         switch (selectedItem) {
             case LibraryFolderEntity libFolder -> deleteFolder(libFolder);
             case LibraryNoteEntity libNote -> deleteNote(libNote);
+            default -> { /* No-op */ }
         }
     }
 

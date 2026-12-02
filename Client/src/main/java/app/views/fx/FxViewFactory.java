@@ -66,7 +66,7 @@ public class FxViewFactory {
     }
 
     public FxExplorerView createFxExplorerView() {
-        FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), navigator, this);
+        FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), appControllers.storeController(), appControllers.notificationController(), navigator, this);
         return new FxExplorerView(graphicsController, models.explorerModel(), this::createFxLibraryExplorerTopBarView, this::createFxStoreExplorerTopBarView);
     }
 

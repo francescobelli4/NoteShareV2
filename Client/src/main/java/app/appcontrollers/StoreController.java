@@ -2,9 +2,12 @@ package app.appcontrollers;
 
 import app.beans.CreateListingBean;
 import app.beans.QueryListingsBean;
+import app.entities.ExplorerItemEntity;
+import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
 import app.entities.StoreListingEntity;
 import app.exceptions.StoreException;
+import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.models.storemodel.StoreModel;
 import app.network.ConnectionManager;
@@ -53,6 +56,8 @@ public class StoreController {
                             )));
 
                             storeModel.setListings(listings);
+
+                            if (shouldUpdateExplorer()) explorerModel.setItems(listings);
                         }
                         case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
                         default -> throw new IllegalStateException("Unexpected Response");
@@ -83,7 +88,7 @@ public class StoreController {
                         default -> CompletableFuture.failedFuture(new IllegalStateException("Unexpected Response"));
                     }
                 ).thenAccept(_ -> {
-
+                    //TODO: notification
                 });
     }
 
@@ -105,5 +110,11 @@ public class StoreController {
                             case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
                             default -> throw new IllegalStateException("Unexpected Response");
                         });
+    }
+
+    /* UTILS */
+
+    private boolean shouldUpdateExplorer() {
+        return explorerModel.getMode() == ExplorerMode.STORE;
     }
 }
