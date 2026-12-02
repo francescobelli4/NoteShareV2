@@ -7,6 +7,6 @@ public record QueryListingsRequestDTO(long requestId, String nameQuery, ListingQ
 
     @Override
     public String toString() {
-        return "PopulateListingsRequestDTO[requestId=" + requestId + ", nameQuery=" + nameQuery != null ? nameQuery : "NULL, order=" + order + "]";
+        return "QueryListingsRequestDTO[requestId=" + requestId + ", nameQuery=" + (nameQuery != null ? nameQuery : "NULL") + ", order=" + order + "]";
     }
 }

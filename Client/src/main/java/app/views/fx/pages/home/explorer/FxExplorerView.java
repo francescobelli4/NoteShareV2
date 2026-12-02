@@ -3,14 +3,17 @@ package app.views.fx.pages.home.explorer;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.StoreListingEntity;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.models.explorermodel.ExplorerModelListener;
 import app.views.fx.FxView;
 import app.views.fx.graphiccontrollers.home.explorer.FxExplorerController;
+import app.views.fx.pages.home.explorer.items.FxLibraryFolderItem;
+import app.views.fx.pages.home.explorer.items.FxLibraryNoteItem;
+import app.views.fx.pages.home.explorer.items.FxStoreListingItem;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 
@@ -30,9 +33,6 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     private Label emptyLabel;
     @FXML
     private FlowPane itemsPane;
-
-    private Image folderIcon;
-    private Image noteIcon;
 
     private final ExplorerModel explorerModel;
     private final Map<ExplorerItemEntity, FxExplorerItem> items = new HashMap<>();
@@ -56,9 +56,6 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     protected void onLoaded() {
         subscribe(explorerModel.addListener(this));
 
-        folderIcon = new Image(Objects.requireNonNull(getClass().getResource("/fxml/styles/icons/folder.png")).toExternalForm());
-        noteIcon   = new Image(Objects.requireNonNull(getClass().getResource("/fxml/styles/icons/file.png")).toExternalForm());
-
         explorerModel.setMode(ExplorerMode.LIBRARY);
     }
 
@@ -69,14 +66,11 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
 
         for (ExplorerItemEntity item : newItems) {
 
-            Image icon = switch (item) {
-                case LibraryFolderEntity _ -> folderIcon;
-                case LibraryNoteEntity _ -> noteIcon;
+            FxExplorerItem fxItem = switch (item) {
+                case LibraryFolderEntity libFolder -> new FxLibraryFolderItem(libFolder, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
+                case LibraryNoteEntity libNote -> new FxLibraryNoteItem(libNote, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
+                case StoreListingEntity storeListing -> new FxStoreListingItem(storeListing, () -> {}, () -> {});
             };
-
-            FxExplorerItem fxItem = new FxExplorerItem(item.getName(), icon,
-                    () -> controller.onItemClicked(item),
-                    () -> controller.onItemDoubleClicked(item));
 
             items.put(item, fxItem);
             itemsPane.getChildren().add(fxItem);

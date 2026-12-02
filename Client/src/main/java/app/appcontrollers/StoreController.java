@@ -49,7 +49,7 @@ public class StoreController {
                                     l.sellerUsername(),
                                     l.price(),
                                     l.ratingsNumber(),
-                                    l.getAvgRating()
+                                    l.ratingAverage()
                             )));
 
                             storeModel.setListings(listings);

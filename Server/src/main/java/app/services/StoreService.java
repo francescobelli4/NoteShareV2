@@ -87,7 +87,7 @@ public class StoreService {
                 listing.sellerUsername(),
                 listing.price(),
                 listing.ratingsNumber(),
-                listing.ratingsSum())
+                listing.getAvgRating())
                 )
         );
 

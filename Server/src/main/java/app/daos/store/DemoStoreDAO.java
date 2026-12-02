@@ -75,7 +75,7 @@ public class DemoStoreDAO implements StoreDAO {
     public List<StoreListingEntity> queryListings(String nameQuery, ListingQueryOrder order) {
 
         List<StoreListingEntity> filteredListings = listings.values().stream().toList();
-        if (nameQuery != null && nameQuery.isBlank()) {
+        if (nameQuery != null && !nameQuery.isBlank()) {
             filteredListings = findListingByName(nameQuery);
         }
 
@@ -83,8 +83,8 @@ public class DemoStoreDAO implements StoreDAO {
         if (orderedArray.length == 0) return List.of();
 
         switch (order) {
-            case BY_AVERAGE_RATING -> Utils.quickSort(orderedArray, StoreListingEntity::getAvgRating);
-            case BY_NUMBER_OF_RATINGS -> Utils.quickSort(orderedArray, StoreListingEntity::ratingsNumber);
+            case BY_AVERAGE_RATING -> Utils.quickSort(orderedArray, l -> -l.getAvgRating());
+            case BY_NUMBER_OF_RATINGS -> Utils.quickSort(orderedArray, l -> -l.ratingsNumber());
         }
 
         return List.of(orderedArray);
@@ -93,6 +93,6 @@ public class DemoStoreDAO implements StoreDAO {
 
     @Override
     public boolean deleteListing(String listingId) {
-        return listings.remove(listingId) == null;
+        return listings.remove(listingId) != null;
     }
 }
