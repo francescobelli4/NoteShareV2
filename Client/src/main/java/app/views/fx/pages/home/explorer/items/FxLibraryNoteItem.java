@@ -1,6 +1,5 @@
 package app.views.fx.pages.home.explorer.items;
 
-import app.entities.ExplorerItemEntity;
 import app.entities.LibraryNoteEntity;
 import app.views.fx.pages.home.explorer.ExplorerItemIcon;
 import app.views.fx.pages.home.explorer.FxExplorerItem;
@@ -13,6 +12,8 @@ public class FxLibraryNoteItem extends FxExplorerItem {
 
     public FxLibraryNoteItem(LibraryNoteEntity entity, Runnable onClick, Runnable onDoubleClick) {
         super(onClick, onDoubleClick);
+
+        getStyleClass().add("explorer-library-item");
 
         ImageView imageView = new ImageView(ExplorerItemIcon.NOTE.getImage());
         imageView.setFitWidth(56);

@@ -7,12 +7,16 @@ import app.views.fx.pages.home.explorer.widgets.FxRatingBox;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
 public class FxStoreListingItem extends FxExplorerItem {
 
     public FxStoreListingItem(StoreListingEntity entity, Runnable onClick, Runnable onDoubleClick) {
         super(onClick, onDoubleClick);
+
+        getStyleClass().add("explorer-store-item");
 
         ImageView imageView = new ImageView(ExplorerItemIcon.NOTE.getImage());
         imageView.setFitWidth(56);
@@ -27,6 +31,37 @@ public class FxStoreListingItem extends FxExplorerItem {
 
         FxRatingBox ratingBox = new FxRatingBox(entity.getAverageRating(), entity.getRatingsNumber());
 
-        getChildren().addAll(imageView, label, ratingBox);
+        HBox sellerBox = new HBox(5);
+        sellerBox.setAlignment(Pos.CENTER);
+
+        Label sellerLabel = new Label(entity.getSellerUsername());
+        sellerLabel.setWrapText(true);
+        sellerLabel.setMaxWidth(Double.MAX_VALUE);
+        sellerLabel.setAlignment(Pos.CENTER);
+        sellerLabel.setTextAlignment(TextAlignment.CENTER);
+
+        ImageView user = new ImageView(ExplorerItemIcon.USER.getImage());
+        user.setPreserveRatio(true);
+        user.fitHeightProperty().bind(sellerLabel.fontProperty().map(Font::getSize));
+
+        sellerBox.getChildren().setAll(user, sellerLabel);
+
+
+        HBox priceBox = new HBox(5);
+        priceBox.setAlignment(Pos.CENTER);
+
+        Label priceLabel = new Label(entity.getPrice() + "");
+        priceLabel.setWrapText(true);
+        priceLabel.setMaxWidth(Double.MAX_VALUE);
+        priceLabel.setAlignment(Pos.CENTER);
+        priceLabel.setTextAlignment(TextAlignment.CENTER);
+
+        ImageView coin = new ImageView(ExplorerItemIcon.COIN.getImage());
+        coin.setPreserveRatio(true);
+        coin.fitHeightProperty().bind(priceLabel.fontProperty().map(Font::getSize));
+
+        priceBox.getChildren().setAll(coin, priceLabel);
+
+        getChildren().addAll(imageView, label, ratingBox, sellerBox, priceBox);
     }
 }

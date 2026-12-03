@@ -7,7 +7,10 @@ import java.util.Objects;
 public enum ExplorerItemIcon {
 
     FOLDER("folder.png"),
-    NOTE("file.png");
+    NOTE("file.png"),
+    USER("user_grey.png"),
+    STAR("star.png"),
+    COIN("coin.png");
 
     private final Image image;
 

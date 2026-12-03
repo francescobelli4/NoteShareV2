@@ -33,7 +33,8 @@ public class StoreController {
         this.explorerModel = explorerModel;
     }
 
-    public CompletableFuture<Void> performQueryListings(QueryListingsBean queryListingsBean) {
+    public CompletableFuture<Void>
+    performQueryListings(QueryListingsBean queryListingsBean) {
 
         QueryListingsRequestDTO request = new QueryListingsRequestDTO(
                 ConnectionManager.nextRequestId(),
