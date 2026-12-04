@@ -76,7 +76,7 @@ public class FxViewFactory {
     }
 
     public FxStoreExplorerTopBarView createFxStoreExplorerTopBarView() {
-        FxStoreExplorerTopBarController graphicsController = new FxStoreExplorerTopBarController();
+        FxStoreExplorerTopBarController graphicsController = new FxStoreExplorerTopBarController(appControllers.storeController(), appControllers.notificationController());
         return new FxStoreExplorerTopBarView(graphicsController);
     }
 

@@ -64,7 +64,7 @@ public class FxExplorerController implements GraphicController {
     public void onStoreModeSet() {
         QueryListingsBean queryListingsBean = new QueryListingsBean(
           "",
-          ListingQueryOrder.NO_ORDER
+          ListingQueryOrder.BY_AVERAGE_RATING_DOWN
         );
 
         storeController.performQueryListings(queryListingsBean).exceptionally(error -> {

@@ -12,7 +12,7 @@
             <URL value="@../styles/explorer.css" />
         </stylesheets>
 
-        <TextField promptText="Search for a note..." HBox.hgrow="ALWAYS">
+        <TextField fx:id="searchTextField" promptText="Search for a note..." HBox.hgrow="ALWAYS">
           <font>
              <Font size="16.0" />
           </font>
@@ -22,7 +22,15 @@
         <Button fx:id="searchButton" styleClass="icon-button">
             <graphic>
                 <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
-                    <Image url="@../styles/icons/app_icon.png" />
+                    <Image url="@../styles/icons/search.png" />
+                </ImageView>
+            </graphic>
+        </Button>
+
+        <Button fx:id="orderButton" styleClass="icon-button">
+            <graphic>
+                <ImageView fx:id="orderButtonImageView" fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/rating_up.png" />
                 </ImageView>
             </graphic>
         </Button>

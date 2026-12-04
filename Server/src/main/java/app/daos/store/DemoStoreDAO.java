@@ -83,8 +83,12 @@ public class DemoStoreDAO implements StoreDAO {
         if (orderedArray.length == 0) return List.of();
 
         switch (order) {
-            case BY_AVERAGE_RATING -> Utils.quickSort(orderedArray, l -> -l.getAvgRating());
-            case BY_NUMBER_OF_RATINGS -> Utils.quickSort(orderedArray, l -> -l.ratingsNumber());
+            case BY_AVERAGE_RATING_UP -> Utils.quickSort(orderedArray, StoreListingEntity::getAvgRating);
+            case BY_AVERAGE_RATING_DOWN -> Utils.quickSort(orderedArray, l -> -l.getAvgRating());
+            case BY_NUMBER_OF_RATINGS_UP -> Utils.quickSort(orderedArray, StoreListingEntity::ratingsNumber);
+            case BY_NUMBER_OF_RATINGS_DOWN -> Utils.quickSort(orderedArray, l -> -l.ratingsNumber());
+            case BY_PRICE_UP -> Utils.quickSort(orderedArray, StoreListingEntity::price);
+            case BY_PRICE_DOWN -> Utils.quickSort(orderedArray, l -> -l.price());
         }
 
         return List.of(orderedArray);
