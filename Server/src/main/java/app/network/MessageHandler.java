@@ -84,6 +84,13 @@ public class MessageHandler {
                     return new ErrorResponseDTO(queryListingsRequestDTO.requestId(), e.getStoreError());
                 }
             }
+            case DeleteListingRequestDTO deleteListingRequestDTO -> {
+                try {
+                    return services.storeService().performDeleteListing(deleteListingRequestDTO, userSession);
+                } catch (StoreServiceException e) {
+                    return new ErrorResponseDTO(deleteListingRequestDTO.requestId(), e.getStoreError());
+                }
+            }
         }
     }
 }

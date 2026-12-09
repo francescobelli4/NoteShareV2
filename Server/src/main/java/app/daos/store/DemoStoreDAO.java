@@ -4,11 +4,9 @@ import app.entities.StoreListingEntity;
 import utils.ListingQueryOrder;
 import utils.Utils;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
 public class DemoStoreDAO implements StoreDAO {
 
@@ -48,38 +46,19 @@ public class DemoStoreDAO implements StoreDAO {
     }
 
     @Override
-    public List<StoreListingEntity> findListingByName(String listingName) {
+    public List<StoreListingEntity> queryListings(String nameQuery, String sellerUsernameQuery, ListingQueryOrder order) {
 
-        List<StoreListingEntity> foundListings = new ArrayList<>();
-
-        listings.forEach((_, listing) -> {
-            if (listing.name().toLowerCase().contains(listingName.toLowerCase())) foundListings.add(listing);
-        });
-
-        return List.copyOf(foundListings);
-    }
-
-    @Override
-    public List<StoreListingEntity> findListingBySeller(String sellerUsername) {
-
-        List<StoreListingEntity> foundListings = new ArrayList<>();
-
-        listings.forEach((_, listing) -> {
-            if (listing.sellerUsername().toLowerCase().contains(sellerUsername.toLowerCase())) foundListings.add(listing);
-        });
-
-        return List.copyOf(foundListings);
-    }
-
-    @Override
-    public List<StoreListingEntity> queryListings(String nameQuery, ListingQueryOrder order) {
-
-        List<StoreListingEntity> filteredListings = listings.values().stream().toList();
+        Stream<StoreListingEntity> filteredListings = listings.values().stream();
         if (nameQuery != null && !nameQuery.isBlank()) {
-            filteredListings = findListingByName(nameQuery);
+            String name = nameQuery.toLowerCase();
+            filteredListings = filteredListings.filter(l -> l.name().toLowerCase().contains(name));
         }
 
-        StoreListingEntity[] orderedArray = filteredListings.toArray(new StoreListingEntity[0]);
+        if (sellerUsernameQuery != null && !sellerUsernameQuery.isBlank()) {
+            filteredListings = filteredListings.filter(l -> l.sellerUsername().equals(sellerUsernameQuery));
+        }
+
+        StoreListingEntity[] orderedArray = (StoreListingEntity[]) filteredListings.toArray();
         if (orderedArray.length == 0) return List.of();
 
         switch (order) {

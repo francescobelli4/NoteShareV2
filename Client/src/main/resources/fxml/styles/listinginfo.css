@@ -1,0 +1,44 @@
+.listing-background {
+    -fx-background-color: rgba(0, 0, 0, 0.40);
+}
+
+.listing-card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 20;
+    -fx-effect: dropshadow(gaussian, -color-shadow, 28, 0.0, 0, 10);
+}
+
+.listing-top-bar {
+    -fx-padding: 16 16 16 16;
+    -fx-border-color: transparent transparent -color-border transparent;
+}
+
+.listing-body {
+    -fx-padding: 24;
+}
+
+.listing-preview-frame {
+    -fx-background-color: -color-hover;
+    -fx-background-radius: 12;
+    -fx-min-width: 420;
+    -fx-pref-width: 420;
+    -fx-max-width: 420;
+    -fx-min-height: 315;
+    -fx-pref-height: 315;
+    -fx-max-height: 315;
+}
+
+.listing-price {
+    -fx-font-size: 1.75em;
+    -fx-font-weight: bold;
+}
+
+.listing-description-scroll,
+.listing-description-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.listing-description-scroll {
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}

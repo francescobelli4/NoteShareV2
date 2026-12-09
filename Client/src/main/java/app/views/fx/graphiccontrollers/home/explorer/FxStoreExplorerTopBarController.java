@@ -28,6 +28,8 @@ public class FxStoreExplorerTopBarController implements GraphicController {
     public void onSearchButtonPressed(String nameQuery) {
         QueryListingsBean queryListingsBean = new QueryListingsBean(
                 nameQuery,
+                false,
+                "",
                 listingQueryOrder
         );
 

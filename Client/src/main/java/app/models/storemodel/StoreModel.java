@@ -6,10 +6,12 @@ import app.utils.Subscription;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class StoreModel {
 
     private final List<StoreListingEntity> listings = new ArrayList<>();
+    private final List<StoreListingEntity> myListings = new ArrayList<>();
 
     private final ListenerHelper<StoreModelListener> listeners = new ListenerHelper<>();
 
@@ -24,7 +26,24 @@ public class StoreModel {
         listeners.triggerEvent(StoreModelListener::listingsUpdated);
     }
 
+    public void setMyListings(List<StoreListingEntity> myListings) {
+        this.myListings.clear();
+        this.myListings.addAll(myListings);
+
+        listeners.triggerEvent(StoreModelListener::myListingsUpdated);
+    }
+
+    public void deleteListing(String listingId) {
+        myListings.removeIf(listing -> Objects.equals(listing.getId(), listingId));
+
+        listeners.triggerEvent(StoreModelListener::myListingsUpdated);
+    }
+
     public List<StoreListingEntity> getListings() {
         return listings;
+    }
+
+    public List<StoreListingEntity> getMyListings() {
+        return myListings;
     }
 }

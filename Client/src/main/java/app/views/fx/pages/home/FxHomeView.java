@@ -22,8 +22,8 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
     private final Supplier<FxUserBoxView> userBoxViewSupplier;
     private FxUserBoxView userBoxView;
 
-    private final Supplier<FxExplorerView> folderExplorerViewSupplier;
-    private FxExplorerView folderExplorerView;
+    private final Supplier<FxExplorerView> explorerViewSupplier;
+    private FxExplorerView explorerView;
 
     @FXML
     private Label pageTitle;
@@ -31,6 +31,8 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
     private Button yourNotesButton;
     @FXML
     private Button storeButton;
+    @FXML
+    private Button myListingsButton;
     @FXML
     private Button sharedNotesButton;
     @FXML
@@ -42,10 +44,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
     @FXML
     private StackPane explorerContainer;
 
-    public FxHomeView(FxHomeViewController controller, UserModel userModel, Supplier<FxUserBoxView> userBoxViewSupplier, Supplier<FxExplorerView> folderExplorerViewSupplier) {
+    public FxHomeView(FxHomeViewController controller, UserModel userModel, Supplier<FxUserBoxView> userBoxViewSupplier, Supplier<FxExplorerView> explorerViewSupplier) {
         this.userModel = userModel;
         this.userBoxViewSupplier = userBoxViewSupplier;
-        this.folderExplorerViewSupplier = folderExplorerViewSupplier;
+        this.explorerViewSupplier = explorerViewSupplier;
         super(controller);
     }
 
@@ -68,6 +70,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
         storeButton.setOnAction(_ -> {
             updateUI(() -> navBarUpdate(storeButton));
             controller.onStoreButtonClicked();
+        });
+        myListingsButton.setOnAction(_ -> {
+            updateUI(() -> navBarUpdate(myListingsButton));
+            controller.onMyListingsButtonClicked();
         });
 
         controller.tryLoginUsingToken();
@@ -104,6 +110,7 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
         setShown(userBoxContainer, userModel.isLoggedIn());
         setShown(storeButton, userModel.isLoggedIn());
         setShown(sharedNotesButton, userModel.isLoggedIn());
+        setShown(myListingsButton, userModel.isLoggedIn());
     }
 
     private void setShown(Node node, boolean show) {
@@ -117,6 +124,8 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
             pageTitle.setText(Locales.get("your_notes"));
         } else if (clickedButton == storeButton) {
             pageTitle.setText(Locales.get("store"));
+        } else if (clickedButton == myListingsButton) {
+            pageTitle.setText(Locales.get("my_listings"));
         } else if (clickedButton == sharedNotesButton) {
             pageTitle.setText(Locales.get("shared_notes"));
         }
@@ -125,16 +134,17 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
 
         yourNotesButton.getStyleClass().remove(activeClassName);
         storeButton.getStyleClass().remove(activeClassName);
+        myListingsButton.getStyleClass().remove(activeClassName);
         sharedNotesButton.getStyleClass().remove(activeClassName);
 
         clickedButton.getStyleClass().add(activeClassName);
     }
 
     private void createExplorer() {
-        if (folderExplorerView != null) removeChild(folderExplorerView);
+        if (explorerView != null) removeChild(explorerView);
 
-        folderExplorerView = folderExplorerViewSupplier.get();
-        addChild(folderExplorerView);
-        explorerContainer.getChildren().setAll(folderExplorerView.getRoot());
+        explorerView = explorerViewSupplier.get();
+        addChild(explorerView);
+        explorerContainer.getChildren().setAll(explorerView.getRoot());
     }
 }

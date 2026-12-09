@@ -41,6 +41,7 @@
               </padding>
               <Button fx:id="yourNotesButton" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="%your_notes" />
               <Button fx:id="storeButton" maxWidth="Infinity" styleClass="nav-button" text="%store" visible="false" managed="false" />
+              <Button fx:id="myListingsButton" maxWidth="Infinity" styleClass="nav-button" text="%my_listings" visible="false" managed="false" />
               <Button fx:id="sharedNotesButton" maxWidth="Infinity" styleClass="nav-button" text="%shared_notes" visible="false" managed="false" />
           </VBox>
          <Region VBox.vgrow="ALWAYS" />

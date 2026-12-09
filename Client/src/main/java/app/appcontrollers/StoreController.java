@@ -3,16 +3,17 @@ package app.appcontrollers;
 import app.beans.CreateListingBean;
 import app.beans.QueryListingsBean;
 import app.entities.ExplorerItemEntity;
-import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
 import app.entities.StoreListingEntity;
 import app.exceptions.StoreException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.models.storemodel.StoreModel;
+import app.models.usermodel.UserModel;
 import app.network.ConnectionManager;
 import dtos.*;
 import errors.CreateListingError;
+import errors.DeleteListingError;
 import errors.StoreError;
 
 import java.io.IOException;
@@ -22,22 +23,26 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 public class StoreController {
 
     private final StoreModel storeModel;
     private final ExplorerModel explorerModel;
+    private final UserModel userModel;
 
-    public StoreController(StoreModel storeModel, ExplorerModel explorerModel) {
+    public StoreController(StoreModel storeModel, ExplorerModel explorerModel, UserModel userModel) {
         this.storeModel = storeModel;
         this.explorerModel = explorerModel;
+        this.userModel = userModel;
     }
 
-    public CompletableFuture<Void> performQueryListings(QueryListingsBean queryListingsBean) {
+    private CompletableFuture<Void> performQueryListings(QueryListingsBean queryListingsBean, Consumer<List<StoreListingEntity>> consumer) {
 
         QueryListingsRequestDTO request = new QueryListingsRequestDTO(
                 ConnectionManager.nextRequestId(),
                 queryListingsBean.nameQuery(),
+                queryListingsBean.thisUsername() ? userModel.getUsername() : queryListingsBean.sellerUsernameQuery(),
                 queryListingsBean.listingQueryOrder()
         );
 
@@ -52,12 +57,54 @@ public class StoreController {
                                     l.sellerUsername(),
                                     l.price(),
                                     l.ratingsNumber(),
-                                    l.ratingAverage()
+                                    l.ratingAverage(),
+                                    l.description()
                             )));
 
-                            storeModel.setListings(listings);
+                            consumer.accept(listings);
+                        }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
+    }
 
-                            if (shouldUpdateExplorer()) explorerModel.setItems(listings);
+    public CompletableFuture<Void> performQueryListings(QueryListingsBean queryListingsBean) {
+        return performQueryListings(queryListingsBean, listings -> {
+            storeModel.setListings(listings);
+            if (inStoreMode()) explorerModel.setItems(listings);
+        });
+    }
+
+    public CompletableFuture<Void> performQueryMyListings(QueryListingsBean queryListingsBean) {
+        return performQueryListings(queryListingsBean, listings -> {
+            storeModel.setMyListings(listings);
+            if (inMyListingsMode()) explorerModel.setItems(listings);
+        });
+    }
+
+    public CompletableFuture<Void> performDeleteSelectedListing() throws StoreException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+
+        if (selectedItem instanceof StoreListingEntity storeListingEntity) {
+            return performDeleteListing(storeListingEntity.getId());
+        }
+
+        throw new StoreException(DeleteListingError.NOT_A_LISTING);
+    }
+
+    public CompletableFuture<Void> performDeleteListing(String listingId) {
+
+        DeleteListingRequestDTO request = new DeleteListingRequestDTO(ConnectionManager.nextRequestId(), listingId);
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case DeleteListingResponseDTO deleteListingResponseDTO -> {
+
+                            storeModel.deleteListing(deleteListingResponseDTO.listingId());
+                            if (inMyListingsMode()) explorerModel.setItems(storeModel.getMyListings());
                         }
                         case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
                         default -> throw new IllegalStateException("Unexpected Response");
@@ -70,7 +117,8 @@ public class StoreController {
         CreateListingRequestDTO request = new CreateListingRequestDTO(
                 ConnectionManager.nextRequestId(),
                 createListingBean.listingName(),
-                createListingBean.listingPrice()
+                createListingBean.listingPrice(),
+                createListingBean.description()
         );
 
         String path;
@@ -87,12 +135,10 @@ public class StoreController {
                         case ErrorResponseDTO error -> CompletableFuture.failedFuture(new StoreException((StoreError) error.error()));
                         default -> CompletableFuture.failedFuture(new IllegalStateException("Unexpected Response"));
                     }
-                ).thenAccept(_ -> {
-                    //TODO: notification
-                });
+                );
     }
 
-    private CompletableFuture<UploadListingFileResponseDTO> uploadListingFile(String listingId, String path) throws StoreException {
+    private CompletableFuture<Void> uploadListingFile(String listingId, String path) throws StoreException {
 
         byte[] fileBytes;
         try {
@@ -104,17 +150,21 @@ public class StoreController {
         UploadListingFileRequestDTO request = new UploadListingFileRequestDTO(ConnectionManager.nextRequestId(), listingId, fileBytes);
 
         return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
-                .thenApply(response ->
-                        switch (response) {
-                            case UploadListingFileResponseDTO uploaded -> uploaded;
-                            case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
-                            default -> throw new IllegalStateException("Unexpected Response");
-                        });
+                .thenAccept(response -> {
+                    switch (response) {
+                        case UploadListingFileResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
     }
 
     /* UTILS */
 
-    private boolean shouldUpdateExplorer() {
+    private boolean inStoreMode() {
         return explorerModel.getMode() == ExplorerMode.STORE;
+    }
+    private boolean inMyListingsMode() {
+        return explorerModel.getMode() == ExplorerMode.MY_LISTINGS;
     }
 }

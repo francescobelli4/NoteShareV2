@@ -78,7 +78,7 @@ public class App {
                 new NotificationController(models.notificationModel()),
                 new NotesController(models.noteModel()),
                 new ExplorerController(models.explorerModel()),
-                new StoreController(models.storeModel(), models.explorerModel())
+                new StoreController(models.storeModel(), models.explorerModel(), models.userModel())
         );
 
         if (APPCONFIG.guiType() == GuiType.FX) {

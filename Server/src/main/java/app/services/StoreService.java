@@ -45,6 +45,7 @@ public class StoreService {
                 listingId,
                 createListingRequestDTO.listingName(),
                 userSession.getUsername(),
+                createListingRequestDTO.description(),
                 createListingRequestDTO.listingPrice(),
                 0,
                 0
@@ -78,7 +79,7 @@ public class StoreService {
 
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
-        List<StoreListingEntity> query =  storeDAO.queryListings(queryListingsRequestDTO.nameQuery(), queryListingsRequestDTO.order());
+        List<StoreListingEntity> query =  storeDAO.queryListings(queryListingsRequestDTO.nameQuery(), queryListingsRequestDTO.sellerUsernameQuery(), queryListingsRequestDTO.order());
 
         List<ListingDTO> result = new ArrayList<>();
         query.forEach(listing -> result.add(new ListingDTO(
@@ -87,10 +88,25 @@ public class StoreService {
                 listing.sellerUsername(),
                 listing.price(),
                 listing.ratingsNumber(),
-                listing.getAvgRating())
-                )
+                listing.getAvgRating(),
+                listing.description()
+                ))
         );
 
         return new QueryListingsResponseDTO(queryListingsRequestDTO.requestId(), result);
+    }
+
+    public Response performDeleteListing(DeleteListingRequestDTO deleteListingRequestDTO, Session userSession) throws StoreServiceException {
+
+        if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
+        if (!userSession.hasPermission(Permission.UPLOAD_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_UPLOAD_NOTES);
+
+        if (!storeDAO.deleteListing(deleteListingRequestDTO.listingId())) {
+            throw new StoreServiceException(StoreServiceError.LISTING_NOT_FOUND);
+        }
+
+        // The PDF file should not be deleted... Otherwise, the users who bought the note will not be able to download the PDF again
+
+        return new DeleteListingResponseDTO(deleteListingRequestDTO.requestId(), deleteListingRequestDTO.listingId());
     }
 }

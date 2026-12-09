@@ -130,16 +130,22 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
 
         dialogSpecs.addTextField("listing_name", Locales.get("dialog.listing_name"));
         dialogSpecs.addNumberField("listing_price", Locales.get("dialog.listing_price"), StoreRules.PRICE_MAX);
+        dialogSpecs.addTextField("listing_description", Locales.get("dialog.listing_description"));
 
         dialog.populate(Locales.get("dialog.create_listing"), dialogSpecs, output -> {
 
             String listingName = output.get("listing_name");
+            String listingDescription = output.get("listing_description");
             int listingPrice = -1;
 
             try {
                 listingPrice = Integer.parseInt(output.get("listing_price"));
             } catch (NumberFormatException _) {
                 notificationController.showError(errorTitle, Locales.get("CreateListingError.PRICE_NOT_VALID"));
+            }
+
+            if (listingDescription == null) {
+                listingDescription = "";
             }
 
             Optional<CreateListingError> listingNameError = StoreRules.isNameValid(listingName);
@@ -154,18 +160,21 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
                 return;
             }
 
-            CreateListingBean createListingBean = new CreateListingBean(listingName, listingPrice);
+            CreateListingBean createListingBean = new CreateListingBean(listingName, listingPrice, listingDescription);
             try {
-                storeController.performCreateListing(createListingBean).exceptionally(error -> {
+                storeController.performCreateListing(createListingBean)
+                        .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("listing_created")))
+                        .exceptionally(error -> {
 
-                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+                            Throwable cause = error.getCause() != null ? error.getCause() : error;
 
-                    if (cause instanceof StoreException storeException) {
-                        notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
-                    }
+                            if (cause instanceof StoreException storeException) {
+                                notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
+                            }
 
-                    return null;
-                });
+                            return null;
+                        }
+                );
             } catch (StoreException e) {
                 notificationController.showError(errorTitle, Locales.getErrorLabel(e.getStoreError()));
             }

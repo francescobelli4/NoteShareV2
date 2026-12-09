@@ -14,6 +14,7 @@ import app.utils.Locales;
 import app.views.GraphicController;
 import app.views.fx.FxNavigator;
 import app.views.fx.FxViewFactory;
+import app.views.fx.pages.store.FxListingInfoView;
 import app.views.fx.pages.viewer.FxViewerView;
 import utils.ListingQueryOrder;
 
@@ -47,9 +48,7 @@ public class FxExplorerController implements GraphicController {
                 fxViewerView.setNote(libNote);
             }
 
-            case StoreListingEntity _ -> {
-                //No-op
-            }
+            case StoreListingEntity storeListingEntity -> onListingDoubleClick(storeListingEntity);
         }
     }
 
@@ -64,10 +63,38 @@ public class FxExplorerController implements GraphicController {
     public void onStoreModeSet() {
         QueryListingsBean queryListingsBean = new QueryListingsBean(
           "",
+          false,
+          "",
           ListingQueryOrder.BY_AVERAGE_RATING_DOWN
         );
 
         storeController.performQueryListings(queryListingsBean).exceptionally(error -> {
+
+            Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+            if (cause instanceof StoreException storeException) {
+                notificationController.showError(Locales.get("error"), Locales.getErrorLabel(storeException.getStoreError()));
+            }
+
+            return null;
+        });
+    }
+
+    private void onListingDoubleClick(StoreListingEntity storeListingEntity) {
+        FxListingInfoView listingInfoView = factory.createFxListingInfoView();
+        navigator.showOverlay(listingInfoView);
+        listingInfoView.setListing(storeListingEntity);
+    }
+
+    public void onMyListingsModeSet() {
+        QueryListingsBean queryListingsBean = new QueryListingsBean(
+                "",
+                true,
+                "",
+                ListingQueryOrder.BY_AVERAGE_RATING_DOWN
+        );
+
+        storeController.performQueryMyListings(queryListingsBean).exceptionally(error -> {
 
             Throwable cause = error.getCause() != null ? error.getCause() : error;
 

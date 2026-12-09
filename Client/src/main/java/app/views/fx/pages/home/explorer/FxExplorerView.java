@@ -25,7 +25,9 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
 
     private final Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier;
     private final Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier;
+    private final Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier;
     private FxView<?> topBarView;
+    private ExplorerMode currentMode;
 
     @FXML
     private StackPane topBarContainer;
@@ -39,12 +41,14 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
 
     public FxExplorerView(FxExplorerController controller, ExplorerModel explorerModel,
             Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier,
-            Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier)
+            Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier,
+            Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier)
     {
         super(controller);
         this.explorerModel = explorerModel;
         this.libraryExplorerTopBarViewSupplier = libraryExplorerTopBarViewSupplier;
         this.storeExplorerTopBarViewSupplier = storeExplorerTopBarViewSupplier;
+        this.myListingsExplorerTopBarViewSupplier = myListingsExplorerTopBarViewSupplier;
     }
 
     @Override
@@ -69,7 +73,13 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
             FxExplorerItem fxItem = switch (item) {
                 case LibraryFolderEntity libFolder -> new FxLibraryFolderItem(libFolder, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
                 case LibraryNoteEntity libNote -> new FxLibraryNoteItem(libNote, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
-                case StoreListingEntity storeListing -> new FxStoreListingItem(storeListing, () -> {}, () -> {});
+                case StoreListingEntity storeListing -> {
+                    Runnable onDoubleClick = currentMode == ExplorerMode.MY_LISTINGS
+                            ? () -> {/* No-op */}
+                            : () -> controller.onItemDoubleClicked(storeListing);
+
+                    yield new FxStoreListingItem(storeListing, () -> controller.onItemClicked(item), onDoubleClick);
+                }
             };
 
             items.put(item, fxItem);
@@ -95,13 +105,16 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
 
     @Override
     public void explorerModeUpdated(ExplorerMode mode) {
+        currentMode = mode;
+
         updateUI(() -> {
-            updateTopBar(mode);
+            updateTopBar();
             update(new ArrayList<>());
 
             switch (mode) {
                 case LIBRARY -> controller.onLibraryModeSet();
                 case STORE -> controller.onStoreModeSet();
+                case MY_LISTINGS -> controller.onMyListingsModeSet();
                 default -> {
                     // No-op
                 }
@@ -120,16 +133,16 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
         items.values().forEach(fxItem -> fxItem.setSelected(false));
     }
 
-    private void updateTopBar(ExplorerMode mode) {
-        switch (mode) {
+    private void updateTopBar() {
+        switch (currentMode) {
             case LIBRARY -> setTopBar(libraryExplorerTopBarViewSupplier.get());
             case STORE -> setTopBar(storeExplorerTopBarViewSupplier.get());
+            case MY_LISTINGS -> setTopBar(myListingsExplorerTopBarViewSupplier.get());
             default -> clearTopBar();
         }
     }
 
     private void setTopBar(FxView<?> view) {
-
         clearTopBar();
 
         topBarView = view;

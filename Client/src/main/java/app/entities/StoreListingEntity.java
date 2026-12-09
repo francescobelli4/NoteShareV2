@@ -7,14 +7,16 @@ public final class StoreListingEntity extends ExplorerItemEntity {
     private final int price;
     private final int ratingsNumber;
     private final double averageRating;
+    private final String description;
 
-    public StoreListingEntity(String id, String name, String sellerUsername, int price, int ratingsNumber, double averageRating) {
+    public StoreListingEntity(String id, String name, String sellerUsername, int price, int ratingsNumber, double averageRating, String description) {
         super(name);
         this.id = id;
         this.sellerUsername = sellerUsername;
         this.price = price;
         this.ratingsNumber = ratingsNumber;
         this.averageRating = averageRating;
+        this.description = description;
     }
 
     public String getId() {
@@ -35,5 +37,9 @@ public final class StoreListingEntity extends ExplorerItemEntity {
 
     public double getAverageRating() {
         return averageRating;
+    }
+
+    public String getDescription() {
+        return description;
     }
 }

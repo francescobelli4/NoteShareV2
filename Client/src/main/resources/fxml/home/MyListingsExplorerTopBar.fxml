@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.*?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox alignment="CENTER_LEFT" spacing="8" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+        <stylesheets>
+            <URL value="@../styles/explorer.css" />
+        </stylesheets>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="deleteButton" styleClass="icon-button">
+            <graphic>
+                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/delete.png" />
+                </ImageView>
+            </graphic>
+        </Button>
+    
+       <padding>
+          <Insets left="8.0" right="8.0" />
+       </padding>
+</HBox>
