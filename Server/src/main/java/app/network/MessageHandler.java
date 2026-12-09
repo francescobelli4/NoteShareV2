@@ -5,7 +5,6 @@ import app.exceptions.ProfileServiceException;
 import app.exceptions.StoreServiceException;
 import app.services.Services;
 import dtos.*;
-import errors.StoreServiceError;
 
 import java.util.logging.Logger;
 

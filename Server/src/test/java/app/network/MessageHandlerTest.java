@@ -1,17 +1,20 @@
 package app.network;
 
 import app.exceptions.AuthServiceException;
+import app.exceptions.ProfileServiceException;
+import app.exceptions.StoreServiceException;
 import app.services.AuthService;
 import app.services.Services;
 import app.services.StoreService;
 import app.services.WalletService;
 import dtos.*;
+import errors.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import permissions.Role;
-import errors.AuthServiceError;
-import errors.PasswordError;
+import utils.ListingQueryOrder;
 
+import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -122,6 +125,18 @@ class MessageHandlerTest {
     }
 
     @Test
+    void handleMessage_LoginUsingTokenReqError() {
+
+        LoginUsingTokenRequestDTO loginUsingTokenRequestDTO = new LoginUsingTokenRequestDTO(1L, "token");
+        when(authService.performLoginUsingToken(loginUsingTokenRequestDTO, session)).thenThrow(new AuthServiceException(AuthServiceError.WRONG_PASSWORD));
+
+        Response resp = messageHandler.handleMessage(loginUsingTokenRequestDTO, session);
+
+        verify(authService).performLoginUsingToken(loginUsingTokenRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
     void handleMessage_GetWalletBalance() {
 
         GetWalletBalanceRequestDTO getWalletBalanceRequestDTO = new GetWalletBalanceRequestDTO(1L);
@@ -132,5 +147,122 @@ class MessageHandlerTest {
 
         verify(walletService).getWalletBalance(getWalletBalanceRequestDTO, session);
         assertInstanceOf(GetWalletBalanceResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetWalletBalanceError() {
+
+        GetWalletBalanceRequestDTO getWalletBalanceRequestDTO = new GetWalletBalanceRequestDTO(1L);
+
+        when(walletService.getWalletBalance(getWalletBalanceRequestDTO, session)).thenThrow(new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE));
+
+        Response resp = messageHandler.handleMessage(getWalletBalanceRequestDTO, session);
+
+        verify(walletService).getWalletBalance(getWalletBalanceRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_CreateListing() {
+
+        CreateListingRequestDTO createListingRequestDTO = new CreateListingRequestDTO(1L, "testName", 100, "testDescription");
+
+        when(storeService.allowSaveListing(createListingRequestDTO, session)).thenReturn(new CreateListingResponseDTO(1L, "testId"));
+
+        Response resp = messageHandler.handleMessage(createListingRequestDTO, session);
+
+        verify(storeService).allowSaveListing(createListingRequestDTO, session);
+        assertInstanceOf(CreateListingResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_CreateListingError() {
+
+        CreateListingRequestDTO createListingRequestDTO = new CreateListingRequestDTO(1L, "testName", 100, "testDescription");
+
+        when(storeService.allowSaveListing(createListingRequestDTO, session)).thenThrow(new StoreServiceException(CreateListingError.NOT_A_NOTE));
+
+        Response resp = messageHandler.handleMessage(createListingRequestDTO, session);
+
+        verify(storeService).allowSaveListing(createListingRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_UploadListingFile() {
+
+        UploadListingFileRequestDTO uploadListingFileRequestDTO = new UploadListingFileRequestDTO(1L, "testId", new byte[1]);
+
+        when(storeService.performSaveListing(uploadListingFileRequestDTO, session)).thenReturn(new UploadListingFileResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(uploadListingFileRequestDTO, session);
+
+        verify(storeService).performSaveListing(uploadListingFileRequestDTO, session);
+        assertInstanceOf(UploadListingFileResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_UploadListingFileError() {
+
+        UploadListingFileRequestDTO uploadListingFileRequestDTO = new UploadListingFileRequestDTO(1L, "testId", new byte[1]);
+
+        when(storeService.performSaveListing(uploadListingFileRequestDTO, session)).thenThrow(new StoreServiceException(StoreServiceError.FAILURE_SAVING_FILE));
+
+        Response resp = messageHandler.handleMessage(uploadListingFileRequestDTO, session);
+
+        verify(storeService).performSaveListing(uploadListingFileRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QueryListings() {
+
+        QueryListingsRequestDTO queryListingsRequestDTO = new QueryListingsRequestDTO(1L, "testName", "", ListingQueryOrder.BY_AVERAGE_RATING_DOWN);
+
+        when(storeService.performListingQuery(queryListingsRequestDTO, session)).thenReturn(new QueryListingsResponseDTO(1L, new ArrayList<>()));
+
+        Response resp = messageHandler.handleMessage(queryListingsRequestDTO, session);
+
+        verify(storeService).performListingQuery(queryListingsRequestDTO, session);
+        assertInstanceOf(QueryListingsResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QueryListingsError() {
+
+        QueryListingsRequestDTO queryListingsRequestDTO = new QueryListingsRequestDTO(1L, "testName", "", ListingQueryOrder.BY_AVERAGE_RATING_DOWN);
+
+        when(storeService.performListingQuery(queryListingsRequestDTO, session)).thenThrow(new StoreServiceException(StoreServiceError.LISTING_NOT_FOUND));
+
+        Response resp = messageHandler.handleMessage(queryListingsRequestDTO, session);
+
+        verify(storeService).performListingQuery(queryListingsRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_DeleteListing() {
+
+        DeleteListingRequestDTO deleteListingRequestDTO = new DeleteListingRequestDTO(1L, "testId");
+
+        when(storeService.performDeleteListing(deleteListingRequestDTO, session)).thenReturn(new DeleteListingResponseDTO(1L, "testId"));
+
+        Response resp = messageHandler.handleMessage(deleteListingRequestDTO, session);
+
+        verify(storeService).performDeleteListing(deleteListingRequestDTO, session);
+        assertInstanceOf(DeleteListingResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_DeleteListingError() {
+
+        DeleteListingRequestDTO deleteListingRequestDTO = new DeleteListingRequestDTO(1L, "testId");
+
+        when(storeService.performDeleteListing(deleteListingRequestDTO, session)).thenThrow(new StoreServiceException(DeleteListingError.NOT_A_LISTING));
+
+        Response resp = messageHandler.handleMessage(deleteListingRequestDTO, session);
+
+        verify(storeService).performDeleteListing(deleteListingRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
     }
 }
