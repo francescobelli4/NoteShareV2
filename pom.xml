@@ -48,7 +48,11 @@
             **/NotesController.java,
             **/PDFRenderer.java,
             **/PageInfo.java,
-            **/PDFObject.java
+            **/PDFObject.java,
+            **/CreateListingError.java,
+            **/DeleteListingError.java,
+            **/StoreServiceError.java,
+            **/ListingQueryOrder.java
         </sonar.coverage.exclusions>
         <!-- Excluding views from code duplication checks -->
         <sonar.cpd.exclusions>**/views/fx/**</sonar.cpd.exclusions>

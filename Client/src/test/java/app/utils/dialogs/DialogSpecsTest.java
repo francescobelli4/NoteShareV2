@@ -48,4 +48,11 @@ class DialogSpecsTest {
         assertInstanceOf(DialogFileChooserField.class, dialogSpecs.getFields().getFirst());
         assertEquals("testId", dialogSpecs.getFields().getFirst().getId());
     }
+
+    @Test
+    void addNumberField() {
+
+        dialogSpecs.addNumberField("testId", "testPrompt", 100);
+        assertEquals("testId", dialogSpecs.getFields().getLast().getId());
+    }
 }
