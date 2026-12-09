@@ -24,9 +24,9 @@ class LocalesTest {
 
     @Test
     void get() {
-        assertEquals("Explore", Locales.get("explore"));
+        assertEquals("Store", Locales.get("store"));
         Locales.setCurrentLocale(Locale.ITALIAN);
-        assertEquals("Esplora", Locales.get("explore"));
+        assertEquals("Negozio", Locales.get("store"));
         Locales.setCurrentLocale(Locale.ENGLISH);
     }
 
