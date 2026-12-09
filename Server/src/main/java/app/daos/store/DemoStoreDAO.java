@@ -58,7 +58,7 @@ public class DemoStoreDAO implements StoreDAO {
             filteredListings = filteredListings.filter(l -> l.sellerUsername().equals(sellerUsernameQuery));
         }
 
-        StoreListingEntity[] orderedArray = (StoreListingEntity[]) filteredListings.toArray();
+        StoreListingEntity[] orderedArray = filteredListings.toArray(StoreListingEntity[]::new);
         if (orderedArray.length == 0) return List.of();
 
         switch (order) {
