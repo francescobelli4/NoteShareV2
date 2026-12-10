@@ -18,7 +18,7 @@ class DemoListingFileDAOTest {
     @Test
     void saveListing() {
 
-        assertTrue(demoListingFileDAO.saveListing("testId", new byte[2]));
+        assertTrue(demoListingFileDAO.saveListingFile("testId", new byte[2]));
 
         byte[] file = demoListingFileDAO.load("testId");
 
@@ -28,8 +28,8 @@ class DemoListingFileDAOTest {
 
     @Test
     void saveListing_AlreadyExists() {
-        assertTrue(demoListingFileDAO.saveListing("testId", new byte[2]));
-        assertFalse(demoListingFileDAO.saveListing("testId", new byte[2]));
+        assertTrue(demoListingFileDAO.saveListingFile("testId", new byte[2]));
+        assertFalse(demoListingFileDAO.saveListingFile("testId", new byte[2]));
     }
 
     @Test
@@ -39,7 +39,7 @@ class DemoListingFileDAOTest {
 
     @Test
     void delete() {
-        assertTrue(demoListingFileDAO.saveListing("testId", new byte[2]));
+        assertTrue(demoListingFileDAO.saveListingFile("testId", new byte[2]));
         assertTrue(demoListingFileDAO.delete("testId"));
         assertNull(demoListingFileDAO.load("fewiofjw"));
     }

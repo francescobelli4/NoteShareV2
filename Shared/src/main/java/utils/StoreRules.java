@@ -1,8 +1,6 @@
 package utils;
 
 import errors.CreateListingError;
-import errors.LibraryError;
-import errors.StoreError;
 
 import java.util.Optional;
 

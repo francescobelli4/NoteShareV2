@@ -67,7 +67,7 @@ public class StoreService {
 
         if (!storeDAO.savePendingListing(uploadListingFileRequestDTO.listingId())) throw new StoreServiceException(StoreServiceError.FAILURE_SAVING_LISTING);
 
-        if (!listingFileDAO.saveListing(uploadListingFileRequestDTO.listingId(), uploadListingFileRequestDTO.listingFile())) {
+        if (!listingFileDAO.saveListingFile(uploadListingFileRequestDTO.listingId(), uploadListingFileRequestDTO.listingFile())) {
             storeDAO.deleteListing(uploadListingFileRequestDTO.listingId());
             throw new StoreServiceException(StoreServiceError.FAILURE_SAVING_FILE);
         }
