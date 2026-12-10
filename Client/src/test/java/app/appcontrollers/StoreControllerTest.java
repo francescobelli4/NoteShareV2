@@ -1,0 +1,171 @@
+package app.appcontrollers;
+
+import app.beans.CreateListingBean;
+import app.beans.QueryListingsBean;
+import app.entities.ExplorerItemEntity;
+import app.entities.LibraryFolderEntity;
+import app.entities.LibraryNoteEntity;
+import app.entities.StoreListingEntity;
+import app.exceptions.StoreException;
+import app.models.explorermodel.ExplorerMode;
+import app.models.explorermodel.ExplorerModel;
+import app.models.storemodel.StoreModel;
+import app.models.usermodel.UserModel;
+import app.network.ConnectionManager;
+import dtos.*;
+import errors.CreateListingError;
+import errors.DeleteListingError;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class StoreControllerTest {
+
+    private static StoreModel mockedStoreModel;
+    private static ExplorerModel mockedExplorerModel;
+    private static UserModel mockedUserModel;
+    private static StoreController storeController;
+
+    @BeforeAll
+    static void beforeAll() {
+        mockedStoreModel = mock(StoreModel.class);
+        mockedExplorerModel = mock(ExplorerModel.class);
+        mockedUserModel = mock(UserModel.class);
+
+        storeController = new StoreController(mockedStoreModel, mockedExplorerModel, mockedUserModel);
+    }
+
+    @BeforeEach
+    void setUp() {
+        clearInvocations(mockedExplorerModel);
+        when(mockedExplorerModel.getMode()).thenReturn(ExplorerMode.STORE);
+    }
+
+    @Test
+    void performQueryListings() {
+
+        QueryListingsBean mockedBean = mock(QueryListingsBean.class);
+        QueryListingsResponseDTO response = new QueryListingsResponseDTO(1L, new ArrayList<>());
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(QueryListingsRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            storeController.performQueryListings(mockedBean);
+            verify(mockedStoreModel).setListings(anyList());
+            verify(mockedExplorerModel).setItems(anyList());
+        }
+    }
+
+    @Test
+    void performQueryMyListings() {
+
+        when(mockedExplorerModel.getMode()).thenReturn(ExplorerMode.MY_LISTINGS);
+
+        QueryListingsBean mockedBean = mock(QueryListingsBean.class);
+        QueryListingsResponseDTO response = new QueryListingsResponseDTO(1L, new ArrayList<>());
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(QueryListingsRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            storeController.performQueryMyListings(mockedBean);
+            verify(mockedStoreModel).setMyListings(anyList());
+            verify(mockedExplorerModel).setItems(anyList());
+        }
+    }
+
+    @Test
+    void performDeleteSelectedListing_NotAListing() {
+
+        ExplorerItemEntity selectedItem = mock(LibraryNoteEntity.class);
+        when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
+
+        StoreException e = assertThrows(StoreException.class, () -> storeController.performDeleteSelectedListing());
+        assertEquals(DeleteListingError.NOT_A_LISTING, e.getStoreError());
+    }
+
+    @Test
+    void performDeleteSelectedListing() {
+
+        when(mockedExplorerModel.getMode()).thenReturn(ExplorerMode.MY_LISTINGS);
+
+        DeleteListingResponseDTO response = mock(DeleteListingResponseDTO.class);
+        StoreListingEntity selectedItem = mock(StoreListingEntity.class);
+
+        when(response.listingId()).thenReturn("testId");
+        when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
+        when(selectedItem.getId()).thenReturn("testId");
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(DeleteListingRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            storeController.performDeleteSelectedListing();
+            verify(mockedStoreModel).deleteListing(anyString());
+            verify(mockedStoreModel).getMyListings();
+            verify(mockedExplorerModel).setItems(anyList());
+        }
+    }
+
+    @Test
+    void performCreateListing_NotANote() {
+
+        CreateListingBean createListingBean = new CreateListingBean("testName", 100, "testDesc");
+        ExplorerItemEntity selectedItem = mock(LibraryFolderEntity.class);
+        when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+
+            StoreException e = assertThrows(StoreException.class, () -> storeController.performCreateListing(createListingBean));
+            assertEquals(CreateListingError.NOT_A_NOTE, e.getStoreError());
+        }
+    }
+
+    // This is the best way I found to test performCreateListing and uploadListingFile... :(
+    @Test
+    void performCreateListing() {
+
+        CreateListingResponseDTO response = new CreateListingResponseDTO(1L, "testId");
+        UploadListingFileResponseDTO uploadResponse = new UploadListingFileResponseDTO(1L);
+
+        CreateListingBean createListingBean = new CreateListingBean("testName", 100, "testDesc");
+
+        LibraryNoteEntity selectedItem = mock(LibraryNoteEntity.class);
+        when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
+        when(selectedItem.getPath()).thenReturn("testPath");
+
+        try (
+                MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class);
+                MockedStatic<Files> mockedFiles = mockStatic(Files.class)
+        ) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(CreateListingRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(UploadListingFileRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(uploadResponse));
+
+            mockedFiles.when(() -> Files.readAllBytes(any(Path.class))).thenReturn(new byte[1]);
+
+            CompletableFuture<Void> r = storeController.performCreateListing(createListingBean);
+
+            assertDoesNotThrow(r::join);
+        }
+    }
+}
