@@ -37,6 +37,14 @@ public class StoreController {
         this.userModel = userModel;
     }
 
+    /**
+     * This function should retrieve a list of Listings from the server, basing on the listing's name, the seller's
+     * username and the order.
+     * Every parameter in QueryListingBean is optional, the order is set by default.
+     * @param queryListingsBean a bean with the parameters of the query
+     * @param consumer a Consumer that specifies what to do with the queried listings
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     private CompletableFuture<Void> performQueryListings(QueryListingsBean queryListingsBean, Consumer<List<StoreListingEntity>> consumer) {
 
         QueryListingsRequestDTO request = new QueryListingsRequestDTO(
@@ -69,6 +77,12 @@ public class StoreController {
                 });
     }
 
+    /**
+     * This function should update the store model with the queried listings and, if the explorer is in Store Mode, it
+     * should update the explorer model.
+     * @param queryListingsBean a bean with the parameters of the query
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performQueryListings(QueryListingsBean queryListingsBean) {
         return performQueryListings(queryListingsBean, listings -> {
             storeModel.setListings(listings);
@@ -76,6 +90,12 @@ public class StoreController {
         });
     }
 
+    /**
+     * This function should update the store model with this user's listings and, if the explorer is in My Listings
+     * Mode, it should update the explorer model.
+     * @param queryListingsBean a bean with the parameters of the query
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performQueryMyListings(QueryListingsBean queryListingsBean) {
         return performQueryListings(queryListingsBean, listings -> {
             storeModel.setMyListings(listings);
@@ -83,6 +103,11 @@ public class StoreController {
         });
     }
 
+    /**
+     * This function should delete the selected listing.
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     * @throws StoreException if the selected item is not a Listing
+     */
     public CompletableFuture<Void> performDeleteSelectedListing() throws StoreException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
@@ -94,6 +119,12 @@ public class StoreController {
         throw new StoreException(DeleteListingError.NOT_A_LISTING);
     }
 
+    /**
+     * This function should delete the listing with listingId from the server, and update the store model if the
+     * listing was successfully deleted.
+     * @param listingId the id of the listing the user wants to delete
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performDeleteListing(String listingId) {
 
         DeleteListingRequestDTO request = new DeleteListingRequestDTO(ConnectionManager.nextRequestId(), listingId);
@@ -112,6 +143,13 @@ public class StoreController {
                 });
     }
 
+    /**
+     * This function should create a new listing in the server using the selected note. The actual PDF file should be
+     * uploaded only if the server answers with a CreateListingResponseDTO.
+     * @param createListingBean a bean that contains all the necessary info to create a listing
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     * @throws StoreException in case the selected item is not a note
+     */
     public CompletableFuture<Void> performCreateListing(CreateListingBean createListingBean) throws StoreException {
 
         CreateListingRequestDTO request = new CreateListingRequestDTO(
@@ -138,6 +176,13 @@ public class StoreController {
                 );
     }
 
+    /**
+     * This function should upload the PDF file associated to a Path to the server, using the provided listingId.
+     * @param listingId the id the server provided in CreateListingResponseDTO.
+     * @param path the PDF file's path
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     * @throws StoreException in case of a failure reading the PDF file.
+     */
     private CompletableFuture<Void> uploadListingFile(String listingId, String path) throws StoreException {
 
         byte[] fileBytes;

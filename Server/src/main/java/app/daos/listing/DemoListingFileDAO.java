@@ -3,6 +3,9 @@ package app.daos.listing;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * This DAO should manage the persistency of PDF files associated with the listings.
+ */
 public class DemoListingFileDAO implements ListingFileDAO {
 
     private final Map<String, byte[]> files = new ConcurrentHashMap<>();

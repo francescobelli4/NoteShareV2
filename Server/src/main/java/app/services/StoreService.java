@@ -23,6 +23,14 @@ public class StoreService {
         this.listingFileDAO = listingFileDAO;
     }
 
+    /**
+     * This function should choose if a user can create a new Listing. When the server accepts, a new pending listing
+     * is created, which will become a permanent listing only when the PDF file is delivered from the client.
+     * @param createListingRequestDTO the received DTO
+     * @param userSession the session associated with this client
+     * @return a CreateListingResponseDTO used by the client to know the listingId of the pending listing
+     * @throws StoreServiceException an exception that contains the error's cause
+     */
     public Response allowSaveListing(CreateListingRequestDTO createListingRequestDTO, Session userSession) throws StoreServiceException {
 
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
@@ -56,6 +64,13 @@ public class StoreService {
         return new CreateListingResponseDTO(createListingRequestDTO.requestId(), listingId);
     }
 
+    /**
+     * This function should save the received PDF file, create a new permanent listing and delete the pending one.
+     * @param uploadListingFileRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a UploadListingFileResponseDTO
+     * @throws StoreServiceException an exception that contains the error's cause
+     */
     public Response performSaveListing(UploadListingFileRequestDTO uploadListingFileRequestDTO, Session userSession) throws StoreServiceException {
 
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
@@ -75,6 +90,14 @@ public class StoreService {
         return new UploadListingFileResponseDTO(uploadListingFileRequestDTO.requestId());
     }
 
+    /**
+     * This function should query the Listings list using the parameters specified in QueryListingsRequestDTO and deliver
+     * back the results.
+     * @param queryListingsRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a QueryListingsResponseDTO that contains the queried ListingDTOs
+     * @throws StoreServiceException an exception that contains the error's cause
+     */
     public Response performListingQuery(QueryListingsRequestDTO queryListingsRequestDTO, Session userSession) throws StoreServiceException {
 
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
@@ -96,6 +119,13 @@ public class StoreService {
         return new QueryListingsResponseDTO(queryListingsRequestDTO.requestId(), result);
     }
 
+    /**
+     * This function should delete a listing, specified by the id in DeleteListingRequestDTO.
+     * @param deleteListingRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a DeleteListingResponseDTO that specifies the deleted listing's id.
+     * @throws StoreServiceException an exception that contains the error's cause
+     */
     public Response performDeleteListing(DeleteListingRequestDTO deleteListingRequestDTO, Session userSession) throws StoreServiceException {
 
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
