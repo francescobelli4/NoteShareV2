@@ -18,6 +18,7 @@ import errors.DeleteListingError;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
 import java.io.File;
@@ -76,7 +77,9 @@ class StoreControllerTest {
         when(mockedExplorerModel.getMode()).thenReturn(ExplorerMode.MY_LISTINGS);
 
         QueryListingsBean mockedBean = mock(QueryListingsBean.class);
-        QueryListingsResponseDTO response = new QueryListingsResponseDTO(1L, new ArrayList<>());
+        List<ListingDTO> list = new ArrayList<>();
+        list.add(new ListingDTO("testId", "testName", "testSeller", 100, 4, 4, "testDescription"));
+        QueryListingsResponseDTO response = new QueryListingsResponseDTO(1L, list);
 
         try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
 
@@ -84,8 +87,24 @@ class StoreControllerTest {
             mockedCM.when(() -> ConnectionManager.sendAsync(any(QueryListingsRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
 
             storeController.performQueryMyListings(mockedBean);
-            verify(mockedStoreModel).setMyListings(anyList());
-            verify(mockedExplorerModel).setItems(anyList());
+
+            // https://stackoverflow.com/questions/36253040/example-of-mockitos-argumentcaptor
+            // ArgumentCaptor can capture the argument a function was called with
+            ArgumentCaptor<List<StoreListingEntity>> captor = ArgumentCaptor.forClass(List.class);
+            verify(mockedStoreModel).setMyListings(captor.capture());
+            verify(mockedExplorerModel).setItems(captor.capture());
+
+            List<StoreListingEntity> saved = captor.getValue();
+            assertEquals(1, saved.size());
+
+            StoreListingEntity entity = saved.getFirst();
+            assertEquals("testId", entity.getId());
+            assertEquals("testName", entity.getName());
+            assertEquals("testSeller", entity.getSellerUsername());
+            assertEquals(100, entity.getPrice());
+            assertEquals(4, entity.getRatingsNumber());
+            assertEquals(4, entity.getAverageRating());
+            assertEquals("testDescription", entity.getDescription());
         }
     }
 
