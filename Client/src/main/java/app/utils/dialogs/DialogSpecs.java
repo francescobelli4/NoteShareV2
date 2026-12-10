@@ -11,6 +11,10 @@ public class DialogSpecs {
         fields.add(new DialogTextField(id, prompt));
     }
 
+    public void addNumberField(String id, String prompt, int maxNumber) {
+        fields.add(new DialogNumberField(id, prompt, maxNumber));
+    }
+
     public void addComboBox(String id, List<String> options) {
         fields.add(new DialogComboBoxField(id, options));
     }

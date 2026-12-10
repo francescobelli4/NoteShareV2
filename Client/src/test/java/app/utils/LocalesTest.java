@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class LocalesTest {
 
@@ -24,9 +25,9 @@ class LocalesTest {
 
     @Test
     void get() {
-        assertEquals("Explore", Locales.get("explore"));
+        assertEquals("Store", Locales.get("store"));
         Locales.setCurrentLocale(Locale.ITALIAN);
-        assertEquals("Esplora", Locales.get("explore"));
+        assertEquals("Negozio", Locales.get("store"));
         Locales.setCurrentLocale(Locale.ENGLISH);
     }
 

@@ -3,28 +3,34 @@ package app.views.fx.pages.home.explorer;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.StoreListingEntity;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.models.explorermodel.ExplorerModelListener;
 import app.views.fx.FxView;
 import app.views.fx.graphiccontrollers.home.explorer.FxExplorerController;
+import app.views.fx.pages.home.explorer.items.FxLibraryFolderItem;
+import app.views.fx.pages.home.explorer.items.FxLibraryNoteItem;
+import app.views.fx.pages.home.explorer.items.FxStoreListingItem;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 
 public class FxExplorerView extends FxView<FxExplorerController> implements ExplorerModelListener {
 
     private final Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier;
+    private final Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier;
+    private final Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier;
     private FxView<?> topBarView;
+    private ExplorerMode currentMode;
 
     @FXML
     private StackPane topBarContainer;
@@ -33,16 +39,19 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     @FXML
     private FlowPane itemsPane;
 
-    private Image folderIcon;
-    private Image noteIcon;
-
     private final ExplorerModel explorerModel;
     private final Map<ExplorerItemEntity, FxExplorerItem> items = new HashMap<>();
 
-    public FxExplorerView(FxExplorerController controller, ExplorerModel explorerModel, Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier) {
+    public FxExplorerView(FxExplorerController controller, ExplorerModel explorerModel,
+            Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier,
+            Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier,
+            Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier)
+    {
         super(controller);
         this.explorerModel = explorerModel;
         this.libraryExplorerTopBarViewSupplier = libraryExplorerTopBarViewSupplier;
+        this.storeExplorerTopBarViewSupplier = storeExplorerTopBarViewSupplier;
+        this.myListingsExplorerTopBarViewSupplier = myListingsExplorerTopBarViewSupplier;
     }
 
     @Override
@@ -54,9 +63,6 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     protected void onLoaded() {
         subscribe(explorerModel.addListener(this));
 
-        folderIcon = new Image(Objects.requireNonNull(getClass().getResource("/fxml/styles/icons/folder.png")).toExternalForm());
-        noteIcon   = new Image(Objects.requireNonNull(getClass().getResource("/fxml/styles/icons/file.png")).toExternalForm());
-
         explorerModel.setMode(ExplorerMode.LIBRARY);
     }
 
@@ -67,14 +73,17 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
 
         for (ExplorerItemEntity item : newItems) {
 
-            Image icon = switch (item) {
-                case LibraryFolderEntity _ -> folderIcon;
-                case LibraryNoteEntity _ -> noteIcon;
-            };
+            FxExplorerItem fxItem = switch (item) {
+                case LibraryFolderEntity libFolder -> new FxLibraryFolderItem(libFolder, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
+                case LibraryNoteEntity libNote -> new FxLibraryNoteItem(libNote, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
+                case StoreListingEntity storeListing -> {
+                    Runnable onDoubleClick = currentMode == ExplorerMode.MY_LISTINGS
+                            ? () -> {/* No-op */}
+                            : () -> controller.onItemDoubleClicked(storeListing);
 
-            FxExplorerItem fxItem = new FxExplorerItem(item.getName(), icon,
-                    () -> controller.onItemClicked(item),
-                    () -> controller.onItemDoubleClicked(item));
+                    yield new FxStoreListingItem(storeListing, () -> controller.onItemClicked(item), onDoubleClick);
+                }
+            };
 
             items.put(item, fxItem);
             itemsPane.getChildren().add(fxItem);
@@ -99,7 +108,21 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
 
     @Override
     public void explorerModeUpdated(ExplorerMode mode) {
-        updateUI(() -> updateTopBar(mode));
+        currentMode = mode;
+
+        updateUI(() -> {
+            updateTopBar();
+            update(new ArrayList<>());
+
+            switch (mode) {
+                case LIBRARY -> controller.onLibraryModeSet();
+                case STORE -> controller.onStoreModeSet();
+                case MY_LISTINGS -> controller.onMyListingsModeSet();
+                default -> {
+                    // No-op
+                }
+            }
+        });
     }
 
     @Override
@@ -113,17 +136,16 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
         items.values().forEach(fxItem -> fxItem.setSelected(false));
     }
 
-    private void updateTopBar(ExplorerMode mode) {
-
-        if (Objects.requireNonNull(mode) == ExplorerMode.LIBRARY) {
-            setTopBar(libraryExplorerTopBarViewSupplier.get());
-        } else {
-            clearTopBar();
+    private void updateTopBar() {
+        switch (currentMode) {
+            case LIBRARY -> setTopBar(libraryExplorerTopBarViewSupplier.get());
+            case STORE -> setTopBar(storeExplorerTopBarViewSupplier.get());
+            case MY_LISTINGS -> setTopBar(myListingsExplorerTopBarViewSupplier.get());
+            default -> clearTopBar();
         }
     }
 
     private void setTopBar(FxView<?> view) {
-
         clearTopBar();
 
         topBarView = view;

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import java.net.URL?>
+<StackPane fx:id="background" maxHeight="Infinity" maxWidth="Infinity" styleClass="listing-background" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+
+    <stylesheets>
+        <URL value="@../styles/listinginfo.css" />
+    </stylesheets>
+
+    <VBox maxHeight="-Infinity" maxWidth="880" prefWidth="880" styleClass="listing-card" StackPane.alignment="CENTER">
+
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="listing-top-bar">
+
+            <Label fx:id="titleLabel" styleClass="subtitle" text="Listing" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="closeButton" styleClass="icon-button">
+                <graphic>
+                    <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                        <Image url="@../styles/icons/x-button.png" />
+                    </ImageView>
+                </graphic>
+            </Button>
+        </HBox>
+
+        <HBox alignment="TOP_CENTER" spacing="24" styleClass="listing-body">
+
+            <VBox minWidth="280" prefWidth="280" spacing="16" HBox.hgrow="ALWAYS">
+
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <ImageView fitHeight="28.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
+                        <Image url="@../styles/icons/coin.png" />
+                    </ImageView>
+                    <Label fx:id="priceLabel" styleClass="listing-price" text="0" />
+                </HBox>
+
+                <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="54.0">
+                    <ImageView fitHeight="28.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
+                        <Image url="@../styles/icons/user_grey.png"/>
+                    </ImageView>
+                    <Label fx:id="sellerUsernameLabel" styleClass="listing-price" text="0"/>
+                </HBox>
+
+                <HBox fx:id="ratingContainer" alignment="CENTER_LEFT" />
+
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="150.0" styleClass="listing-description-scroll">
+                    <Label fx:id="descriptionLabel" styleClass="text-body" wrapText="true" />
+                </ScrollPane>
+
+                <Region VBox.vgrow="ALWAYS" />
+
+                <Button fx:id="buyButton" maxWidth="Infinity" styleClass="button-primary" text="%buy">
+                    <graphic>
+                        <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                            <Image url="@../styles/icons/shopping-cart.png" />
+                        </ImageView>
+                    </graphic>
+                </Button>
+            </VBox>
+        </HBox>
+    </VBox>
+</StackPane>

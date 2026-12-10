@@ -7,14 +7,14 @@ import app.exceptions.AuthException;
 import app.models.usermodel.UserModel;
 import app.network.ConnectionManager;
 import dtos.*;
+import errors.AuthServiceError;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import permissions.Role;
-import errors.AuthServiceError;
 
 import java.util.concurrent.CompletableFuture;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 

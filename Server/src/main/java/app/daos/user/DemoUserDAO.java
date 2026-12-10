@@ -2,7 +2,9 @@ package app.daos.user;
 
 import app.entities.UserEntity;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 public class DemoUserDAO implements UserDAO {
 

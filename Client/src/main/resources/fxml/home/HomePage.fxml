@@ -1,18 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.net.URL?>
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.RowConstraints?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-
+<?import javafx.scene.layout.*?>
+<?import java.net.URL?>
 <GridPane hgap="24" maxHeight="Infinity" maxWidth="Infinity" styleClass="home-root" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
 
     <stylesheets>
@@ -39,9 +32,10 @@
               <padding>
                   <Insets bottom="24" left="16" right="16" top="24" />
               </padding>
-              <Button maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="%your_notes" />
-              <Button maxWidth="Infinity" styleClass="nav-button" text="%explore" />
-              <Button maxWidth="Infinity" styleClass="nav-button" text="%shared_notes" />
+              <Button fx:id="yourNotesButton" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="%your_notes" />
+              <Button fx:id="storeButton" maxWidth="Infinity" styleClass="nav-button" text="%store" visible="false" managed="false" />
+              <Button fx:id="myListingsButton" maxWidth="Infinity" styleClass="nav-button" text="%my_listings" visible="false" managed="false" />
+              <Button fx:id="sharedNotesButton" maxWidth="Infinity" styleClass="nav-button" text="%shared_notes" visible="false" managed="false" />
           </VBox>
          <Region VBox.vgrow="ALWAYS" />
          <VBox alignment="CENTER" spacing="16.0">
@@ -72,7 +66,7 @@
     <StackPane styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">
       <VBox StackPane.alignment="TOP_LEFT">
          <children>
-              <Label styleClass="page-title" text="%your_notes">
+              <Label fx:id="pageTitle" styleClass="page-title" text="%your_notes">
                   <padding>
                       <Insets left="40" top="32" />
                   </padding>

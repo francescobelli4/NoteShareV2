@@ -1,0 +1,17 @@
+package app.daos.store;
+
+import app.entities.StoreListingEntity;
+import utils.ListingQueryOrder;
+
+import java.util.List;
+
+public interface StoreDAO {
+
+    boolean addPendingListing(StoreListingEntity listingEntity);
+    boolean saveListing(StoreListingEntity listingEntity);
+    boolean savePendingListing(String listingId);
+    StoreListingEntity findPendingListingById(String listingId);
+    StoreListingEntity findListingById(String listingId);
+    List<StoreListingEntity> queryListings(String nameQuery, String sellerUsernameQuery, ListingQueryOrder order);
+    boolean deleteListing(String listingId);
+}

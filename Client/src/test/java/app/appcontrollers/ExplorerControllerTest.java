@@ -2,11 +2,12 @@ package app.appcontrollers;
 
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryNoteEntity;
+import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ExplorerControllerTest {
 
@@ -23,5 +24,11 @@ class ExplorerControllerTest {
         ExplorerItemEntity explorerItemEntity = new LibraryNoteEntity("name", "path");
         explorerController.itemClicked(explorerItemEntity);
         assertEquals(explorerItemEntity, explorerModel.getSelectedItem());
+    }
+
+    @Test
+    void setExplorerMode() {
+        explorerController.setExplorerMode(ExplorerMode.MY_LISTINGS);
+        assertEquals(ExplorerMode.MY_LISTINGS, explorerModel.getMode());
     }
 }

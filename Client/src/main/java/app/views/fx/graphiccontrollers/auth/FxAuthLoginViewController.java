@@ -4,9 +4,9 @@ import app.appcontrollers.AuthController;
 import app.beans.LoginBean;
 import app.exceptions.AuthException;
 import app.views.GraphicController;
-import utils.AuthRules;
 import errors.PasswordError;
 import errors.UsernameError;
+import utils.AuthRules;
 
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;

@@ -3,6 +3,10 @@ package app;
 import app.config.AppConfig;
 import app.config.Mode;
 import app.daos.DAOs;
+import app.daos.listing.DemoListingFileDAO;
+import app.daos.listing.ListingFileDAO;
+import app.daos.store.DemoStoreDAO;
+import app.daos.store.StoreDAO;
 import app.daos.user.DemoUserDAO;
 import app.daos.user.UserDAO;
 import app.daos.wallet.DemoWalletDAO;
@@ -12,6 +16,7 @@ import app.network.MessageHandler;
 import app.network.NetworkUser;
 import app.services.AuthService;
 import app.services.Services;
+import app.services.StoreService;
 import app.services.WalletService;
 
 import java.io.IOException;
@@ -42,11 +47,14 @@ public class Server {
 
         UserDAO userDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoUserDAO() : null;
         WalletDAO walletDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoWalletDAO() : null;
-        DAOs daos = new DAOs(userDAO, walletDAO);
+        StoreDAO storeDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoStoreDAO() : null;
+        ListingFileDAO listingFileDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoListingFileDAO() : null;
+        DAOs daos = new DAOs(userDAO, walletDAO, storeDAO, listingFileDAO);
 
         AuthService authService = new AuthService(daos.userDAO(), daos.walletDAO());
         WalletService walletService = new WalletService(daos.walletDAO());
-        Services services = new Services(authService, walletService);
+        StoreService storeService = new StoreService(daos.storeDAO(), daos.listingFileDAO());
+        Services services = new Services(authService, walletService, storeService);
 
         MessageHandler messageHandler = new MessageHandler(services);
 

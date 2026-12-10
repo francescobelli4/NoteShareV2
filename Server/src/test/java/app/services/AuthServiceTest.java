@@ -5,16 +5,17 @@ import app.daos.wallet.WalletDAO;
 import app.entities.UserEntity;
 import app.entities.WalletEntity;
 import app.exceptions.AuthServiceException;
+import app.exceptions.ProfileServiceException;
 import app.network.Session;
 import dtos.*;
+import errors.AuthServiceError;
+import errors.PasswordError;
+import errors.UsernameError;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import permissions.Role;
-import errors.AuthServiceError;
 import utils.Hashing;
-import errors.PasswordError;
-import errors.UsernameError;
 
 import java.util.UUID;
 
@@ -26,7 +27,7 @@ import static org.mockito.Mockito.*;
 class AuthServiceTest {
 
     @Test
-    void performRegister() {
+    void performRegister() throws AuthServiceException, ProfileServiceException {
 
         UserDAO userDAO = mock(UserDAO.class);
         WalletDAO walletDAO = mock(WalletDAO.class);
@@ -121,7 +122,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void performLogin() {
+    void performLogin() throws AuthServiceException {
 
         UserDAO userDAO = mock(UserDAO.class);
         WalletDAO walletDAO = mock(WalletDAO.class);
@@ -204,7 +205,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void performLoginUsingToken() {
+    void performLoginUsingToken() throws AuthServiceException {
 
         UserDAO userDAO = mock(UserDAO.class);
         WalletDAO walletDAO = mock(WalletDAO.class);

@@ -28,6 +28,8 @@ public class FxLibraryExplorerTopBarView extends FxView<FxLibraryExplorerTopBarC
     @FXML
     private Button newNoteButton;
     @FXML
+    private Button sellButton;
+    @FXML
     private Button copyButton;
     @FXML
     private Button pasteButton;
@@ -67,6 +69,7 @@ public class FxLibraryExplorerTopBarView extends FxView<FxLibraryExplorerTopBarC
         copyButton.setOnAction(_ -> controller.onCopyButtonPressed());
         pasteButton.setOnAction(_ -> controller.onPasteButtonPressed());
         deleteButton.setOnAction(_ -> controller.onDeleteButtonPressed());
+        sellButton.setOnAction(_ -> controller.onSellButtonPressed());
     }
 
     private void update(LibraryFolderEntity activeFolder) {
@@ -116,26 +119,30 @@ public class FxLibraryExplorerTopBarView extends FxView<FxLibraryExplorerTopBarC
 
     @Override
     public void itemsUpdated(List<ExplorerItemEntity> newItems) {
-        updateUI(() -> updateCopyAndDeleteButtons(false));
+        updateUI(() -> updateSelectedItemButtons(false));
     }
 
     @Override
     public void explorerModeUpdated(ExplorerMode mode) {
-        updateUI(() -> updateCopyAndDeleteButtons(false));
+        updateUI(() -> updateSelectedItemButtons(false));
     }
 
     @Override
     public void onItemSelected(ExplorerItemEntity itemEntity) {
-        updateUI(() -> updateCopyAndDeleteButtons(true));
+        updateUI(() -> {
+            updateSelectedItemButtons(true);
+            sellButton.setDisable(!(itemEntity instanceof LibraryNoteEntity _ && userModel.isLoggedIn()));
+        });
     }
 
     @Override
     public void onItemDeSelected() {
-        updateUI(() -> updateCopyAndDeleteButtons(false));
+        updateUI(() -> updateSelectedItemButtons(false));
     }
 
-    private void updateCopyAndDeleteButtons(boolean enable) {
+    private void updateSelectedItemButtons(boolean enable) {
         copyButton.setDisable(!enable);
         deleteButton.setDisable(!enable);
+        sellButton.setDisable(true);
     }
 }

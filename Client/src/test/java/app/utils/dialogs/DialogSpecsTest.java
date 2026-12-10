@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class DialogSpecsTest {
 
@@ -47,5 +48,12 @@ class DialogSpecsTest {
         assertEquals(1, dialogSpecs.getFields().size());
         assertInstanceOf(DialogFileChooserField.class, dialogSpecs.getFields().getFirst());
         assertEquals("testId", dialogSpecs.getFields().getFirst().getId());
+    }
+
+    @Test
+    void addNumberField() {
+
+        dialogSpecs.addNumberField("testId", "testPrompt", 100);
+        assertEquals("testId", dialogSpecs.getFields().getLast().getId());
     }
 }

@@ -28,7 +28,7 @@ public class ExplorerModel {
      * This function should update the items list and notify the listeners
      * @param newItems the new items list
      */
-    public void setItems(List<ExplorerItemEntity> newItems) {
+    public void setItems(List<? extends ExplorerItemEntity> newItems) {
         items.clear();
         items.addAll(newItems);
 

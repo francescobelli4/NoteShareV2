@@ -150,6 +150,7 @@ public class LibraryController {
         switch (clipboardItem) {
             case LibraryFolderEntity libFolder -> pasteFolderIntoActive(libFolder);
             case LibraryNoteEntity libNote -> pasteNoteIntoActive(libNote);
+            default -> { /* No-op */ }
         }
     }
 
@@ -203,6 +204,7 @@ public class LibraryController {
         switch (selectedItem) {
             case LibraryFolderEntity libFolder -> deleteFolder(libFolder);
             case LibraryNoteEntity libNote -> deleteNote(libNote);
+            default -> { /* No-op */ }
         }
     }
 

@@ -103,6 +103,12 @@ public class FxDialogView extends FxView<FxDialogViewController> {
                     });
                     yield button;
                 }
+                case DialogNumberField dnf -> {
+                    TextField textField = new TextField();
+                    textField.setPromptText(dnf.getPrompt());
+                    textField.setTextFormatter(dnf.getTextFormatter());
+                    yield textField;
+                }
                 default -> null;
             };
 

@@ -107,9 +107,10 @@ public class LibraryModel {
     }
 
     private boolean isInside(ExplorerItemEntity checkingItem, LibraryFolderEntity deletingFolder) {
-        return switch (checkingItem) {
+        return  switch (checkingItem) {
             case LibraryFolderEntity checkingFolder -> checkingFolder.isDescendantOf(deletingFolder);
             case LibraryNoteEntity checkingNote -> checkingNote.getParentFolder().isDescendantOf(deletingFolder);
+            default -> false;
         };
     }
 }

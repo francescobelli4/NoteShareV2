@@ -4,7 +4,9 @@ import dtos.LoginRequestDTO;
 import dtos.LoginResponseDTO;
 import dtos.Request;
 import dtos.Response;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import permissions.Role;
 
 import java.io.EOFException;
@@ -16,7 +18,7 @@ import java.net.Socket;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ConnectionManagerTest {
 

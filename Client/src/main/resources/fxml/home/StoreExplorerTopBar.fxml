@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
+<?import java.net.URL?>
+<HBox alignment="CENTER_LEFT" spacing="8" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+        <stylesheets>
+            <URL value="@../styles/explorer.css" />
+        </stylesheets>
+
+        <TextField fx:id="searchTextField" promptText="Search for a note..." HBox.hgrow="ALWAYS">
+          <font>
+             <Font size="16.0" />
+          </font>
+        </TextField>
+
+
+        <Button fx:id="searchButton" styleClass="icon-button">
+            <graphic>
+                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/search.png" />
+                </ImageView>
+            </graphic>
+        </Button>
+
+        <Button fx:id="orderButton" styleClass="icon-button">
+            <graphic>
+                <ImageView fx:id="orderButtonImageView" fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/rating_up.png" />
+                </ImageView>
+            </graphic>
+        </Button>
+    
+       <padding>
+          <Insets left="8.0" right="8.0" />
+       </padding>
+</HBox>
