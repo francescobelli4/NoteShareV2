@@ -27,7 +27,7 @@ class WalletServiceTest {
     }
 
     @Test
-    void getWalletBalance_Success() {
+    void getWalletBalance_Success() throws ProfileServiceException {
 
         GetWalletBalanceRequestDTO request = new GetWalletBalanceRequestDTO(1L);
         Session session = new Session();

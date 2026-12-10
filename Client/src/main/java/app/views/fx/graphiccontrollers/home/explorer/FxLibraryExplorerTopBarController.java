@@ -28,6 +28,7 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
     private final FxNavigator navigator;
 
     private final String errorTitle = Locales.get("error");
+    private final String successTitle = Locales.get("success");
 
     public FxLibraryExplorerTopBarController(LibraryController libraryController, StoreController storeController, NotificationController notificationController, FxViewFactory factory, FxNavigator navigator) {
         this.libraryController = libraryController;
@@ -66,7 +67,7 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
 
             try {
                 libraryController.createNoteInActive(name, chosenFile);
-                notificationController.showSuccess(Locales.get("success"), Locales.get("dialog.note_created", name));
+                notificationController.showSuccess(successTitle, Locales.get("dialog.note_created", name));
             } catch (LibraryException libraryException) {
                 notificationController.showError(errorTitle, Locales.getErrorLabel(libraryException.getLibraryError(), name));
             }
@@ -94,7 +95,7 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
 
             try {
                 libraryController.createFolderInActive(name);
-                notificationController.showSuccess(Locales.get("success"), Locales.get("dialog.folder_created", name));
+                notificationController.showSuccess(successTitle, Locales.get("dialog.folder_created", name));
             } catch (LibraryException libraryException) {
                 notificationController.showError(errorTitle,  Locales.getErrorLabel(libraryException.getLibraryError(), name));
             }
@@ -148,22 +149,16 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
                 listingDescription = "";
             }
 
-            Optional<CreateListingError> listingNameError = StoreRules.isNameValid(listingName);
-            if (listingNameError.isPresent()) {
-                notificationController.showError(errorTitle, Locales.getErrorLabel(listingNameError.get()));
-                return;
-            }
-
-            Optional<CreateListingError> listingPriceError = StoreRules.isPriceValid(listingPrice);
-            if (listingPriceError.isPresent()) {
-                notificationController.showError(errorTitle, Locales.getErrorLabel(listingPriceError.get()));
+            Optional<CreateListingError> err = checkForErrors(listingName, listingPrice);
+            if (err.isPresent()) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(err.get()));
                 return;
             }
 
             CreateListingBean createListingBean = new CreateListingBean(listingName, listingPrice, listingDescription);
             try {
                 storeController.performCreateListing(createListingBean)
-                        .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("listing_created")))
+                        .thenRun(() -> notificationController.showSuccess(successTitle, Locales.get("listing_created")))
                         .exceptionally(error -> {
 
                             Throwable cause = error.getCause() != null ? error.getCause() : error;
@@ -181,5 +176,12 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
         });
 
         navigator.showOverlay(dialog);
+    }
+
+    private Optional<CreateListingError> checkForErrors(String listingName, int listingPrice) {
+
+        Optional<CreateListingError> listingNameError = StoreRules.isNameValid(listingName);
+        if (listingNameError.isPresent()) return listingNameError;
+        return StoreRules.isPriceValid(listingPrice);
     }
 }

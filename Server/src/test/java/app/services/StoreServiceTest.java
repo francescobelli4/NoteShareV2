@@ -36,7 +36,7 @@ class StoreServiceTest {
     }
 
     @Test
-    void allowSaveListing() {
+    void allowSaveListing() throws StoreServiceException {
 
         CreateListingRequestDTO createListingRequestDTO = new CreateListingRequestDTO(
                 1L,
@@ -148,7 +148,7 @@ class StoreServiceTest {
     }
 
     @Test
-    void performSaveListing() {
+    void performSaveListing() throws StoreServiceException {
 
         UploadListingFileRequestDTO uploadListingFileRequestDTO = new UploadListingFileRequestDTO(
                 1L,
@@ -310,7 +310,7 @@ class StoreServiceTest {
     }
 
     @Test
-    void performListingQuery() {
+    void performListingQuery() throws StoreServiceException {
 
         QueryListingsRequestDTO queryListingsRequestDTO = new QueryListingsRequestDTO(
                 1L,
@@ -362,7 +362,7 @@ class StoreServiceTest {
     }
 
     @Test
-    void performDeleteListing() {
+    void performDeleteListing() throws StoreServiceException {
         DeleteListingRequestDTO deleteListingRequestDTO = new DeleteListingRequestDTO(1L, "testId");
         Session userSession = new Session();
 

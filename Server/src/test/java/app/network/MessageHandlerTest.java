@@ -46,7 +46,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_LoginReq() {
+    void handleMessage_LoginReq() throws AuthServiceException {
 
         LoginRequestDTO loginRequestDTO = new LoginRequestDTO(1L, "username", "password");
         when(authService.performLogin(loginRequestDTO, session)).thenReturn(new LoginResponseDTO(
@@ -63,7 +63,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_LoginReqError() {
+    void handleMessage_LoginReqError() throws AuthServiceException {
 
         LoginRequestDTO loginRequestDTO = new LoginRequestDTO(1L, "username", "password");
         when(authService.performLogin(loginRequestDTO, session)).thenThrow(new AuthServiceException(
@@ -77,7 +77,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_RegisterReq() {
+    void handleMessage_RegisterReq() throws AuthServiceException, ProfileServiceException {
 
         RegisterRequestDTO registerRequestDTO = new RegisterRequestDTO(1L, "username", "password", Role.STUDENT);
         when(authService.performRegister(registerRequestDTO, session)).thenReturn(new RegisterResponseDTO(
@@ -94,7 +94,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_RegisterReqError() {
+    void handleMessage_RegisterReqError() throws AuthServiceException, ProfileServiceException {
 
         RegisterRequestDTO registerRequestDTO = new RegisterRequestDTO(1L, "username", "password", Role.STUDENT);
         when(authService.performRegister(registerRequestDTO, session)).thenThrow(new AuthServiceException(
@@ -108,7 +108,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_LoginUsingTokenReq() {
+    void handleMessage_LoginUsingTokenReq() throws AuthServiceException {
 
         LoginUsingTokenRequestDTO loginUsingTokenRequestDTO = new LoginUsingTokenRequestDTO(1L, "token");
         when(authService.performLoginUsingToken(loginUsingTokenRequestDTO, session)).thenReturn(new LoginUsingTokenResponseDTO(
@@ -125,7 +125,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_LoginUsingTokenReqError() {
+    void handleMessage_LoginUsingTokenReqError() throws AuthServiceException {
 
         LoginUsingTokenRequestDTO loginUsingTokenRequestDTO = new LoginUsingTokenRequestDTO(1L, "token");
         when(authService.performLoginUsingToken(loginUsingTokenRequestDTO, session)).thenThrow(new AuthServiceException(AuthServiceError.WRONG_PASSWORD));
@@ -137,7 +137,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_GetWalletBalance() {
+    void handleMessage_GetWalletBalance() throws ProfileServiceException {
 
         GetWalletBalanceRequestDTO getWalletBalanceRequestDTO = new GetWalletBalanceRequestDTO(1L);
 
@@ -150,7 +150,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_GetWalletBalanceError() {
+    void handleMessage_GetWalletBalanceError() throws ProfileServiceException {
 
         GetWalletBalanceRequestDTO getWalletBalanceRequestDTO = new GetWalletBalanceRequestDTO(1L);
 
@@ -163,7 +163,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_CreateListing() {
+    void handleMessage_CreateListing() throws StoreServiceException {
 
         CreateListingRequestDTO createListingRequestDTO = new CreateListingRequestDTO(1L, "testName", 100, "testDescription");
 
@@ -176,7 +176,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_CreateListingError() {
+    void handleMessage_CreateListingError() throws StoreServiceException {
 
         CreateListingRequestDTO createListingRequestDTO = new CreateListingRequestDTO(1L, "testName", 100, "testDescription");
 
@@ -189,7 +189,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_UploadListingFile() {
+    void handleMessage_UploadListingFile() throws StoreServiceException {
 
         UploadListingFileRequestDTO uploadListingFileRequestDTO = new UploadListingFileRequestDTO(1L, "testId", new byte[1]);
 
@@ -202,7 +202,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_UploadListingFileError() {
+    void handleMessage_UploadListingFileError() throws StoreServiceException {
 
         UploadListingFileRequestDTO uploadListingFileRequestDTO = new UploadListingFileRequestDTO(1L, "testId", new byte[1]);
 
@@ -215,7 +215,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_QueryListings() {
+    void handleMessage_QueryListings() throws StoreServiceException {
 
         QueryListingsRequestDTO queryListingsRequestDTO = new QueryListingsRequestDTO(1L, "testName", "", ListingQueryOrder.BY_AVERAGE_RATING_DOWN);
 
@@ -228,7 +228,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_QueryListingsError() {
+    void handleMessage_QueryListingsError() throws StoreServiceException {
 
         QueryListingsRequestDTO queryListingsRequestDTO = new QueryListingsRequestDTO(1L, "testName", "", ListingQueryOrder.BY_AVERAGE_RATING_DOWN);
 
@@ -241,7 +241,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_DeleteListing() {
+    void handleMessage_DeleteListing() throws StoreServiceException {
 
         DeleteListingRequestDTO deleteListingRequestDTO = new DeleteListingRequestDTO(1L, "testId");
 
@@ -254,7 +254,7 @@ class MessageHandlerTest {
     }
 
     @Test
-    void handleMessage_DeleteListingError() {
+    void handleMessage_DeleteListingError() throws StoreServiceException {
 
         DeleteListingRequestDTO deleteListingRequestDTO = new DeleteListingRequestDTO(1L, "testId");
 

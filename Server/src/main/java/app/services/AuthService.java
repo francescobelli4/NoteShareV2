@@ -38,7 +38,7 @@ public class AuthService {
      *         manage it by creating a ErrorResponseDTO that will be sent to the client.
      * @throws AuthServiceException an exception that specifies the failure cause.
      */
-    public Response performRegister(RegisterRequestDTO registerRequestDTO, Session userSession) throws AuthServiceException {
+    public Response performRegister(RegisterRequestDTO registerRequestDTO, Session userSession) throws AuthServiceException, ProfileServiceException {
 
         Optional<UsernameError> usernameError = AuthRules.isUsernameValid(registerRequestDTO.username());
         if (usernameError.isPresent()) {

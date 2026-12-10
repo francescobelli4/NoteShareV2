@@ -2,6 +2,7 @@ package app.network;
 
 import app.exceptions.AuthServiceException;
 import app.exceptions.ProfileServiceException;
+import app.exceptions.ServiceException;
 import app.exceptions.StoreServiceException;
 import app.services.Services;
 import dtos.*;
@@ -33,63 +34,23 @@ public class MessageHandler {
 
         LOGGER.info(() -> String.format("Received %s", message));
 
-        switch (request) {
-            case LoginRequestDTO loginReq -> {
-                try {
-                    return services.authService().performLogin(loginReq, userSession);
-                } catch (AuthServiceException e) {
-                    return new ErrorResponseDTO(loginReq.requestId(), e.getAuthError());
-                }
-            }
-            case RegisterRequestDTO registerReq -> {
-                try {
-                    return services.authService().performRegister(registerReq, userSession);
-                } catch (AuthServiceException e) {
-                    return new ErrorResponseDTO(registerReq.requestId(), e.getAuthError());
-                }
-            }
-            case LoginUsingTokenRequestDTO loginUsingTokenReq -> {
-                try {
-                    return services.authService().performLoginUsingToken(loginUsingTokenReq, userSession);
-                } catch (AuthServiceException e) {
-                    return new ErrorResponseDTO(loginUsingTokenReq.requestId(), e.getAuthError());
-                }
-            }
-            case GetWalletBalanceRequestDTO getWalletBalanceRequestDTO -> {
-                try {
-                    return services.walletService().getWalletBalance(getWalletBalanceRequestDTO, userSession);
-                } catch (ProfileServiceException e) {
-                    return new ErrorResponseDTO(getWalletBalanceRequestDTO.requestId(), e.getProfileError());
-                }
-            }
-            case CreateListingRequestDTO createListingRequestDTO -> {
-                try {
-                    return services.storeService().allowSaveListing(createListingRequestDTO, userSession);
-                } catch (StoreServiceException e) {
-                    return new ErrorResponseDTO(createListingRequestDTO.requestId(), e.getStoreError());
-                }
-            }
-            case UploadListingFileRequestDTO uploadListingFileRequestDTO -> {
-                try {
-                    return services.storeService().performSaveListing(uploadListingFileRequestDTO, userSession);
-                } catch (StoreServiceException e){
-                    return new ErrorResponseDTO(uploadListingFileRequestDTO.requestId(), e.getStoreError());
-                }
-            }
-            case QueryListingsRequestDTO queryListingsRequestDTO -> {
-                try {
-                    return services.storeService().performListingQuery(queryListingsRequestDTO, userSession);
-                } catch (StoreServiceException e) {
-                    return new ErrorResponseDTO(queryListingsRequestDTO.requestId(), e.getStoreError());
-                }
-            }
-            case DeleteListingRequestDTO deleteListingRequestDTO -> {
-                try {
-                    return services.storeService().performDeleteListing(deleteListingRequestDTO, userSession);
-                } catch (StoreServiceException e) {
-                    return new ErrorResponseDTO(deleteListingRequestDTO.requestId(), e.getStoreError());
-                }
-            }
+        try {
+            return handle(request, userSession);
+        } catch (ServiceException e) {
+            return new ErrorResponseDTO(request.requestId(), e.getErrorCode());
         }
+    }
+
+    private Response handle(Request request, Session userSession) throws ServiceException {
+        return switch (request) {
+            case LoginRequestDTO r -> services.authService().performLogin(r, userSession);
+            case RegisterRequestDTO r -> services.authService().performRegister(r, userSession);
+            case LoginUsingTokenRequestDTO r -> services.authService().performLoginUsingToken(r, userSession);
+            case GetWalletBalanceRequestDTO r -> services.walletService().getWalletBalance(r, userSession);
+            case CreateListingRequestDTO r -> services.storeService().allowSaveListing(r, userSession);
+            case UploadListingFileRequestDTO r -> services.storeService().performSaveListing(r, userSession);
+            case QueryListingsRequestDTO r -> services.storeService().performListingQuery(r, userSession);
+            case DeleteListingRequestDTO r -> services.storeService().performDeleteListing(r, userSession);
+        };
     }
 }

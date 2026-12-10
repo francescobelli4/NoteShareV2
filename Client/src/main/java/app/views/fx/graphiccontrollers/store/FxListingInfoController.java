@@ -17,6 +17,6 @@ public class FxListingInfoController implements GraphicController {
     }
 
     public void onBuyButtonClicked(StoreListingEntity storeListingEntity) {
-
+        // Still not done :D
     }
 }
