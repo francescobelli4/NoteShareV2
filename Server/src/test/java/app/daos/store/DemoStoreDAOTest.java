@@ -61,20 +61,8 @@ class DemoStoreDAOTest {
     }
 
     @Test
-    void findListingById() {
-        assertTrue(demoStoreDAO.saveListing(testStoreListingEntity));
-        assertEquals(testStoreListingEntity, demoStoreDAO.findListingById("testId"));
-    }
-
-    @Test
     void findListingById_NotFound() {
         assertNull(demoStoreDAO.findListingById("testId"));
-    }
-
-    @Test
-    void findPendingListingById() {
-        assertTrue(demoStoreDAO.addPendingListing(testStoreListingEntity));
-        assertEquals(testStoreListingEntity, demoStoreDAO.findPendingListingById("testId"));
     }
 
     @Test

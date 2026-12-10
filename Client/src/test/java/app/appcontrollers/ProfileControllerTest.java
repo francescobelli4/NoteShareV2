@@ -6,17 +6,16 @@ import app.network.ConnectionManager;
 import dtos.ErrorResponseDTO;
 import dtos.GetWalletBalanceRequestDTO;
 import dtos.GetWalletBalanceResponseDTO;
+import errors.WalletServiceError;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
-import errors.WalletServiceError;
 
 import java.util.concurrent.CompletableFuture;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.times;
 
 class ProfileControllerTest {
 

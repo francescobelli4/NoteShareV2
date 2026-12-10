@@ -14,7 +14,8 @@ import errors.UsernameError;
 import errors.WalletServiceError;
 import permissions.Permission;
 import permissions.Role;
-import utils.*;
+import utils.AuthRules;
+import utils.Hashing;
 
 import java.util.Optional;
 

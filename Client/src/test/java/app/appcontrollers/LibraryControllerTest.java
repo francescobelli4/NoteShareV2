@@ -8,11 +8,11 @@ import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
 import app.models.usermodel.UserModel;
+import errors.LibraryError;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import permissions.Role;
-import errors.LibraryError;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;

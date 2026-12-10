@@ -1,9 +1,6 @@
 package app.network;
 
-import app.exceptions.AuthServiceException;
-import app.exceptions.ProfileServiceException;
 import app.exceptions.ServiceException;
-import app.exceptions.StoreServiceException;
 import app.services.Services;
 import dtos.*;
 

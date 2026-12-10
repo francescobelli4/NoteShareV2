@@ -6,12 +6,13 @@ import app.exceptions.ProfileServiceException;
 import app.network.Session;
 import dtos.GetWalletBalanceRequestDTO;
 import dtos.GetWalletBalanceResponseDTO;
+import errors.WalletServiceError;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import permissions.Role;
-import errors.WalletServiceError;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class WalletServiceTest {
 

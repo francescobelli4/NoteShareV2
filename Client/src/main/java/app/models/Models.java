@@ -1,6 +1,5 @@
 package app.models;
 
-import app.appcontrollers.StoreController;
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
 import app.models.notemodel.NoteModel;

@@ -4,11 +4,11 @@ import app.appcontrollers.AuthController;
 import app.beans.RegisterBean;
 import app.exceptions.AuthException;
 import app.views.GraphicController;
-import permissions.Role;
-import utils.AuthRules;
 import errors.AuthServiceError;
 import errors.PasswordError;
 import errors.UsernameError;
+import permissions.Role;
+import utils.AuthRules;
 
 import java.util.Objects;
 import java.util.Optional;

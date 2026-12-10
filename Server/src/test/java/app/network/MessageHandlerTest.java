@@ -15,7 +15,9 @@ import permissions.Role;
 import utils.ListingQueryOrder;
 
 import java.util.ArrayList;
-import static org.junit.jupiter.api.Assertions.*;
+
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.*;
 
 class MessageHandlerTest {

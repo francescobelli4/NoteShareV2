@@ -8,14 +8,14 @@ import app.exceptions.AuthServiceException;
 import app.exceptions.ProfileServiceException;
 import app.network.Session;
 import dtos.*;
+import errors.AuthServiceError;
+import errors.PasswordError;
+import errors.UsernameError;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import permissions.Role;
-import errors.AuthServiceError;
 import utils.Hashing;
-import errors.PasswordError;
-import errors.UsernameError;
 
 import java.util.UUID;
 

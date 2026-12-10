@@ -6,7 +6,10 @@ import app.views.fx.FxView;
 import app.views.fx.graphiccontrollers.auth.FxAuthLoginViewController;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.util.Duration;
 
 public class FxAuthLoginView extends FxView<FxAuthLoginViewController> {

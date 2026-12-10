@@ -4,7 +4,6 @@ import app.daos.library.LibraryDAO;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
-import app.entities.StoreListingEntity;
 import app.exceptions.LibraryException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;

@@ -4,7 +4,7 @@ import app.views.GraphicController;
 import app.views.View;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ListenerHelperTest {
 
