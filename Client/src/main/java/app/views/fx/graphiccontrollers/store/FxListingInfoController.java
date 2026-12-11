@@ -1,15 +1,23 @@
 package app.views.fx.graphiccontrollers.store;
 
+import app.appcontrollers.NotificationController;
+import app.appcontrollers.StoreController;
 import app.entities.StoreListingEntity;
+import app.exceptions.StoreException;
+import app.utils.Locales;
 import app.views.GraphicController;
 import app.views.fx.FxNavigator;
 
 public class FxListingInfoController implements GraphicController {
 
     private final FxNavigator navigator;
+    private final StoreController storeController;
+    private final NotificationController notificationController;
 
-    public FxListingInfoController(FxNavigator navigator) {
+    public FxListingInfoController(FxNavigator navigator, StoreController storeController, NotificationController notificationController) {
         this.navigator = navigator;
+        this.storeController = storeController;
+        this.notificationController = notificationController;
     }
 
     public void onCloseButtonClicked() {
@@ -17,6 +25,21 @@ public class FxListingInfoController implements GraphicController {
     }
 
     public void onBuyButtonClicked(StoreListingEntity storeListingEntity) {
-        // Still not done :D
+
+        storeController.performBuyNote(storeListingEntity.getId())
+                .thenAccept(listingId -> {
+
+                    
+                })
+                .exceptionally(error -> {
+
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof StoreException storeException) {
+                        notificationController.showError(Locales.get("error"), Locales.getErrorLabel(storeException.getStoreError()));
+                    }
+
+                    return null;
+                });
     }
 }

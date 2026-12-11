@@ -19,6 +19,7 @@ import errors.StoreError;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -35,6 +36,23 @@ public class StoreController {
         this.storeModel = storeModel;
         this.explorerModel = explorerModel;
         this.userModel = userModel;
+    }
+
+    public CompletableFuture<String> performBuyNote(String listingId) {
+
+        BuyListingRequestDTO request = new BuyListingRequestDTO(
+                ConnectionManager.nextRequestId(),
+                listingId
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenApply(response ->
+                    switch (response) {
+                        case BuyListingResponseDTO buyListingResponseDTO -> buyListingResponseDTO.listingId();
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                );
     }
 
     /**

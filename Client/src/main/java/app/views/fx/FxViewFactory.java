@@ -105,7 +105,7 @@ public class FxViewFactory {
     }
 
     public FxListingInfoView createFxListingInfoView() {
-        FxListingInfoController graphicsController = new FxListingInfoController(navigator);
+        FxListingInfoController graphicsController = new FxListingInfoController(navigator, appControllers.storeController(), appControllers.notificationController());
         return new FxListingInfoView(graphicsController);
     }
 }

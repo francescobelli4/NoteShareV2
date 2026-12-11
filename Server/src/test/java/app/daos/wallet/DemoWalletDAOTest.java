@@ -23,7 +23,7 @@ class DemoWalletDAOTest {
 
     @Test
     void updateWalletBalance() {
-        testWallet = demoWalletDAO.updateWalletBalance(testWallet, 50);
+        testWallet = demoWalletDAO.updateWalletBalanceForUsername("username", 50);
         assertEquals(50, testWallet.balance());
         assertEquals(50, demoWalletDAO.getWalletBalanceByUsername(testWallet.username()));
     }

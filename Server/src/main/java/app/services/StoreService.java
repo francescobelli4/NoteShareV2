@@ -2,12 +2,15 @@ package app.services;
 
 import app.daos.listing.ListingFileDAO;
 import app.daos.store.StoreDAO;
+import app.daos.wallet.WalletDAO;
 import app.entities.StoreListingEntity;
+import app.exceptions.ProfileServiceException;
 import app.exceptions.StoreServiceException;
 import app.network.Session;
 import dtos.*;
 import errors.CreateListingError;
 import errors.StoreServiceError;
+import errors.WalletServiceError;
 import permissions.Permission;
 import utils.StoreRules;
 
@@ -17,10 +20,39 @@ public class StoreService {
 
     private final StoreDAO storeDAO;
     private final ListingFileDAO listingFileDAO;
+    private final WalletDAO walletDAO;
 
-    public StoreService(StoreDAO storeDAO, ListingFileDAO listingFileDAO) {
+    public StoreService(StoreDAO storeDAO, ListingFileDAO listingFileDAO, WalletDAO walletDAO) {
         this.storeDAO = storeDAO;
         this.listingFileDAO = listingFileDAO;
+        this.walletDAO = walletDAO;
+    }
+
+    public Response performBuyListing(BuyListingRequestDTO buyListingRequestDTO, Session userSession) throws StoreServiceException, ProfileServiceException {
+
+        if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
+
+        if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
+
+        if (listingFileDAO.load(buyListingRequestDTO.listingId()) == null) throw new StoreServiceException(StoreServiceError.FAILURE_LOADING_FILE);
+
+        StoreListingEntity buyingListing = storeDAO.findListingById(buyListingRequestDTO.listingId());
+        if (buyingListing == null) throw new StoreServiceException(StoreServiceError.LISTING_NOT_FOUND);
+
+        int thisUserBalance = walletDAO.getWalletBalanceByUsername(userSession.getUsername());
+        if (thisUserBalance == -1) throw new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE);
+
+        int sellerBalance = walletDAO.getWalletBalanceByUsername(buyingListing.sellerUsername());
+        if (sellerBalance == -1) throw new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE);
+
+        thisUserBalance -= buyingListing.price();
+        if (thisUserBalance < 0) throw new StoreServiceException(StoreServiceError.USER_HAS_NOT_ENOUGH_COINS);
+        sellerBalance += buyingListing.price();
+
+        if (walletDAO.updateWalletBalanceForUsername(userSession.getUsername(), thisUserBalance) == null) throw new ProfileServiceException(WalletServiceError.COULD_NOT_FIND_WALLET);
+        if (walletDAO.updateWalletBalanceForUsername(buyingListing.sellerUsername(), sellerBalance) == null) throw new ProfileServiceException(WalletServiceError.COULD_NOT_FIND_WALLET);
+
+        return new BuyListingResponseDTO(buyListingRequestDTO.requestId(), buyListingRequestDTO.listingId());
     }
 
     /**

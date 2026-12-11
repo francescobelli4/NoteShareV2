@@ -10,9 +10,14 @@ public class DemoWalletDAO implements WalletDAO {
     private final Map<String, WalletEntity> wallets = new HashMap<>();
 
     @Override
-    public WalletEntity updateWalletBalance(WalletEntity walletEntity, int balance) {
-        WalletEntity newWallet = walletEntity.updateBalance(balance);
-        wallets.put(walletEntity.username(), newWallet);
+    public WalletEntity updateWalletBalanceForUsername(String username, int balance) {
+
+        WalletEntity oldWallet = getWallet(username);
+        if (oldWallet == null) return null;
+
+        WalletEntity newWallet = oldWallet.updateBalance(balance);
+        wallets.put(oldWallet.username(), newWallet);
+
         return newWallet;
     }
 
@@ -27,6 +32,10 @@ public class DemoWalletDAO implements WalletDAO {
     @Override
     public boolean saveWallet(WalletEntity walletEntity) {
         return wallets.putIfAbsent(walletEntity.username(), walletEntity) == null;
+    }
+
+    private WalletEntity getWallet(String username) {
+        return wallets.get(username);
     }
 
     public Map<String, WalletEntity> getWallets() {

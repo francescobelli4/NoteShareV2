@@ -2,6 +2,7 @@ package app.services;
 
 import app.daos.listing.ListingFileDAO;
 import app.daos.store.StoreDAO;
+import app.daos.wallet.WalletDAO;
 import app.entities.StoreListingEntity;
 import app.exceptions.StoreServiceException;
 import app.network.Session;
@@ -26,13 +27,15 @@ class StoreServiceTest {
 
     private static StoreDAO mockedStoreDAO;
     private static ListingFileDAO mockedListingFileDAO;
+    private static WalletDAO mockedWalletDAO;
     private static StoreService storeService;
 
     @BeforeAll
     static void beforeAll() {
         mockedStoreDAO = mock(StoreDAO.class);
         mockedListingFileDAO = mock(ListingFileDAO.class);
-        storeService = new StoreService(mockedStoreDAO, mockedListingFileDAO);
+        mockedWalletDAO = mock(WalletDAO.class);
+        storeService = new StoreService(mockedStoreDAO, mockedListingFileDAO, mockedWalletDAO);
     }
 
     @Test

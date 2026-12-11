@@ -4,7 +4,7 @@ import app.entities.WalletEntity;
 
 public interface WalletDAO {
 
-    WalletEntity updateWalletBalance(WalletEntity walletEntity, int balance);
+    WalletEntity updateWalletBalanceForUsername(String username, int balance);
 
     boolean saveWallet(WalletEntity walletEntity);
 
