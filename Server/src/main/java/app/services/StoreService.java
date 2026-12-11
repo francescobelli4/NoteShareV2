@@ -1,8 +1,10 @@
 package app.services;
 
 import app.daos.listing.ListingFileDAO;
+import app.daos.purchase.PurchaseDAO;
 import app.daos.store.StoreDAO;
 import app.daos.wallet.WalletDAO;
+import app.entities.PurchaseEntity;
 import app.entities.StoreListingEntity;
 import app.exceptions.ProfileServiceException;
 import app.exceptions.StoreServiceException;
@@ -21,11 +23,13 @@ public class StoreService {
     private final StoreDAO storeDAO;
     private final ListingFileDAO listingFileDAO;
     private final WalletDAO walletDAO;
+    private final PurchaseDAO purchaseDAO;
 
-    public StoreService(StoreDAO storeDAO, ListingFileDAO listingFileDAO, WalletDAO walletDAO) {
+    public StoreService(StoreDAO storeDAO, ListingFileDAO listingFileDAO, WalletDAO walletDAO, PurchaseDAO purchaseDAO) {
         this.storeDAO = storeDAO;
         this.listingFileDAO = listingFileDAO;
         this.walletDAO = walletDAO;
+        this.purchaseDAO = purchaseDAO;
     }
 
     public Response performBuyListing(BuyListingRequestDTO buyListingRequestDTO, Session userSession) throws StoreServiceException, ProfileServiceException {
@@ -38,6 +42,7 @@ public class StoreService {
 
         StoreListingEntity buyingListing = storeDAO.findListingById(buyListingRequestDTO.listingId());
         if (buyingListing == null) throw new StoreServiceException(StoreServiceError.LISTING_NOT_FOUND);
+        if (Objects.equals(buyingListing.sellerUsername(), userSession.getUsername())) throw new StoreServiceException(StoreServiceError.CAN_NOT_BUY_YOUR_NOTE);
 
         int thisUserBalance = walletDAO.getWalletBalanceByUsername(userSession.getUsername());
         if (thisUserBalance == -1) throw new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE);
@@ -51,6 +56,16 @@ public class StoreService {
 
         if (walletDAO.updateWalletBalanceForUsername(userSession.getUsername(), thisUserBalance) == null) throw new ProfileServiceException(WalletServiceError.COULD_NOT_FIND_WALLET);
         if (walletDAO.updateWalletBalanceForUsername(buyingListing.sellerUsername(), sellerBalance) == null) throw new ProfileServiceException(WalletServiceError.COULD_NOT_FIND_WALLET);
+
+        if (purchaseDAO.hasPurchased(userSession.getUsername(), buyListingRequestDTO.listingId())) throw new StoreServiceException(StoreServiceError.USER_ALREADY_BOUGHT_THIS_NOTE);
+
+        PurchaseEntity purchaseEntity = new PurchaseEntity(
+                userSession.getUsername(),
+                buyListingRequestDTO.listingId(),
+                buyingListing.price()
+        );
+
+        if (!purchaseDAO.registerPurchase(purchaseEntity)) throw new StoreServiceException(StoreServiceError.FAILURE_BUYING_LISTING);
 
         return new BuyListingResponseDTO(buyListingRequestDTO.requestId(), buyListingRequestDTO.listingId());
     }
