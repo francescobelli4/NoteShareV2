@@ -1,5 +1,6 @@
 package app.network;
 
+import dtos.Event;
 import dtos.Message;
 import dtos.Request;
 import dtos.Response;
@@ -77,14 +78,15 @@ public class ConnectionManager {
      */
     private static void handleIncomingMessage(Message message) {
 
-        if (!(message instanceof Response response)) {
+        if (message instanceof Response response) {
+            LOGGER.info(() -> String.format("Received %s", message));
+            handleResponse(response);
+        } else if (message instanceof Event event) {
+            LOGGER.info(() -> String.format("Received %s", message));
+            handleEvent(event);
+        } else {
             LOGGER.severe(() -> String.format("Unexpected message: %s", message.getClass().getSimpleName()));
-            return;
         }
-
-        LOGGER.info(() -> String.format("Received %s", message));
-
-        handleResponse(response);
     }
 
     /**
@@ -99,6 +101,10 @@ public class ConnectionManager {
         } else {
             LOGGER.warning(() -> String.format("Could not find a future for that id: %d", response.requestId()));
         }
+    }
+
+    private static void handleEvent(Event event) {
+
     }
 
     /**

@@ -6,6 +6,8 @@ import dtos.Response;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
 import java.util.logging.Logger;
 
 public class NetworkUser implements Runnable {
@@ -18,15 +20,21 @@ public class NetworkUser implements Runnable {
     private SafeObjectInputStream objectInputStream;
     private ObjectOutputStream objectOutputStream;
 
+    private final UsersManager usersManager;
+    private final Thread writerThread;
+    private final BlockingQueue<Message> outMessages = new ArrayBlockingQueue<>(50);
+
     private final String address;
     private final Session userSession;
 
-    public NetworkUser(Socket clientSocket, MessageHandler messageHandler) {
+    public NetworkUser(Socket clientSocket, MessageHandler messageHandler, UsersManager usersManager) {
         this.clientSocket = clientSocket;
         this.messageHandler = messageHandler;
+        this.usersManager = usersManager;
 
         this.address = clientSocket.getInetAddress().getHostAddress();
         this.logger = Logger.getLogger(String.format("Client (%s)", this.address));
+        this.writerThread = Thread.ofVirtual().unstarted(this::write);
         userSession = new Session();
     }
 
@@ -40,6 +48,8 @@ public class NetworkUser implements Runnable {
         try {
             objectOutputStream = new ObjectOutputStream(clientSocket.getOutputStream());
             objectInputStream = new SafeObjectInputStream(clientSocket.getInputStream());
+
+            writerThread.start();
         } catch (IOException e) {
             logger.severe(() -> String.format("Could not get client (%s) input/output stream: %s. Closing connection.", address, e.getMessage()));
             destroy();
@@ -63,7 +73,8 @@ public class NetworkUser implements Runnable {
 
             Message data = (Message) objectInputStream.readObject();
             Response response = messageHandler.handleMessage(data, userSession);
-            write(response);
+
+            if (response != null) outMessages.put(response);
         } catch (IOException ioException) {
             logger.severe(() -> String.format("Connection with client (%s) lost: %s", address, ioException.getMessage()));
             destroy();
@@ -71,21 +82,35 @@ public class NetworkUser implements Runnable {
             logger.severe(() -> String.format("Failed de-serializing an object: %s", e.getMessage()));
         } catch (NullPointerException _) {
             destroy();
+        } catch (InterruptedException e) {
+            logger.severe(() -> String.format("Out queue is full: %s", e.getMessage()));
+            destroy();
         }
     }
 
-    /**
-     * This function should send a message to the client.
-     * This function is NOT thread-safe! Only this thread should write on the output stream!
-     * @param response the message that should be sent to the client.
-     */
-    private void write(Response response) {
+    private void write() {
 
         try {
-            objectOutputStream.writeObject(response);
-            objectOutputStream.flush();
+            while (!clientSocket.isClosed()) {
+                Message outMessage = outMessages.take();
+                objectOutputStream.writeObject(outMessage);
+                objectOutputStream.flush();
+
+                if (userSession.isLoggedIn()) usersManager.addLoggedInUser(userSession.getUsername(), this);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         } catch (IOException e) {
             logger.severe(String.format("Connection with client (%s) lost: %s.", address, e.getMessage()));
+            destroy();
+        }
+    }
+
+    public void addOutMessage(Message message) {
+        try {
+            outMessages.put(message);
+        } catch (InterruptedException e) {
+            logger.severe(() -> String.format("Out queue is full: %s", e.getMessage()));
             destroy();
         }
     }
@@ -96,6 +121,8 @@ public class NetworkUser implements Runnable {
      */
     private void destroy() {
         logger.info(() -> String.format("Destroying client (%s).", address));
+
+        if (userSession.isLoggedIn()) usersManager.removeLoggedInUser(userSession.getUsername());
 
         if (objectInputStream != null) {
 

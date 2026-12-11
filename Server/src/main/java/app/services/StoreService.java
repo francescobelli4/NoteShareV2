@@ -9,6 +9,7 @@ import app.entities.StoreListingEntity;
 import app.exceptions.ProfileServiceException;
 import app.exceptions.StoreServiceException;
 import app.network.Session;
+import app.network.UserNotifier;
 import dtos.*;
 import errors.CreateListingError;
 import errors.StoreServiceError;
@@ -24,12 +25,14 @@ public class StoreService {
     private final ListingFileDAO listingFileDAO;
     private final WalletDAO walletDAO;
     private final PurchaseDAO purchaseDAO;
+    private final UserNotifier userNotifier;
 
-    public StoreService(StoreDAO storeDAO, ListingFileDAO listingFileDAO, WalletDAO walletDAO, PurchaseDAO purchaseDAO) {
+    public StoreService(StoreDAO storeDAO, ListingFileDAO listingFileDAO, WalletDAO walletDAO, PurchaseDAO purchaseDAO, UserNotifier userNotifier) {
         this.storeDAO = storeDAO;
         this.listingFileDAO = listingFileDAO;
         this.walletDAO = walletDAO;
         this.purchaseDAO = purchaseDAO;
+        this.userNotifier = userNotifier;
     }
 
     public Response performBuyListing(BuyListingRequestDTO buyListingRequestDTO, Session userSession) throws StoreServiceException, ProfileServiceException {
@@ -55,7 +58,9 @@ public class StoreService {
         sellerBalance += buyingListing.price();
 
         if (walletDAO.updateWalletBalanceForUsername(userSession.getUsername(), thisUserBalance) == null) throw new ProfileServiceException(WalletServiceError.COULD_NOT_FIND_WALLET);
+        userNotifier.notifyUser(userSession.getUsername(), new OnBalanceUpdatedEventDTO(thisUserBalance));
         if (walletDAO.updateWalletBalanceForUsername(buyingListing.sellerUsername(), sellerBalance) == null) throw new ProfileServiceException(WalletServiceError.COULD_NOT_FIND_WALLET);
+        userNotifier.notifyUser(buyingListing.sellerUsername(), new OnBalanceUpdatedEventDTO(sellerBalance));
 
         if (purchaseDAO.hasPurchased(userSession.getUsername(), buyListingRequestDTO.listingId())) throw new StoreServiceException(StoreServiceError.USER_ALREADY_BOUGHT_THIS_NOTE);
 

@@ -16,6 +16,7 @@ import app.daos.wallet.WalletDAO;
 import app.network.ConnectionManager;
 import app.network.MessageHandler;
 import app.network.NetworkUser;
+import app.network.UsersManager;
 import app.services.AuthService;
 import app.services.Services;
 import app.services.StoreService;
@@ -47,6 +48,8 @@ public class Server {
 
         LOGGER.info(() -> String.format("App config set: %s", APPCONFIG.mode()));
 
+        UsersManager usersManager = new UsersManager();
+
         UserDAO userDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoUserDAO() : null;
         WalletDAO walletDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoWalletDAO() : null;
         StoreDAO storeDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoStoreDAO() : null;
@@ -56,7 +59,7 @@ public class Server {
 
         AuthService authService = new AuthService(daos.userDAO(), daos.walletDAO());
         WalletService walletService = new WalletService(daos.walletDAO());
-        StoreService storeService = new StoreService(daos.storeDAO(), daos.listingFileDAO(), daos.walletDAO(), daos.purchaseDAO());
+        StoreService storeService = new StoreService(daos.storeDAO(), daos.listingFileDAO(), daos.walletDAO(), daos.purchaseDAO(), usersManager);
         Services services = new Services(authService, walletService, storeService);
 
         MessageHandler messageHandler = new MessageHandler(services);
@@ -64,7 +67,7 @@ public class Server {
         ConnectionManager connectionManager = new ConnectionManager(
                 12345,
                 clientSocket -> {
-                    Thread t = new Thread(new NetworkUser(clientSocket, messageHandler));
+                    Thread t = new Thread(new NetworkUser(clientSocket, messageHandler, usersManager));
                     t.setDaemon(true);
                     t.start();
                 }

@@ -18,6 +18,7 @@ class NetworkUserTest {
     @Test
     void testRead() throws IOException {
 
+        UsersManager usersManager = new UsersManager();
         MessageHandler messageHandler = mock(MessageHandler.class);
         LoginRequestDTO fakeRequest = new LoginRequestDTO(1, "username", "password");
         ServerSocket fakeServer = new ServerSocket(0);
@@ -41,7 +42,7 @@ class NetworkUserTest {
         // Accepting the fake client on the fake server and running a NetworkUser to see if run() method in
         // NetworkUser calls MessageHandler.handleMessage
         Socket clientOnServerSocket = fakeServer.accept();
-        NetworkUser networkUser = new NetworkUser(clientOnServerSocket, messageHandler);
+        NetworkUser networkUser = new NetworkUser(clientOnServerSocket, messageHandler, usersManager);
         networkUser.run();
         verify(messageHandler).handleMessage(any(LoginRequestDTO.class), any(Session.class));
         assertTrue(clientOnServerSocket.isClosed());

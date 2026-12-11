@@ -7,6 +7,7 @@ import app.daos.wallet.WalletDAO;
 import app.entities.StoreListingEntity;
 import app.exceptions.StoreServiceException;
 import app.network.Session;
+import app.network.UserNotifier;
 import dtos.*;
 import errors.CreateListingError;
 import errors.StoreServiceError;
@@ -31,6 +32,7 @@ class StoreServiceTest {
     private static WalletDAO mockedWalletDAO;
     private static PurchaseDAO purchaseDAO;
     private static StoreService storeService;
+    private static UserNotifier userNotifier;
 
     @BeforeAll
     static void beforeAll() {
@@ -38,7 +40,8 @@ class StoreServiceTest {
         mockedListingFileDAO = mock(ListingFileDAO.class);
         mockedWalletDAO = mock(WalletDAO.class);
         purchaseDAO = mock(PurchaseDAO.class);
-        storeService = new StoreService(mockedStoreDAO, mockedListingFileDAO, mockedWalletDAO, purchaseDAO);
+        userNotifier = mock(UserNotifier.class);
+        storeService = new StoreService(mockedStoreDAO, mockedListingFileDAO, mockedWalletDAO, purchaseDAO, userNotifier);
     }
 
     @Test
