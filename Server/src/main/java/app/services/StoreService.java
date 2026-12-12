@@ -47,20 +47,15 @@ public class StoreService {
         if (buyingListing == null) throw new StoreServiceException(StoreServiceError.LISTING_NOT_FOUND);
         if (Objects.equals(buyingListing.sellerUsername(), userSession.getUsername())) throw new StoreServiceException(StoreServiceError.CAN_NOT_BUY_YOUR_NOTE);
 
-        int thisUserBalance = walletDAO.getWalletBalanceByUsername(userSession.getUsername());
+        int thisUserBalance = walletDAO.getBalance(userSession.getUsername());
         if (thisUserBalance == -1) throw new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE);
 
-        int sellerBalance = walletDAO.getWalletBalanceByUsername(buyingListing.sellerUsername());
+        int sellerBalance = walletDAO.getBalance(buyingListing.sellerUsername());
         if (sellerBalance == -1) throw new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE);
 
         thisUserBalance -= buyingListing.price();
         if (thisUserBalance < 0) throw new StoreServiceException(StoreServiceError.USER_HAS_NOT_ENOUGH_COINS);
         sellerBalance += buyingListing.price();
-
-        if (walletDAO.updateWalletBalanceForUsername(userSession.getUsername(), thisUserBalance) == null) throw new ProfileServiceException(WalletServiceError.COULD_NOT_FIND_WALLET);
-        userNotifier.notifyUser(userSession.getUsername(), new OnBalanceUpdatedEventDTO(thisUserBalance));
-        if (walletDAO.updateWalletBalanceForUsername(buyingListing.sellerUsername(), sellerBalance) == null) throw new ProfileServiceException(WalletServiceError.COULD_NOT_FIND_WALLET);
-        userNotifier.notifyUser(buyingListing.sellerUsername(), new OnBalanceUpdatedEventDTO(sellerBalance));
 
         if (purchaseDAO.hasPurchased(userSession.getUsername(), buyListingRequestDTO.listingId())) throw new StoreServiceException(StoreServiceError.USER_ALREADY_BOUGHT_THIS_NOTE);
 
@@ -70,7 +65,15 @@ public class StoreService {
                 buyingListing.price()
         );
 
-        if (!purchaseDAO.registerPurchase(purchaseEntity)) throw new StoreServiceException(StoreServiceError.FAILURE_BUYING_LISTING);
+        if (!purchaseDAO.register(purchaseEntity)) throw new StoreServiceException(StoreServiceError.FAILURE_BUYING_LISTING);
+
+        if (!walletDAO.transfer(userSession.getUsername(), buyingListing.sellerUsername(), buyingListing.price())) {
+            purchaseDAO.delete(userSession.getUsername(), buyListingRequestDTO.listingId());
+            throw new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE);
+        }
+
+        userNotifier.notifyUser(userSession.getUsername(), new OnBalanceUpdatedEventDTO(thisUserBalance));
+        userNotifier.notifyUser(buyingListing.sellerUsername(), new OnBalanceUpdatedEventDTO(sellerBalance));
 
         return new BuyListingResponseDTO(buyListingRequestDTO.requestId(), buyListingRequestDTO.listingId());
     }

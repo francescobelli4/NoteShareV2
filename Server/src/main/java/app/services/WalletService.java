@@ -28,7 +28,7 @@ public class WalletService {
 
         if (!userSession.isLoggedIn()) throw new ProfileServiceException(WalletServiceError.NOT_LOGGED_IN);
 
-        int balance = walletDAO.getWalletBalanceByUsername(userSession.getUsername());
+        int balance = walletDAO.getBalance(userSession.getUsername());
 
         if (balance == -1) {
             throw new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE);

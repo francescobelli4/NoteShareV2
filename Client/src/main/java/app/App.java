@@ -16,6 +16,7 @@ import app.models.storemodel.StoreModel;
 import app.models.usermodel.UserModel;
 import app.models.walletmodel.WalletModel;
 import app.network.ConnectionManager;
+import app.network.EventHandler;
 import app.utils.Locales;
 import app.utils.Utils;
 import app.views.fx.FxLauncher;
@@ -51,14 +52,6 @@ public class App {
             LOGGER.info(() -> String.format("NoteShare folder created at: %s", Utils.getOSLocalPath()));
         }
 
-        try {
-            ConnectionManager.initializeConnection("localhost", 12345);
-        } catch (IOException e) {
-
-            LOGGER.severe(() -> String.format("NoteShare failed to connect to server: %n%s", e.getMessage()));
-            System.exit(1);
-        }
-
         LibraryDAO libraryDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoLibraryDAO() : null;
 
         Models models = new Models(
@@ -80,6 +73,13 @@ public class App {
                 new ExplorerController(models.explorerModel()),
                 new StoreController(models.storeModel(), models.explorerModel(), models.userModel())
         );
+
+        try {
+            ConnectionManager.initializeConnection("localhost", 12345, new EventHandler(appControllers));
+        } catch (IOException e) {
+            LOGGER.severe(() -> String.format("NoteShare failed to connect to server: %n%s", e.getMessage()));
+            System.exit(1);
+        }
 
         if (APPCONFIG.guiType() == GuiType.FX) {
             FxLauncher.launchApp(models, appControllers);

@@ -22,7 +22,7 @@ class WalletServiceTest {
     static void beforeAll() {
         DemoWalletDAO walletDAO = new DemoWalletDAO();
 
-        walletDAO.saveWallet(new WalletEntity("username", 100));
+        walletDAO.save(new WalletEntity("username", 100));
 
         walletService = new WalletService(walletDAO);
     }

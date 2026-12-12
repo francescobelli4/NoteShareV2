@@ -37,7 +37,7 @@ class AuthServiceTest {
         AuthService authService = new AuthService(userDAO, walletDAO);
 
         when(userDAO.saveUser(any(UserEntity.class))).thenReturn(true);
-        when(walletDAO.saveWallet(any(WalletEntity.class))).thenReturn(true);
+        when(walletDAO.save(any(WalletEntity.class))).thenReturn(true);
 
         UUID uuid = UUID.fromString("00000000-0000-0000-0000-000000000001");
 

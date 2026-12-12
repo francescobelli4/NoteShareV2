@@ -18,27 +18,27 @@ class DemoWalletDAOTest {
                 "username",
                 100
         );
-        demoWalletDAO.saveWallet(testWallet);
+        demoWalletDAO.save(testWallet);
     }
 
     @Test
     void updateWalletBalance() {
-        testWallet = demoWalletDAO.updateWalletBalanceForUsername("username", 50);
+        testWallet = demoWalletDAO.setBalance("username", 50);
         assertEquals(50, testWallet.balance());
-        assertEquals(50, demoWalletDAO.getWalletBalanceByUsername(testWallet.username()));
+        assertEquals(50, demoWalletDAO.getBalance(testWallet.username()));
     }
 
     @Test
     void getWalletBalanceByUsername_Fail() {
-        assertEquals(-1, demoWalletDAO.getWalletBalanceByUsername("pippo"));
+        assertEquals(-1, demoWalletDAO.getBalance("pippo"));
     }
 
     @Test
     void saveWallet() {
         WalletEntity newWallet = new WalletEntity("pluto", 10);
 
-        assertFalse(demoWalletDAO.saveWallet(testWallet));
-        assertTrue(demoWalletDAO.saveWallet(newWallet));
+        assertFalse(demoWalletDAO.save(testWallet));
+        assertTrue(demoWalletDAO.save(newWallet));
         assertTrue(demoWalletDAO.getWallets().containsKey(newWallet.username()));
     }
 }

@@ -71,7 +71,7 @@ public class AuthService {
         if (entity.role().hasPermission(Permission.USE_COINS)) {
 
             WalletEntity walletEntity = new WalletEntity(entity.username(), 100);
-            if (!walletDAO.saveWallet(walletEntity)) throw new ProfileServiceException(WalletServiceError.WALLET_ALREADY_EXISTS);
+            if (!walletDAO.save(walletEntity)) throw new ProfileServiceException(WalletServiceError.WALLET_ALREADY_EXISTS);
         }
 
         userSession.logIn(registerRequestDTO.username(), registerRequestDTO.role());
