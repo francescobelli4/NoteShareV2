@@ -105,4 +105,18 @@ public class FxExplorerController implements GraphicController {
             return null;
         });
     }
+
+    public void onBoughtNotesModeSet() {
+
+        storeController.performGetBoughtNotes().exceptionally(error -> {
+
+            Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+            if (cause instanceof StoreException storeException) {
+                notificationController.showError(Locales.get("error"), Locales.getErrorLabel(storeException.getStoreError()));
+            }
+
+            return null;
+        });
+    }
 }

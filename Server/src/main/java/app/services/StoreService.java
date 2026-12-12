@@ -72,10 +72,36 @@ public class StoreService {
             throw new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE);
         }
 
-        userNotifier.notifyUser(userSession.getUsername(), new OnBalanceUpdatedEventDTO(thisUserBalance));
         userNotifier.notifyUser(buyingListing.sellerUsername(), new OnBalanceUpdatedEventDTO(sellerBalance));
 
         return new BuyListingResponseDTO(buyListingRequestDTO.requestId(), buyListingRequestDTO.listingId());
+    }
+
+    public Response performGetBoughtNotes(GetBoughtNotesRequestDTO getBoughtNotesRequestDTO, Session userSession) throws StoreServiceException {
+
+        if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
+
+        if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
+
+        List<PurchaseEntity> userPurchases = purchaseDAO.get(userSession.getUsername());
+
+        List<ListingDTO> listings = new ArrayList<>();
+        userPurchases.forEach(purchaseEntity -> {
+
+            StoreListingEntity associatedListing = storeDAO.findListingById(purchaseEntity.listingId());
+
+            listings.add(new ListingDTO(
+                    associatedListing.id(),
+                    associatedListing.name(),
+                    associatedListing.sellerUsername(),
+                    associatedListing.price(),
+                    associatedListing.ratingsNumber(),
+                    associatedListing.getAvgRating(),
+                    associatedListing.description()
+            ));
+        });
+
+        return new GetBoughtNotesResponseDTO(getBoughtNotesRequestDTO.requestId(), listings);
     }
 
     /**

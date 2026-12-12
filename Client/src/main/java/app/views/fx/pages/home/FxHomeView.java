@@ -34,6 +34,8 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
     @FXML
     private Button myListingsButton;
     @FXML
+    private Button boughtNotesButton;
+    @FXML
     private Button sharedNotesButton;
     @FXML
     private Button loginButton;
@@ -66,6 +68,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
         yourNotesButton.setOnAction(_ -> {
             updateUI(() -> navBarUpdate(yourNotesButton));
             controller.onYourNotesButtonClicked();
+        });
+        boughtNotesButton.setOnAction(_ -> {
+            updateUI(() -> navBarUpdate(boughtNotesButton));
+            controller.onBoughtNotesButtonClicked();
         });
         storeButton.setOnAction(_ -> {
             updateUI(() -> navBarUpdate(storeButton));
@@ -111,6 +117,7 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
         setShown(storeButton, userModel.isLoggedIn());
         setShown(sharedNotesButton, userModel.isLoggedIn());
         setShown(myListingsButton, userModel.isLoggedIn());
+        setShown(boughtNotesButton, userModel.isLoggedIn());
     }
 
     private void setShown(Node node, boolean show) {
@@ -122,6 +129,8 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
 
         if (clickedButton == yourNotesButton) {
             pageTitle.setText(Locales.get("your_notes"));
+        } else if (clickedButton == boughtNotesButton) {
+            pageTitle.setText(Locales.get("bought_notes"));
         } else if (clickedButton == storeButton) {
             pageTitle.setText(Locales.get("store"));
         } else if (clickedButton == myListingsButton) {
@@ -133,6 +142,7 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
         String activeClassName = "nav-button-active";
 
         yourNotesButton.getStyleClass().remove(activeClassName);
+        boughtNotesButton.getStyleClass().remove(activeClassName);
         storeButton.getStyleClass().remove(activeClassName);
         myListingsButton.getStyleClass().remove(activeClassName);
         sharedNotesButton.getStyleClass().remove(activeClassName);

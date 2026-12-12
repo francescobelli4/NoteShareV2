@@ -4,6 +4,7 @@ import app.entities.StoreListingEntity;
 import utils.ListingQueryOrder;
 import utils.Utils;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -49,7 +50,7 @@ public class DemoStoreDAO implements StoreDAO {
     @Override
     public List<StoreListingEntity> queryListings(String nameQuery, String sellerUsernameQuery, ListingQueryOrder order) {
 
-        Stream<StoreListingEntity> filteredListings = listings.values().stream();
+        Stream<StoreListingEntity> filteredListings = listings.values().stream().filter(l -> !l.deleted());;
         if (nameQuery != null && !nameQuery.isBlank()) {
             String name = nameQuery.toLowerCase();
             filteredListings = filteredListings.filter(l -> l.name().toLowerCase().contains(name));
@@ -77,6 +78,12 @@ public class DemoStoreDAO implements StoreDAO {
 
     @Override
     public boolean deleteListing(String listingId) {
-        return listings.remove(listingId) != null;
+
+        StoreListingEntity oldListing = findListingById(listingId);
+        if (oldListing == null) return false;
+
+        listings.put(listingId, oldListing.setDeleted());
+
+        return true;
     }
 }

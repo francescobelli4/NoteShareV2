@@ -37,7 +37,7 @@ public class StoreController {
         this.userModel = userModel;
     }
 
-    public CompletableFuture<String> performBuyNote(String listingId) {
+    public CompletableFuture<Void> performBuyNote(String listingId) {
 
         BuyListingRequestDTO request = new BuyListingRequestDTO(
                 ConnectionManager.nextRequestId(),
@@ -45,13 +45,43 @@ public class StoreController {
         );
 
         return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
-                .thenApply(response ->
+                .thenAccept(response -> {
                     switch (response) {
-                        case BuyListingResponseDTO buyListingResponseDTO -> buyListingResponseDTO.listingId();
+                        case BuyListingResponseDTO _ -> { /* No-op */ }
                         case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
                         default -> throw new IllegalStateException("Unexpected Response");
                     }
-                );
+                });
+    }
+
+    public CompletableFuture<Void> performGetBoughtNotes() {
+
+        GetBoughtNotesRequestDTO request = new GetBoughtNotesRequestDTO(
+                ConnectionManager.nextRequestId()
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case GetBoughtNotesResponseDTO getBoughtNotesResponseDTO -> {
+
+                            List<StoreListingEntity> listings = new ArrayList<>();
+                            getBoughtNotesResponseDTO.listings().forEach(l -> listings.add(new StoreListingEntity(
+                                    l.id(),
+                                    l.name(),
+                                    l.sellerUsername(),
+                                    l.price(),
+                                    l.ratingsNumber(),
+                                    l.ratingAverage(),
+                                    l.description()
+                            )));
+
+                            storeModel.setBoughtListings(listings);
+                        }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
     }
 
     /**

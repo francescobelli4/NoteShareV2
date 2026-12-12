@@ -15,10 +15,11 @@ public class DemoPurchaseDAO implements PurchaseDAO {
     @Override
     public boolean register(PurchaseEntity purchaseEntity) {
 
-        List<PurchaseEntity> previousList = purchases.putIfAbsent(purchaseEntity.username(), new ArrayList<>());
-        List<PurchaseEntity> userPurchases = previousList == null ? new ArrayList<>() : previousList;
+        List<PurchaseEntity> userPurchases = purchases.computeIfAbsent(purchaseEntity.username(), _ -> new ArrayList<>());
 
-        return userPurchases.add(purchaseEntity);
+        if (!hasPurchased(purchaseEntity.username(), purchaseEntity.listingId())) return userPurchases.add(purchaseEntity);
+
+        return false;
     }
 
     @Override
@@ -33,12 +34,17 @@ public class DemoPurchaseDAO implements PurchaseDAO {
     @Override
     public boolean hasPurchased(String username, String listingId) {
 
-        List<PurchaseEntity> userPurchases = purchases.getOrDefault(username, new ArrayList<>());
+        List<PurchaseEntity> userPurchases = get(username);
 
         for (PurchaseEntity purchaseEntity : userPurchases) {
             if (Objects.equals(purchaseEntity.listingId(), listingId)) return true;
         }
 
         return false;
+    }
+
+    @Override
+    public List<PurchaseEntity> get(String username) {
+        return List.copyOf(purchases.getOrDefault(username, new ArrayList<>()));
     }
 }

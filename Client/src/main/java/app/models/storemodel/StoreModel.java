@@ -12,6 +12,7 @@ public class StoreModel {
 
     private final List<StoreListingEntity> listings = new ArrayList<>();
     private final List<StoreListingEntity> myListings = new ArrayList<>();
+    private final List<StoreListingEntity> boughtListings = new ArrayList<>();
 
     private final ListenerHelper<StoreModelListener> listeners = new ListenerHelper<>();
 
@@ -33,6 +34,13 @@ public class StoreModel {
         listeners.triggerEvent(StoreModelListener::myListingsUpdated);
     }
 
+    public void setBoughtListings(List<StoreListingEntity> boughtListings) {
+        this.boughtListings.clear();
+        this.boughtListings.addAll(boughtListings);
+
+        listeners.triggerEvent(StoreModelListener::boughtListingsUpdated);
+    }
+
     public void deleteListing(String listingId) {
         myListings.removeIf(listing -> Objects.equals(listing.getId(), listingId));
 
@@ -45,5 +53,9 @@ public class StoreModel {
 
     public List<StoreListingEntity> getMyListings() {
         return myListings;
+    }
+
+    public List<StoreListingEntity> getBoughtListings() {
+        return boughtListings;
     }
 }

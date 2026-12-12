@@ -29,6 +29,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     private final Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier;
     private final Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier;
     private final Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier;
+    private final Supplier<FxBoughtNotesExplorerTopBarView> boughtNotesExplorerTopBarViewSupplier;
     private FxView<?> topBarView;
     private ExplorerMode currentMode;
 
@@ -42,16 +43,19 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     private final ExplorerModel explorerModel;
     private final Map<ExplorerItemEntity, FxExplorerItem> items = new HashMap<>();
 
-    public FxExplorerView(FxExplorerController controller, ExplorerModel explorerModel,
+    public FxExplorerView(
+            FxExplorerController controller, ExplorerModel explorerModel,
             Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier,
             Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier,
-            Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier)
+            Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier,
+            Supplier<FxBoughtNotesExplorerTopBarView> boughtNotesExplorerTopBarViewSupplier)
     {
         super(controller);
         this.explorerModel = explorerModel;
         this.libraryExplorerTopBarViewSupplier = libraryExplorerTopBarViewSupplier;
         this.storeExplorerTopBarViewSupplier = storeExplorerTopBarViewSupplier;
         this.myListingsExplorerTopBarViewSupplier = myListingsExplorerTopBarViewSupplier;
+        this.boughtNotesExplorerTopBarViewSupplier = boughtNotesExplorerTopBarViewSupplier;
     }
 
     @Override
@@ -77,9 +81,9 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
                 case LibraryFolderEntity libFolder -> new FxLibraryFolderItem(libFolder, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
                 case LibraryNoteEntity libNote -> new FxLibraryNoteItem(libNote, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
                 case StoreListingEntity storeListing -> {
-                    Runnable onDoubleClick = currentMode == ExplorerMode.MY_LISTINGS
-                            ? () -> {/* No-op */}
-                            : () -> controller.onItemDoubleClicked(storeListing);
+                    Runnable onDoubleClick = currentMode == ExplorerMode.STORE
+                            ? () -> controller.onItemDoubleClicked(storeListing)
+                            : () -> {/* No-op */};
 
                     yield new FxStoreListingItem(storeListing, () -> controller.onItemClicked(item), onDoubleClick);
                 }
@@ -118,6 +122,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
                 case LIBRARY -> controller.onLibraryModeSet();
                 case STORE -> controller.onStoreModeSet();
                 case MY_LISTINGS -> controller.onMyListingsModeSet();
+                case BOUGHT_NOTES -> controller.onBoughtNotesModeSet();
                 default -> {
                     // No-op
                 }
@@ -141,6 +146,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
             case LIBRARY -> setTopBar(libraryExplorerTopBarViewSupplier.get());
             case STORE -> setTopBar(storeExplorerTopBarViewSupplier.get());
             case MY_LISTINGS -> setTopBar(myListingsExplorerTopBarViewSupplier.get());
+            case BOUGHT_NOTES -> setTopBar(boughtNotesExplorerTopBarViewSupplier.get());
             default -> clearTopBar();
         }
     }

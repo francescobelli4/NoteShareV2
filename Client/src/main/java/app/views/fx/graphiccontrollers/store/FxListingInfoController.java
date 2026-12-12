@@ -27,9 +27,9 @@ public class FxListingInfoController implements GraphicController {
     public void onBuyButtonClicked(StoreListingEntity storeListingEntity) {
 
         storeController.performBuyNote(storeListingEntity.getId())
-                .thenAccept(listingId -> {
-
-                    
+                .thenRun(() -> {
+                    navigator.closeOverlay();
+                    notificationController.showSuccess(Locales.get("success"), Locales.get("bought_note", storeListingEntity.getName()));
                 })
                 .exceptionally(error -> {
 

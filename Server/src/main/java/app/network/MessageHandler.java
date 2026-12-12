@@ -49,6 +49,7 @@ public class MessageHandler {
             case QueryListingsRequestDTO r -> services.storeService().performListingQuery(r, userSession);
             case DeleteListingRequestDTO r -> services.storeService().performDeleteListing(r, userSession);
             case BuyListingRequestDTO r -> services.storeService().performBuyListing(r, userSession);
+            case GetBoughtNotesRequestDTO r -> services.storeService().performGetBoughtNotes(r, userSession);
         };
     }
 }
