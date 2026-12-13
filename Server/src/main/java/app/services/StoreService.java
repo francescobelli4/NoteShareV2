@@ -85,23 +85,21 @@ public class StoreService {
 
         List<PurchaseEntity> userPurchases = purchaseDAO.get(userSession.getUsername());
 
-        List<ListingDTO> listings = new ArrayList<>();
+        List<BoughtNoteDTO> notes = new ArrayList<>();
         userPurchases.forEach(purchaseEntity -> {
 
             StoreListingEntity associatedListing = storeDAO.findListingById(purchaseEntity.listingId());
 
-            listings.add(new ListingDTO(
+            notes.add(new BoughtNoteDTO(
                     associatedListing.id(),
                     associatedListing.name(),
                     associatedListing.sellerUsername(),
-                    associatedListing.price(),
-                    associatedListing.ratingsNumber(),
-                    associatedListing.getAvgRating(),
-                    associatedListing.description()
+                    purchaseEntity.price(),
+                    purchaseEntity.date()
             ));
         });
 
-        return new GetBoughtNotesResponseDTO(getBoughtNotesRequestDTO.requestId(), listings);
+        return new GetBoughtNotesResponseDTO(getBoughtNotesRequestDTO.requestId(), notes);
     }
 
     /**

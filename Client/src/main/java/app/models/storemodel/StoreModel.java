@@ -1,5 +1,6 @@
 package app.models.storemodel;
 
+import app.entities.BoughtNoteEntity;
 import app.entities.StoreListingEntity;
 import app.utils.ListenerHelper;
 import app.utils.Subscription;
@@ -12,7 +13,7 @@ public class StoreModel {
 
     private final List<StoreListingEntity> listings = new ArrayList<>();
     private final List<StoreListingEntity> myListings = new ArrayList<>();
-    private final List<StoreListingEntity> boughtListings = new ArrayList<>();
+    private final List<BoughtNoteEntity> boughtNotes = new ArrayList<>();
 
     private final ListenerHelper<StoreModelListener> listeners = new ListenerHelper<>();
 
@@ -34,11 +35,11 @@ public class StoreModel {
         listeners.triggerEvent(StoreModelListener::myListingsUpdated);
     }
 
-    public void setBoughtListings(List<StoreListingEntity> boughtListings) {
-        this.boughtListings.clear();
-        this.boughtListings.addAll(boughtListings);
+    public void setBoughtNotes(List<BoughtNoteEntity> boughtNotes) {
+        this.boughtNotes.clear();
+        this.boughtNotes.addAll(boughtNotes);
 
-        listeners.triggerEvent(StoreModelListener::boughtListingsUpdated);
+        listeners.triggerEvent(StoreModelListener::boughtNotesUpdated);
     }
 
     public void deleteListing(String listingId) {
@@ -55,7 +56,7 @@ public class StoreModel {
         return myListings;
     }
 
-    public List<StoreListingEntity> getBoughtListings() {
-        return boughtListings;
+    public List<BoughtNoteEntity> getBoughtNotes() {
+        return boughtNotes;
     }
 }

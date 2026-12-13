@@ -54,6 +54,21 @@
     -fx-max-height: 200;
 }
 
+.explorer-bought-note-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-padding: 0.6em;
+    -fx-cursor: hand;
+    -fx-alignment: top-center;
+
+    -fx-min-width: 120;
+    -fx-pref-width: 120;
+    -fx-max-width: 120;
+    -fx-min-height: 200;
+    -fx-pref-height: 200;
+    -fx-max-height: 200;
+}
+
 .explorer-item:hover {
     -fx-background-color: -color-hover;
 }

@@ -2,6 +2,7 @@ package app.appcontrollers;
 
 import app.beans.CreateListingBean;
 import app.beans.QueryListingsBean;
+import app.entities.BoughtNoteEntity;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryNoteEntity;
 import app.entities.StoreListingEntity;
@@ -65,18 +66,18 @@ public class StoreController {
                     switch (response) {
                         case GetBoughtNotesResponseDTO getBoughtNotesResponseDTO -> {
 
-                            List<StoreListingEntity> listings = new ArrayList<>();
-                            getBoughtNotesResponseDTO.listings().forEach(l -> listings.add(new StoreListingEntity(
-                                    l.id(),
-                                    l.name(),
+                            List<BoughtNoteEntity> notes = new ArrayList<>();
+                            getBoughtNotesResponseDTO.notes().forEach(l -> notes.add(new BoughtNoteEntity(
+                                    l.listingId(),
+                                    l.listingName(),
                                     l.sellerUsername(),
                                     l.price(),
-                                    l.ratingsNumber(),
-                                    l.ratingAverage(),
-                                    l.description()
+                                    l.date()
                             )));
 
-                            storeModel.setBoughtListings(listings);
+                            storeModel.setBoughtNotes(notes);
+
+                            if (inBoughtNotesMode()) explorerModel.setItems(notes);
                         }
                         case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
                         default -> throw new IllegalStateException("Unexpected Response");
@@ -258,5 +259,8 @@ public class StoreController {
     }
     private boolean inMyListingsMode() {
         return explorerModel.getMode() == ExplorerMode.MY_LISTINGS;
+    }
+    private boolean inBoughtNotesMode() {
+        return explorerModel.getMode() == ExplorerMode.BOUGHT_NOTES;
     }
 }

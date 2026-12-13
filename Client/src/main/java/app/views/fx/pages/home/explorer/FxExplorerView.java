@@ -1,14 +1,12 @@
 package app.views.fx.pages.home.explorer;
 
-import app.entities.ExplorerItemEntity;
-import app.entities.LibraryFolderEntity;
-import app.entities.LibraryNoteEntity;
-import app.entities.StoreListingEntity;
+import app.entities.*;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.models.explorermodel.ExplorerModelListener;
 import app.views.fx.FxView;
 import app.views.fx.graphiccontrollers.home.explorer.FxExplorerController;
+import app.views.fx.pages.home.explorer.items.FxBoughtNoteItem;
 import app.views.fx.pages.home.explorer.items.FxLibraryFolderItem;
 import app.views.fx.pages.home.explorer.items.FxLibraryNoteItem;
 import app.views.fx.pages.home.explorer.items.FxStoreListingItem;
@@ -87,6 +85,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
 
                     yield new FxStoreListingItem(storeListing, () -> controller.onItemClicked(item), onDoubleClick);
                 }
+                case BoughtNoteEntity boughtNote -> new FxBoughtNoteItem(boughtNote, () -> controller.onItemClicked(item), () -> {});
             };
 
             items.put(item, fxItem);

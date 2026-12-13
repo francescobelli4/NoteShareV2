@@ -14,10 +14,18 @@
 
         <Region HBox.hgrow="ALWAYS"/>
 
-        <Button fx:id="downloadButton" styleClass="icon-button">
+        <Button fx:id="reviewButton" styleClass="icon-button">
             <graphic>
                 <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
-                    <Image url="@../styles/icons/download.png" />
+                    <Image url="@../styles/icons/star_colored.png" />
+                </ImageView>
+            </graphic>
+        </Button>
+
+        <Button fx:id="addToLibraryButton" styleClass="icon-button">
+            <graphic>
+                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/add_library.png" />
                 </ImageView>
             </graphic>
         </Button>

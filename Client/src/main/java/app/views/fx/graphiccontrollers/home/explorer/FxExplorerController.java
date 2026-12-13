@@ -5,10 +5,7 @@ import app.appcontrollers.LibraryController;
 import app.appcontrollers.NotificationController;
 import app.appcontrollers.StoreController;
 import app.beans.QueryListingsBean;
-import app.entities.ExplorerItemEntity;
-import app.entities.LibraryFolderEntity;
-import app.entities.LibraryNoteEntity;
-import app.entities.StoreListingEntity;
+import app.entities.*;
 import app.exceptions.StoreException;
 import app.utils.Locales;
 import app.views.GraphicController;
@@ -49,6 +46,8 @@ public class FxExplorerController implements GraphicController {
             }
 
             case StoreListingEntity storeListingEntity -> onListingDoubleClick(storeListingEntity);
+
+            case BoughtNoteEntity _ -> { /* No-op */}
         }
     }
 
