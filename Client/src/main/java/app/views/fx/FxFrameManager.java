@@ -1,5 +1,6 @@
 package app.views.fx;
 
+import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -31,34 +32,46 @@ public class FxFrameManager {
     public void show(FxView<?> view) {
         closeOverlay();
 
-        pageContainer.getChildren().setAll(view.getRoot());
+        runOnFxThread(() -> pageContainer.getChildren().setAll(view.getRoot()));
     }
 
     public void showOverlay(FxView<?> view) {
         closeOverlay();
 
-        currentOverlay = view;
-        overlayContainer.getChildren().setAll(view.getRoot());
+        runOnFxThread(() -> {
+            currentOverlay = view;
+            overlayContainer.getChildren().setAll(view.getRoot());
+        });
     }
 
     public void closeOverlay() {
-        if (currentOverlay != null) {
-            currentOverlay.close();
-            currentOverlay = null;
-        }
 
-        overlayContainer.getChildren().clear();
+        runOnFxThread(() -> {
+            if (currentOverlay != null) {
+                currentOverlay.close();
+                currentOverlay = null;
+            }
+
+            overlayContainer.getChildren().clear();
+        });
     }
 
     public void showNotification(Node card) {
-        notificationContainer.getChildren().setAll(card);
+
+        runOnFxThread(() -> notificationContainer.getChildren().setAll(card));
     }
 
     public void removeNotification() {
-        notificationContainer.getChildren().clear();
+
+        runOnFxThread(() -> notificationContainer.getChildren().clear());
     }
 
     public Parent getFrame() {
         return mainFrame;
+    }
+
+    private static void runOnFxThread(Runnable action) {
+        if (Platform.isFxApplicationThread()) action.run();
+        else Platform.runLater(action);
     }
 }

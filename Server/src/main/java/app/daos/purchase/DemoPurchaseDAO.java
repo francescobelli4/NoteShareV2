@@ -1,6 +1,7 @@
 package app.daos.purchase;
 
 import app.entities.PurchaseEntity;
+import utils.ReportReason;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,19 +33,76 @@ public class DemoPurchaseDAO implements PurchaseDAO {
     }
 
     @Override
-    public boolean hasPurchased(String username, String listingId) {
+    public boolean rate(String username, String listingId, int value) {
+        if (!hasPurchased(username, listingId)) return false;
 
-        List<PurchaseEntity> userPurchases = get(username);
+        List<PurchaseEntity> userPurchases = userPurchases(username);
+        PurchaseEntity oldPurchase = getPurchase(username, listingId);
 
-        for (PurchaseEntity purchaseEntity : userPurchases) {
-            if (Objects.equals(purchaseEntity.listingId(), listingId)) return true;
-        }
+        if (oldPurchase == null || oldPurchase.rating() != null) return false;
 
-        return false;
+        if (!userPurchases.removeIf(purchaseEntity -> Objects.equals(purchaseEntity.listingId(), listingId))) return false;
+
+        return userPurchases.add(oldPurchase.setRating(value));
     }
 
     @Override
-    public List<PurchaseEntity> get(String username) {
+    public boolean clearRate(String username, String listingId) {
+        if (!hasPurchased(username, listingId)) return false;
+
+        List<PurchaseEntity> userPurchases = userPurchases(username);
+        PurchaseEntity oldPurchase = getPurchase(username, listingId);
+
+        if (!userPurchases.removeIf(purchaseEntity -> Objects.equals(purchaseEntity.listingId(), listingId))) return false;
+
+        return userPurchases.add(oldPurchase.setRating(null));
+    }
+
+    @Override
+    public boolean report(String username, String listingId, ReportReason reportReason) {
+        if (!hasPurchased(username, listingId)) return false;
+
+        List<PurchaseEntity> userPurchases = userPurchases(username);
+        PurchaseEntity oldPurchase = getPurchase(username, listingId);
+
+        if (oldPurchase == null || oldPurchase.reportReason() != null) return false;
+
+        if (!userPurchases.removeIf(purchaseEntity -> Objects.equals(purchaseEntity.listingId(), listingId))) return false;
+
+        return userPurchases.add(oldPurchase.setReport(reportReason));
+    }
+
+    @Override
+    public boolean clearReport(String username, String listingId) {
+        if (!hasPurchased(username, listingId)) return false;
+
+        List<PurchaseEntity> userPurchases = userPurchases(username);
+        PurchaseEntity oldPurchase = getPurchase(username, listingId);
+
+        if (!userPurchases.removeIf(purchaseEntity -> Objects.equals(purchaseEntity.listingId(), listingId))) return false;
+
+        return userPurchases.add(oldPurchase.setReport(null));
+    }
+
+    @Override
+    public boolean hasPurchased(String username, String listingId) {
+        return getPurchase(username, listingId) != null;
+    }
+
+    @Override
+    public List<PurchaseEntity> getUserPurchases(String username) {
         return List.copyOf(purchases.getOrDefault(username, new ArrayList<>()));
+    }
+
+    private List<PurchaseEntity> userPurchases(String username) {
+        return purchases.getOrDefault(username, new ArrayList<>());
+    }
+
+    @Override
+    public PurchaseEntity getPurchase(String username, String listingId) {
+        for (PurchaseEntity purchaseEntity : userPurchases(username)) {
+            if (Objects.equals(purchaseEntity.listingId(), listingId)) return purchaseEntity;
+        }
+        return null;
     }
 }

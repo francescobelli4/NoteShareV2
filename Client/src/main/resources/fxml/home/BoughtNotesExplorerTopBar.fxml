@@ -29,6 +29,14 @@
                 </ImageView>
             </graphic>
         </Button>
+
+        <Button fx:id="reportButton" styleClass="icon-button">
+            <graphic>
+                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/report.png" />
+                </ImageView>
+            </graphic>
+        </Button>
     
        <padding>
           <Insets left="8.0" right="8.0" />

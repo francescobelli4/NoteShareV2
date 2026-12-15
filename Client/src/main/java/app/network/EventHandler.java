@@ -21,8 +21,8 @@ public class EventHandler {
 
         switch (event) {
 
-            case OnBalanceUpdatedEventDTO(int balance) -> {
-                appControllers.notificationController().showInfo(Locales.get("info"), Locales.get("balance_updated"));
+            case OnBalanceUpdatedEventDTO(int balance, boolean showNotification) -> {
+                if (showNotification) appControllers.notificationController().showInfo(Locales.get("info"), Locales.get("balance_updated"));
                 appControllers.profileController().performUpdateBalance(balance);
             }
         }

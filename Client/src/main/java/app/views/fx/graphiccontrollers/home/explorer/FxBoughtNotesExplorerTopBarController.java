@@ -2,32 +2,84 @@ package app.views.fx.graphiccontrollers.home.explorer;
 
 import app.appcontrollers.NotificationController;
 import app.appcontrollers.StoreController;
+import app.exceptions.StoreException;
 import app.utils.Locales;
 import app.utils.dialogs.DialogSpecs;
 import app.views.GraphicController;
+import app.views.fx.FxNavigator;
 import app.views.fx.FxViewFactory;
 import app.views.fx.pages.dialog.FxDialogView;
+import errors.ReportListingError;
+import errors.ReviewListingError;
+import utils.ReportReason;
+import utils.StoreRules;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class FxBoughtNotesExplorerTopBarController implements GraphicController {
 
     private final FxViewFactory factory;
+    private final FxNavigator navigator;
     private final StoreController storeController;
     private final NotificationController notificationController;
 
-    public FxBoughtNotesExplorerTopBarController(FxViewFactory factory, StoreController storeController, NotificationController notificationController) {
+    private final String errorTitle = Locales.get("error");
+
+    public FxBoughtNotesExplorerTopBarController(FxViewFactory factory, FxNavigator navigator, StoreController storeController, NotificationController notificationController) {
         this.factory = factory;
+        this.navigator = navigator;
         this.storeController = storeController;
         this.notificationController = notificationController;
     }
 
-    public void onReviewButtonClicked() {
+    public void onReportButtonClicked() {
 
+        FxDialogView reportDialog = factory.createFxDialogView();
+
+        Map<String, ReportReason> labelToReason = new HashMap<>();
+        for (ReportReason reportReason : ReportReason.values()) {
+            labelToReason.put(Locales.get("ReportReason." + reportReason.name().toUpperCase()), reportReason);
+        }
+
+        DialogSpecs dialogSpecs = new DialogSpecs();
+        dialogSpecs.addComboBox("reason", new ArrayList<>(labelToReason.keySet()));
+
+        reportDialog.populate(Locales.get("report"), dialogSpecs, output -> {
+
+            if (output == null) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(ReportListingError.REPORT_NULL_VALUE));
+                return;
+            }
+
+            String reportLabel = output.get("reason");
+            if (reportLabel == null) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(ReportListingError.REPORT_NULL_VALUE));
+                return;
+            }
+
+            ReportReason reportReason = labelToReason.get(reportLabel);
+            if (reportReason == null) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(ReportListingError.FAILED_PARSING_REPORT));
+                return;
+            }
+
+            storeController.performReportSelectedListing(reportReason)
+                    .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("note_reported")))
+                    .exceptionally(error -> {
+                        Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                        if (cause instanceof StoreException storeException) {
+                            notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
+                        }
+
+                        return null;
+                    });
+        });
+
+        navigator.showOverlay(reportDialog);
     }
 
-    public void onAddToLibraryButtonClicked() {
+    public void onReviewButtonClicked() {
 
         FxDialogView reviewDialog = factory.createFxDialogView();
 
@@ -36,7 +88,50 @@ public class FxBoughtNotesExplorerTopBarController implements GraphicController 
 
         reviewDialog.populate(Locales.get("review"), dialogSpecs, output -> {
 
+            if (output == null) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(ReviewListingError.REVIEW_VALUE_NULL));
+                return;
+            }
 
+            String rev = output.get("rating");
+            if (rev == null) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(ReviewListingError.REVIEW_VALUE_NULL));
+                return;
+            }
+
+            int ratingVal;
+
+            try {
+                ratingVal = Integer.parseInt(rev);
+            } catch (NumberFormatException _) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(ReviewListingError.FAILED_PARSING_VALUE));
+                return;
+            }
+
+            Optional<ReviewListingError> err = StoreRules.isReviewValid(ratingVal);
+            if (err.isPresent()) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(err.get()));
+                return;
+            }
+
+            storeController.performReviewSelectedListing(ratingVal)
+                    .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("note_reviewed")))
+                    .exceptionally(error -> {
+                        Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                        if (cause instanceof StoreException storeException) {
+                            notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
+                        }
+
+                        return null;
+                    });
         });
+
+        navigator.showOverlay(reviewDialog);
+    }
+
+    public void onAddToLibraryButtonClicked() {
+
+
     }
 }

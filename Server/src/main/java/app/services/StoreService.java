@@ -35,6 +35,46 @@ public class StoreService {
         this.userNotifier = userNotifier;
     }
 
+    public Response performReportListing(ReportListingRequestDTO reportListingRequestDTO, Session userSession) throws StoreServiceException {
+
+        if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
+
+        if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
+
+        StoreListingEntity buyingListing = storeDAO.findListingById(reportListingRequestDTO.listingId());
+        if (buyingListing == null) throw new StoreServiceException(StoreServiceError.LISTING_NOT_FOUND);
+        if (buyingListing.deleted()) throw new StoreServiceException(StoreServiceError.LISTING_DELETED);
+
+        if (!purchaseDAO.report(userSession.getUsername(), reportListingRequestDTO.listingId(), reportListingRequestDTO.reportReason())) throw new StoreServiceException(StoreServiceError.FAILURE_REPORTING_LISTING);
+
+        if (!storeDAO.reportListing(reportListingRequestDTO.listingId(), reportListingRequestDTO.reportReason())) {
+            purchaseDAO.clearReport(userSession.getUsername(), reportListingRequestDTO.listingId());
+            throw new StoreServiceException(StoreServiceError.FAILURE_REPORTING_LISTING);
+        }
+
+        return new ReportListingResponseDTO(reportListingRequestDTO.requestId(), reportListingRequestDTO.listingId());
+    }
+
+    public Response performReviewListing(ReviewListingRequestDTO reviewListingRequestDTO, Session userSession) throws StoreServiceException {
+
+        if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
+
+        if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
+
+        StoreListingEntity buyingListing = storeDAO.findListingById(reviewListingRequestDTO.listingId());
+        if (buyingListing == null) throw new StoreServiceException(StoreServiceError.LISTING_NOT_FOUND);
+        if (buyingListing.deleted()) throw new StoreServiceException(StoreServiceError.LISTING_DELETED);
+
+        if (!purchaseDAO.rate(userSession.getUsername(), reviewListingRequestDTO.listingId(), reviewListingRequestDTO.value())) throw new StoreServiceException(StoreServiceError.FAILURE_REVIEWING_LISTING);
+
+        if (!storeDAO.reviewListing(reviewListingRequestDTO.listingId(), reviewListingRequestDTO.value())) {
+            purchaseDAO.clearRate(userSession.getUsername(), reviewListingRequestDTO.listingId());
+            throw new StoreServiceException(StoreServiceError.FAILURE_REVIEWING_LISTING);
+        }
+
+        return new ReviewListingResponseDTO(reviewListingRequestDTO.requestId(), reviewListingRequestDTO.listingId());
+    }
+
     public Response performBuyListing(BuyListingRequestDTO buyListingRequestDTO, Session userSession) throws StoreServiceException, ProfileServiceException {
 
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
@@ -72,7 +112,8 @@ public class StoreService {
             throw new ProfileServiceException(WalletServiceError.COULD_NOT_GET_BALANCE);
         }
 
-        userNotifier.notifyUser(buyingListing.sellerUsername(), new OnBalanceUpdatedEventDTO(sellerBalance));
+        userNotifier.notifyUser(buyingListing.sellerUsername(), new OnBalanceUpdatedEventDTO(sellerBalance, true));
+        userNotifier.notifyUser(userSession.getUsername(), new OnBalanceUpdatedEventDTO(thisUserBalance, false));
 
         return new BuyListingResponseDTO(buyListingRequestDTO.requestId(), buyListingRequestDTO.listingId());
     }
@@ -83,7 +124,7 @@ public class StoreService {
 
         if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
 
-        List<PurchaseEntity> userPurchases = purchaseDAO.get(userSession.getUsername());
+        List<PurchaseEntity> userPurchases = purchaseDAO.getUserPurchases(userSession.getUsername());
 
         List<BoughtNoteDTO> notes = new ArrayList<>();
         userPurchases.forEach(purchaseEntity -> {

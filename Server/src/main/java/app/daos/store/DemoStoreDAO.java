@@ -2,6 +2,7 @@ package app.daos.store;
 
 import app.entities.StoreListingEntity;
 import utils.ListingQueryOrder;
+import utils.ReportReason;
 import utils.Utils;
 
 import java.util.Arrays;
@@ -35,6 +36,28 @@ public class DemoStoreDAO implements StoreDAO {
         pendingListings.remove(listingId);
 
         return saveListing(pendingListing);
+    }
+
+    @Override
+    public boolean reviewListing(String listingId, int value) {
+
+        StoreListingEntity oldListing = findListingById(listingId);
+        if (oldListing == null) return false;
+
+        listings.put(listingId, oldListing.addReview(value));
+
+        return true;
+    }
+
+    @Override
+    public boolean reportListing(String listingId, ReportReason reportReason) {
+
+        StoreListingEntity oldListing = findListingById(listingId);
+        if (oldListing == null) return false;
+
+        listings.put(listingId, oldListing.addReport());
+
+        return true;
     }
 
     @Override

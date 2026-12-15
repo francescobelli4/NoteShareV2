@@ -15,7 +15,9 @@ import app.network.ConnectionManager;
 import dtos.*;
 import errors.CreateListingError;
 import errors.DeleteListingError;
+import errors.ReviewListingError;
 import errors.StoreError;
+import utils.ReportReason;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -36,6 +38,64 @@ public class StoreController {
         this.storeModel = storeModel;
         this.explorerModel = explorerModel;
         this.userModel = userModel;
+    }
+
+    public CompletableFuture<Void> performReportSelectedListing(ReportReason reportReason) throws StoreException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+
+        if (selectedItem instanceof BoughtNoteEntity boughtNoteEntity) {
+            return performReportListing(boughtNoteEntity.getListingId(), reportReason);
+        }
+
+        throw new StoreException(ReviewListingError.NOT_A_BOUGHT_NOTE);
+    }
+
+    public CompletableFuture<Void> performReportListing(String listingId, ReportReason reportReason) {
+
+        ReportListingRequestDTO request = new ReportListingRequestDTO(
+                ConnectionManager.nextRequestId(),
+                listingId,
+                reportReason
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case ReportListingResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
+    }
+
+    public CompletableFuture<Void> performReviewSelectedListing(int value) throws StoreException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+
+        if (selectedItem instanceof BoughtNoteEntity boughtNoteEntity) {
+            return performReviewListing(boughtNoteEntity.getListingId(), value);
+        }
+
+        throw new StoreException(ReviewListingError.NOT_A_BOUGHT_NOTE);
+    }
+
+    public CompletableFuture<Void> performReviewListing(String listingId, int value) {
+
+        ReviewListingRequestDTO request = new ReviewListingRequestDTO(
+                ConnectionManager.nextRequestId(),
+                listingId,
+                value
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case ReviewListingResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
     }
 
     public CompletableFuture<Void> performBuyNote(String listingId) {

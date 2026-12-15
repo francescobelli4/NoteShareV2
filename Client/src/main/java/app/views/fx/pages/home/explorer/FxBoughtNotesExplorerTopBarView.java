@@ -9,6 +9,8 @@ import javafx.scene.control.Button;
 public class FxBoughtNotesExplorerTopBarView extends FxView<FxBoughtNotesExplorerTopBarController> {
 
     @FXML
+    private Button reportButton;
+    @FXML
     private Button reviewButton;
     @FXML
     private Button addToLibraryButton;
@@ -26,6 +28,7 @@ public class FxBoughtNotesExplorerTopBarView extends FxView<FxBoughtNotesExplore
     protected void onLoaded() {
         reviewButton.setOnAction(_ -> controller.onReviewButtonClicked());
         addToLibraryButton.setOnAction(_ -> controller.onAddToLibraryButtonClicked());
+        reportButton.setOnAction(_ -> controller.onReportButtonClicked());
     }
 
     @Override
