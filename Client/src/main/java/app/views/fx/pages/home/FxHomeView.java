@@ -108,7 +108,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
 
     @Override
     public void onLoggedOut() {
-        // Still not done :D
+        updateUI(() -> {
+            if (userBoxView != null) removeChild(userBoxView);
+            update();
+        });
     }
 
     private void update() {

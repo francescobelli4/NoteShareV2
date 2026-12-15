@@ -3,6 +3,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.VBox?>
 <?import java.net.URL?>
+<?import javafx.scene.control.Button?>
 <VBox styleClass="user-box" alignment="CENTER" spacing="8" maxWidth="Infinity" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
     <stylesheets>
         <URL value="@../styles/home.css"/>
@@ -20,4 +21,6 @@
             </ImageView>
         </graphic>
     </Label>
+
+    <Button fx:id="logoutButton" maxWidth="Infinity" styleClass="button-primary" text="%logout"/>
 </VBox>
