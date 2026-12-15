@@ -40,7 +40,7 @@ public class FxUserBoxView extends FxView<FxUserBoxController> implements UserMo
         subscribe(walletModel.addListener(this));
         subscribe(userModel.addListener(this));
 
-        logoutButton.setOnAction(_ -> userModel.logOut());
+        logoutButton.setOnAction(_ -> controller.onLogoutButtonClicked());
 
         if (userModel.hasPermission(Permission.USE_COINS)) {
             controller.getBalance().exceptionally(error -> {

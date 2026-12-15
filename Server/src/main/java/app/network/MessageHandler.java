@@ -41,6 +41,7 @@ public class MessageHandler {
     private Response handle(Request request, Session userSession) throws ServiceException {
         return switch (request) {
             case LoginRequestDTO r -> services.authService().performLogin(r, userSession);
+            case LogoutRequestDTO r -> services.authService().performLogout(r, userSession);
             case RegisterRequestDTO r -> services.authService().performRegister(r, userSession);
             case LoginUsingTokenRequestDTO r -> services.authService().performLoginUsingToken(r, userSession);
             case GetWalletBalanceRequestDTO r -> services.walletService().getWalletBalance(r, userSession);

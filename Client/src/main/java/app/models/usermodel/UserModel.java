@@ -1,5 +1,6 @@
 package app.models.usermodel;
 
+import app.models.Model;
 import app.utils.ListenerHelper;
 import app.utils.Subscription;
 import permissions.Permission;
@@ -24,7 +25,7 @@ import permissions.Role;
  * I found is to use additional models (for example, I'll add a WalletModel for coins) that are not directly linked
  * to the UserModel, so they are used only when necessary.
  */
-public class UserModel {
+public class UserModel implements Model {
 
     private final ListenerHelper<UserModelListener> listeners = new ListenerHelper<>();
     private String username;
@@ -65,5 +66,10 @@ public class UserModel {
 
     public boolean isLoggedIn() {
         return loggedIn;
+    }
+
+    @Override
+    public void reset() {
+        // No-op
     }
 }

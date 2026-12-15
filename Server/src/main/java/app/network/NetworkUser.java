@@ -6,14 +6,18 @@ import dtos.Response;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.Objects;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
 public class NetworkUser implements Runnable {
 
     private final Logger logger;
 
+    // Avoiding multiple destroy() calls
+    private final AtomicBoolean destroyed = new AtomicBoolean(false);
     private final Socket clientSocket;
     private final MessageHandler messageHandler;
 
@@ -72,18 +76,28 @@ public class NetworkUser implements Runnable {
         try {
 
             Message data = (Message) objectInputStream.readObject();
+
+            String usernameBefore = userSession.getUsername();
             Response response = messageHandler.handleMessage(data, userSession);
+            String usernameAfter = userSession.getUsername();
+
+            if (!Objects.equals(usernameBefore, usernameAfter)) {
+                if (usernameBefore != null) usersManager.removeLoggedInUser(usernameBefore, this);
+                if (usernameAfter != null) usersManager.addLoggedInUser(usernameAfter, this);
+            }
 
             if (response != null) outMessages.put(response);
         } catch (IOException ioException) {
             logger.severe(() -> String.format("Connection with client (%s) lost: %s", address, ioException.getMessage()));
-            destroy();
         } catch (ClassNotFoundException e) {
-            logger.severe(() -> String.format("Failed de-serializing an object: %s", e.getMessage()));
-        } catch (NullPointerException _) {
-            destroy();
+            logger.severe(() -> String.format("(%s) Failed de-serializing an object: %s", address, e.getMessage()));
+        } catch (NullPointerException e) {
+            logger.severe(() -> String.format("(%s) NullPointer exception: %s", address, e.getMessage()));
         } catch (InterruptedException e) {
-            logger.severe(() -> String.format("Out queue is full: %s", e.getMessage()));
+            logger.severe(() -> String.format("(%s) Thread interrupted: %s", address, e.getMessage()));
+        } catch (RuntimeException e) {
+            logger.severe(() -> String.format("(%s) Runtime exception: %s", address, e.getMessage()));
+        } finally {
             destroy();
         }
     }
@@ -95,10 +109,8 @@ public class NetworkUser implements Runnable {
                 Message outMessage = outMessages.take();
                 objectOutputStream.writeObject(outMessage);
                 objectOutputStream.flush();
-
-                if (userSession.isLoggedIn()) usersManager.addLoggedInUser(userSession.getUsername(), this);
             }
-        } catch (InterruptedException e) {
+        } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
         } catch (IOException e) {
             logger.severe(String.format("Connection with client (%s) lost: %s.", address, e.getMessage()));
@@ -107,12 +119,10 @@ public class NetworkUser implements Runnable {
     }
 
     public void addOutMessage(Message message) {
-        try {
-            outMessages.put(message);
-        } catch (InterruptedException e) {
-            logger.severe(() -> String.format("Out queue is full: %s", e.getMessage()));
-            destroy();
-        }
+
+        boolean added = outMessages.offer(message);
+
+        if (!added) logger.warning(() -> String.format("Out queue full for client (%s), dropping message: %s", address, message));
     }
 
     /**
@@ -120,9 +130,12 @@ public class NetworkUser implements Runnable {
      * and data.
      */
     private void destroy() {
+        if (!destroyed.compareAndSet(false, true)) return;
+
         logger.info(() -> String.format("Destroying client (%s).", address));
 
-        if (userSession.isLoggedIn()) usersManager.removeLoggedInUser(userSession.getUsername());
+        String username = userSession.getUsername();
+        if (username != null) usersManager.removeLoggedInUser(username, this);
 
         if (objectInputStream != null) {
 
@@ -131,7 +144,6 @@ public class NetworkUser implements Runnable {
             } catch (IOException _) {
                 // Not needed
             }
-            objectInputStream = null;
         }
 
         if (objectOutputStream != null) {
@@ -141,7 +153,6 @@ public class NetworkUser implements Runnable {
             } catch (IOException _) {
                 // Not needed
             }
-            objectOutputStream = null;
         }
 
         if (clientSocket != null && clientSocket.isConnected()) {
@@ -152,6 +163,6 @@ public class NetworkUser implements Runnable {
             }
         }
 
-        Thread.currentThread().interrupt();
+        writerThread.interrupt();
     }
 }

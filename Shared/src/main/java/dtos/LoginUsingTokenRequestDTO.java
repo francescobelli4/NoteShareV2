@@ -10,6 +10,6 @@ public record LoginUsingTokenRequestDTO(long requestId, String token) implements
 
     @Override
     public String toString() {
-        return "LoginRequestDTO[secret_token]";
+        return "LoginUsingTokenRequestDTO[secret_token]";
     }
 }

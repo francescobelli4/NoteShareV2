@@ -111,4 +111,15 @@ public class AuthController {
             }
         });
     }
+
+    public void performLogout() {
+
+        LogoutRequestDTO request = new LogoutRequestDTO(
+                ConnectionManager.nextRequestId()
+        );
+
+        ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS).thenAccept(_ -> {});
+
+        userModel.logOut();
+    }
 }

@@ -125,4 +125,13 @@ public class AuthService {
 
         return new LoginUsingTokenResponseDTO(loginUsingTokenRequestDTO.requestId(), foundUser.username(), foundUser.role(), token);
     }
+
+    public Response performLogout(LogoutRequestDTO logoutRequestDTO, Session userSession) throws AuthServiceException {
+        // A client that is logging out should not react to those errors anyway
+        if (!userSession.isLoggedIn() || !userDAO.clearUserToken(userSession.getUsername())) throw new AuthServiceException(AuthServiceError.USER_NOT_LOGGED_IN);
+
+        userSession.logOut();
+
+        return new LogoutResponseDTO(logoutRequestDTO.requestId());
+    }
 }

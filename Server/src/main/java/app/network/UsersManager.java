@@ -10,11 +10,11 @@ public class UsersManager implements UserNotifier {
     private final Map<String, NetworkUser> loggedInUsers = new ConcurrentHashMap<>();
 
     public void addLoggedInUser(String username, NetworkUser networkUser) {
-        loggedInUsers.putIfAbsent(username, networkUser);
+        loggedInUsers.put(username, networkUser);
     }
 
-    public void removeLoggedInUser(String username) {
-        loggedInUsers.remove(username);
+    public void removeLoggedInUser(String username, NetworkUser networkUser) {
+        loggedInUsers.remove(username, networkUser);
     }
 
     public NetworkUser getLoggedInUser(String username) {

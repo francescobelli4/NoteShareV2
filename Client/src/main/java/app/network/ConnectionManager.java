@@ -60,6 +60,7 @@ public class ConnectionManager {
             executorService.submit(() -> handleIncomingMessage(message));
         } catch (IOException e) {
             LOGGER.severe(() -> String.format("Connection with server lost: %s", e.getMessage()));
+            System.out.println("SISTEMAREEEE");
             closeConnection();
         } catch (ClassNotFoundException e) {
             LOGGER.severe(() -> String.format("Failed de-serializing an object: %s", e.getMessage()));

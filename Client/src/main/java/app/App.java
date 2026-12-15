@@ -8,6 +8,7 @@ import app.config.Mode;
 import app.daos.library.DemoLibraryDAO;
 import app.daos.library.LibraryDAO;
 import app.models.Models;
+import app.models.ModelsManager;
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
 import app.models.notemodel.NoteModel;
@@ -63,6 +64,7 @@ public class App {
                 new NoteModel(),
                 new StoreModel()
         );
+        new ModelsManager(models);
 
         AppControllers appControllers = new AppControllers(
                 new AuthController(models.userModel()),

@@ -2,6 +2,7 @@ package app.models.storemodel;
 
 import app.entities.BoughtNoteEntity;
 import app.entities.StoreListingEntity;
+import app.models.Model;
 import app.utils.ListenerHelper;
 import app.utils.Subscription;
 
@@ -9,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class StoreModel {
+public class StoreModel implements Model {
 
     private final List<StoreListingEntity> listings = new ArrayList<>();
     private final List<StoreListingEntity> myListings = new ArrayList<>();
@@ -58,5 +59,12 @@ public class StoreModel {
 
     public List<BoughtNoteEntity> getBoughtNotes() {
         return boughtNotes;
+    }
+
+    @Override
+    public void reset() {
+        setListings(new ArrayList<>());
+        setMyListings(new ArrayList<>());
+        setBoughtNotes(new ArrayList<>());
     }
 }

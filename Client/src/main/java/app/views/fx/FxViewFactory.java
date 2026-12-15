@@ -44,7 +44,7 @@ public class FxViewFactory {
     }
 
     public FxUserBoxView createFxUserBoxView() {
-        FxUserBoxController graphicsController = new FxUserBoxController(appControllers.profileController(), appControllers.notificationController());
+        FxUserBoxController graphicsController = new FxUserBoxController(appControllers.profileController(), appControllers.authController(), appControllers.notificationController());
         return new FxUserBoxView(graphicsController, models.userModel(), models.walletModel());
     }
 
