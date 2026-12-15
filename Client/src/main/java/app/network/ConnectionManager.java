@@ -59,6 +59,7 @@ public class ConnectionManager {
             Message message = (Message) objectInputStream.readObject();
             executorService.submit(() -> handleIncomingMessage(message));
         } catch (IOException e) {
+            e.printStackTrace();
             LOGGER.severe(() -> String.format("Connection with server lost: %s", e.getMessage()));
             System.out.println("SISTEMAREEEE");
             closeConnection();

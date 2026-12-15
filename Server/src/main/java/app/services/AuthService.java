@@ -114,7 +114,7 @@ public class AuthService {
      */
     public Response performLoginUsingToken(LoginUsingTokenRequestDTO loginUsingTokenRequestDTO, Session userSession) throws AuthServiceException {
 
-        UserEntity foundUser = userDAO.findUserByToken(loginUsingTokenRequestDTO.token());
+        UserEntity foundUser = loginUsingTokenRequestDTO.token() != null ? userDAO.findUserByToken(loginUsingTokenRequestDTO.token()) : null;
 
         if (foundUser == null) throw new AuthServiceException(AuthServiceError.USER_NOT_FOUND);
 

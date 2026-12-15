@@ -89,15 +89,19 @@ public class NetworkUser implements Runnable {
             if (response != null) outMessages.put(response);
         } catch (IOException ioException) {
             logger.severe(() -> String.format("Connection with client (%s) lost: %s", address, ioException.getMessage()));
+            destroy();
         } catch (ClassNotFoundException e) {
             logger.severe(() -> String.format("(%s) Failed de-serializing an object: %s", address, e.getMessage()));
+            destroy();
         } catch (NullPointerException e) {
+            e.printStackTrace();
             logger.severe(() -> String.format("(%s) NullPointer exception: %s", address, e.getMessage()));
+            destroy();
         } catch (InterruptedException e) {
             logger.severe(() -> String.format("(%s) Thread interrupted: %s", address, e.getMessage()));
+            destroy();
         } catch (RuntimeException e) {
             logger.severe(() -> String.format("(%s) Runtime exception: %s", address, e.getMessage()));
-        } finally {
             destroy();
         }
     }
