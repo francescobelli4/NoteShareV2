@@ -4,6 +4,7 @@ import app.models.notemodel.NoteModel;
 import app.utils.PDFObject;
 import app.utils.PDFRenderer;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 
@@ -19,15 +20,9 @@ public class NotesController {
         this.noteModel = noteModel;
     }
 
-    /**
-     * This function should prepare the renderer and get the PDFObject built from the renderer to prepare the pages
-     * in the view.
-     * @param path The PDF file path
-     * @throws IOException in case of errors opening the PDF file
-     */
-    public void openPDF(String path) throws IOException {
-        renderer = new PDFRenderer(this);
-        PDFObject pdfObject = renderer.open(Path.of(path));
+    public void openPDF(File file) throws IOException {
+        renderer = new PDFRenderer(this::pageRendered, this::pageDeleted);
+        PDFObject pdfObject = renderer.open(file);
         noteModel.pdfOpened(pdfObject);
     }
 

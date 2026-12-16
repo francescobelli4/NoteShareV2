@@ -10,10 +10,13 @@ import org.apache.pdfbox.rendering.ImageType;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
  * This class is not testable at the moment.
@@ -55,7 +58,7 @@ public class PDFRenderer {
         protected boolean removeEldestEntry(Map.Entry<Integer, byte[]> eldest) {
 
             if (size() > MAX_CACHED_IMAGES) {
-                notesController.pageDeleted(eldest.getKey());
+                onPageDeleted.accept(eldest.getKey());
                 return true;
             }
 
@@ -75,24 +78,20 @@ public class PDFRenderer {
      */
     private final BlockingQueue<WorkerData> workersDocs = new LinkedBlockingQueue<>();
 
-    private final NotesController notesController;
+    private final BiConsumer<Integer, byte[]> onPageRendered;
+    private final Consumer<Integer> onPageDeleted;
+
     private int pageCount = 0;
 
-    public PDFRenderer(NotesController notesController) {
-        this.notesController = notesController;
+    public PDFRenderer(BiConsumer<Integer, byte[]> onPageRendered, Consumer<Integer> onPageDeleted) {
+        this.onPageRendered = onPageRendered;
+        this.onPageDeleted = onPageDeleted;
     }
 
-    /**
-     * This function should prepare PDFRenderer to render the selected note and return the PDFObject used by the view
-     * to prepare a slot for every rendered image.
-     * @param path the PDF file path
-     * @return a PDFObject that contains info about the pages dimensions
-     * @throws IOException in case of errors when opening the PDF file
-     */
-    public PDFObject open(Path path) throws IOException {
+    public PDFObject open(File file) throws IOException {
         List<PageInfo> pages = new ArrayList<>();
 
-        try (PDDocument pdfDocument = Loader.loadPDF(path.toFile())) {
+        try (PDDocument pdfDocument = Loader.loadPDF(file)) {
 
             pageCount = pdfDocument.getNumberOfPages();
 
@@ -105,7 +104,7 @@ public class PDFRenderer {
         }
 
         for (int i = 0; i < MAX_LOADING_IMAGES; i++) {
-            PDDocument document = Loader.loadPDF(path.toFile());
+            PDDocument document = Loader.loadPDF(file);
             workersDocs.add(new WorkerData(document, new org.apache.pdfbox.rendering.PDFRenderer(document)));
         }
 
@@ -139,7 +138,7 @@ public class PDFRenderer {
                     byte[] image = renderPage(thisWorkerData, pageId);
 
                     loadedPages.put(pageId, image);
-                    notesController.pageRendered(pageId, image);
+                    onPageRendered.accept(pageId, image);
                 } catch (InterruptedException _) {
                     // When this worker is interrupted, simply interrupt the thread anyway
                     Thread.currentThread().interrupt();
