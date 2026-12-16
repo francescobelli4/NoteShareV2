@@ -1,7 +1,9 @@
 package app.views.fx.graphiccontrollers.home.explorer;
 
+import app.appcontrollers.LibraryController;
 import app.appcontrollers.NotificationController;
 import app.appcontrollers.StoreController;
+import app.exceptions.LibraryException;
 import app.exceptions.StoreException;
 import app.utils.Locales;
 import app.utils.dialogs.DialogSpecs;
@@ -21,14 +23,16 @@ public class FxBoughtNotesExplorerTopBarController implements GraphicController 
     private final FxViewFactory factory;
     private final FxNavigator navigator;
     private final StoreController storeController;
+    private final LibraryController libraryController;
     private final NotificationController notificationController;
 
     private final String errorTitle = Locales.get("error");
 
-    public FxBoughtNotesExplorerTopBarController(FxViewFactory factory, FxNavigator navigator, StoreController storeController, NotificationController notificationController) {
+    public FxBoughtNotesExplorerTopBarController(FxViewFactory factory, FxNavigator navigator, StoreController storeController, LibraryController libraryController, NotificationController notificationController) {
         this.factory = factory;
         this.navigator = navigator;
         this.storeController = storeController;
+        this.libraryController = libraryController;
         this.notificationController = notificationController;
     }
 
@@ -131,7 +135,10 @@ public class FxBoughtNotesExplorerTopBarController implements GraphicController 
     }
 
     public void onAddToLibraryButtonClicked() {
-
-
+        try {
+            libraryController.addSelectedPurchasedNoteToLibrary();
+        } catch (LibraryException e) {
+            notificationController.showError(errorTitle, Locales.getErrorLabel(e.getLibraryError()));
+        }
     }
 }

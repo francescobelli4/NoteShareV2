@@ -6,6 +6,8 @@ import app.appcontrollers.NotificationController;
 import app.appcontrollers.StoreController;
 import app.beans.QueryListingsBean;
 import app.entities.*;
+import app.entities.note.LocalNote;
+import app.entities.note.PurchasedNote;
 import app.exceptions.StoreException;
 import app.utils.Locales;
 import app.views.GraphicController;
@@ -40,9 +42,12 @@ public class FxExplorerController implements GraphicController {
             case LibraryFolderEntity libFolder -> libraryController.setActiveFolder(libFolder);
 
             case LibraryNoteEntity libNote -> {
-                FxViewerView fxViewerView = factory.createFxViewerView();
-                navigator.showOverlay(factory.createFxViewerView());
-                fxViewerView.setNote(libNote);
+
+                switch (libNote.getMetadata()) {
+                    case LocalNote localNote -> onLibraryLocalNoteDoubleClicked(libNote);
+                }
+
+
             }
 
             case StoreListingEntity storeListingEntity -> onListingDoubleClick(storeListingEntity);
@@ -117,5 +122,15 @@ public class FxExplorerController implements GraphicController {
 
             return null;
         });
+    }
+
+    private void onLibraryLocalNoteDoubleClicked(LibraryNoteEntity libNote, LocalNote metadata) {
+        FxViewerView fxViewerView = factory.createFxViewerView();
+        navigator.showOverlay(factory.createFxViewerView());
+        fxViewerView.setNote(libNote);
+    }
+
+    private void onLibraryPurchasedNoteDoubleClicked(LibraryNoteEntity libraryNote, PurchasedNote metadata) {
+
     }
 }

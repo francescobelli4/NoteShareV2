@@ -6,6 +6,7 @@ import app.entities.BoughtNoteEntity;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryNoteEntity;
 import app.entities.StoreListingEntity;
+import app.entities.note.LocalNote;
 import app.exceptions.StoreException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
@@ -269,7 +270,12 @@ public class StoreController {
 
         String path;
         if (explorerModel.getSelectedItem() instanceof LibraryNoteEntity noteEntity) {
-            path = noteEntity.getPath();
+
+            if (noteEntity.getMetadata() instanceof LocalNote(String localPath)) {
+                path = localPath;
+            } else {
+                throw new StoreException(CreateListingError.NOT_A_LOCAL_NOTE);
+            }
         }else {
             throw new StoreException(CreateListingError.NOT_A_NOTE);
         }

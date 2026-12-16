@@ -4,6 +4,8 @@ import app.appcontrollers.LibraryController;
 import app.appcontrollers.NotificationController;
 import app.appcontrollers.StoreController;
 import app.beans.CreateListingBean;
+import app.entities.note.LocalNote;
+import app.entities.note.NoteMetadata;
 import app.exceptions.LibraryException;
 import app.exceptions.StoreException;
 import app.utils.Locales;
@@ -66,7 +68,8 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
             }
 
             try {
-                libraryController.createNoteInActive(name, chosenFile);
+                NoteMetadata metadata = new LocalNote(chosenFile);
+                libraryController.createNoteInActive(name, metadata);
                 notificationController.showSuccess(successTitle, Locales.get("dialog.note_created", name));
             } catch (LibraryException libraryException) {
                 notificationController.showError(errorTitle, Locales.getErrorLabel(libraryException.getLibraryError(), name));

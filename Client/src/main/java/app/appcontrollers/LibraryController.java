@@ -1,9 +1,12 @@
 package app.appcontrollers;
 
 import app.daos.library.LibraryDAO;
+import app.entities.BoughtNoteEntity;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.note.NoteMetadata;
+import app.entities.note.PurchasedNote;
 import app.exceptions.LibraryException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
@@ -109,19 +112,35 @@ public class LibraryController {
      * exists.
      * In demo mode, creating a new note only consists in adding that new note to the active folder's notes
      * @param name the new note's name
-     * @param path the PDF file path
+     * @param metadata the note's metadata
      * @throws LibraryException in case a note with that name already exists
      */
-    public void createNoteInActive(String name, String path) throws LibraryException {
+    public void createNoteInActive(String name, NoteMetadata metadata) throws LibraryException {
+        createNoteInFolder(name, metadata, libraryModel.getActiveFolder());
+    }
 
-        LibraryFolderEntity activeFolder = libraryModel.getActiveFolder();
-        LibraryNoteEntity libraryNoteEntity = libraryDAO.createNote(name, path, activeFolder);
+    public void addSelectedPurchasedNoteToLibrary() throws LibraryException {
 
-        if (activeFolder.hasNoteNamed(name)) throw new LibraryException(LibraryError.NOTE_ALREADY_EXISTS);
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+
+        if (!(selectedItem instanceof BoughtNoteEntity boughtNoteEntity)) {
+            throw new LibraryException(LibraryError.NOT_A_BOUGHT_NOTE);
+        }
+
+        NoteMetadata metadata = new PurchasedNote(boughtNoteEntity.getListingId(), null);
+
+        createNoteInFolder(boughtNoteEntity.getName(), metadata, libraryModel.getRootFolder());
+    }
+
+    private void createNoteInFolder(String name, NoteMetadata metadata, LibraryFolderEntity folder) throws LibraryException {
+
+        LibraryNoteEntity libraryNoteEntity = libraryDAO.createNote(name, metadata, folder);
+
+        if (folder.hasNoteNamed(name)) throw new LibraryException(LibraryError.NOTE_ALREADY_EXISTS);
 
         libraryModel.addNoteToActive(libraryNoteEntity);
 
-        if (shouldUpdateExplorer()) explorerModel.setItems(toExplorerItemEntityList(activeFolder));
+        if (shouldUpdateExplorer()) explorerModel.setItems(toExplorerItemEntityList(folder));
     }
 
     /**

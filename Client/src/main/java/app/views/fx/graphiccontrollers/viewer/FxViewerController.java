@@ -3,6 +3,8 @@ package app.views.fx.graphiccontrollers.viewer;
 import app.appcontrollers.NotesController;
 import app.appcontrollers.NotificationController;
 import app.entities.LibraryNoteEntity;
+import app.entities.note.LocalNote;
+import app.entities.note.PurchasedNote;
 import app.utils.Locales;
 import app.views.GraphicController;
 import app.views.fx.FxNavigator;
@@ -23,7 +25,13 @@ public class FxViewerController implements GraphicController {
     public void openNote(LibraryNoteEntity noteEntity) {
 
         try {
-            notesController.openPDF(noteEntity.getPath());
+
+            switch (noteEntity.getMetadata()) {
+                case LocalNote localNote -> notesController.openPDF(localNote.path());
+                case PurchasedNote purchasedNote -> {}
+            }
+
+
         } catch (IOException _) {
             notificationController.showError(Locales.get("error"), Locales.get("could_not_open_note"));
             closeViewer();
