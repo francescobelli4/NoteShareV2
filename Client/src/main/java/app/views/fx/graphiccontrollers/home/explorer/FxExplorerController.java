@@ -5,6 +5,7 @@ import app.beans.QueryListingsBean;
 import app.entities.*;
 import app.entities.note.LocalNote;
 import app.entities.note.PurchasedNote;
+import app.exceptions.LibraryException;
 import app.exceptions.StoreException;
 import app.utils.Locales;
 import app.views.GraphicController;
@@ -12,22 +13,24 @@ import app.views.fx.FxNavigator;
 import app.views.fx.FxViewFactory;
 import app.views.fx.pages.store.FxListingInfoView;
 import app.views.fx.pages.viewer.FxViewerView;
+import javafx.application.Platform;
 import utils.ListingQueryOrder;
+
+import java.io.File;
+import java.util.concurrent.CompletableFuture;
 
 public class FxExplorerController implements GraphicController {
 
     private final ExplorerController explorerController;
     private final LibraryController libraryController;
-    private final ViewerController viewerController;
     private final StoreController storeController;
     private final NotificationController notificationController;
     private final FxNavigator navigator;
     private final FxViewFactory factory;
 
-    public FxExplorerController(ExplorerController explorerController, LibraryController libraryController, ViewerController viewerController, StoreController storeController, NotificationController notificationController, FxNavigator navigator, FxViewFactory factory) {
+    public FxExplorerController(ExplorerController explorerController, LibraryController libraryController, StoreController storeController, NotificationController notificationController, FxNavigator navigator, FxViewFactory factory) {
         this.explorerController = explorerController;
         this.libraryController = libraryController;
-        this.viewerController = viewerController;
         this.storeController = storeController;
         this.notificationController = notificationController;
         this.navigator = navigator;
@@ -40,19 +43,25 @@ public class FxExplorerController implements GraphicController {
 
             case LibraryFolderEntity libFolder -> libraryController.setActiveFolder(libFolder);
 
-            case LibraryNoteEntity libNote -> {
-
-                switch (libNote.getMetadata()) {
-                    case LocalNote localNote -> onLibraryLocalNoteDoubleClicked(libNote);
-                }
-
-
-            }
-
+            case LibraryNoteEntity libNote -> openNote(libNote);
             case StoreListingEntity storeListingEntity -> onListingDoubleClick(storeListingEntity);
 
             case BoughtNoteEntity _ -> { /* No-op */}
         }
+    }
+
+    private void openNote(LibraryNoteEntity noteEntity) {
+
+        libraryController.getFileFromNote(noteEntity).thenAccept(this::openViewer)
+                .exceptionally(error -> {
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof LibraryException libraryException) {
+                        notificationController.showError(Locales.get("error"), Locales.getErrorLabel(libraryException.getLibraryError()));
+                    }
+
+                    return null;
+                });
     }
 
     public void onItemClicked(ExplorerItemEntity itemEntity) {
@@ -123,13 +132,12 @@ public class FxExplorerController implements GraphicController {
         });
     }
 
-    private void onLibraryLocalNoteDoubleClicked(LibraryNoteEntity libNote, LocalNote metadata) {
-        FxViewerView fxViewerView = factory.createFxViewerView();
-        navigator.showOverlay(factory.createFxViewerView());
-        fxViewerView.setNote(libNote);
-    }
+    private void openViewer(File file) {
 
-    private void onLibraryPurchasedNoteDoubleClicked(LibraryNoteEntity libraryNote, PurchasedNote metadata) {
-
+        Platform.runLater(() -> {
+            FxViewerView fxViewerView = factory.createFxViewerView();
+            navigator.showOverlay(fxViewerView);
+            fxViewerView.setFile(file);
+        });
     }
 }

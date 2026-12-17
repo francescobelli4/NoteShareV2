@@ -66,8 +66,7 @@ public class FxViewerView extends FxView<FxViewerController> implements ViewerMo
         controller.onViewerClose();
     }
 
-    @Override
-    public void onFileRetrieved(File file) {
+    public void setFile(File file) {
         controller.showPDF(file);
     }
 

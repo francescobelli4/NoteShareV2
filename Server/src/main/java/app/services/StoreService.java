@@ -35,8 +35,21 @@ public class StoreService {
         this.userNotifier = userNotifier;
     }
 
-    public Response performReportListing(ReportListingRequestDTO reportListingRequestDTO, Session userSession) throws StoreServiceException {
+    public Response performGetBoughtNoteFile(GetBoughtNoteFileRequestDTO getBoughtNoteFileRequestDTO, Session userSession) throws StoreServiceException {
+        if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
+        if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
+
+        PurchaseEntity purchase = purchaseDAO.getPurchase(userSession.getUsername(), getBoughtNoteFileRequestDTO.listingId());
+        if (purchase == null) throw new StoreServiceException(StoreServiceError.USER_DID_NOT_BUY_THIS_LISTING);
+
+        byte[] file = listingFileDAO.load(getBoughtNoteFileRequestDTO.listingId());
+        if (file == null) throw new StoreServiceException(StoreServiceError.FAILURE_LOADING_FILE);
+
+        return new GetBoughtNoteFileResponseDTO(getBoughtNoteFileRequestDTO.requestId(), getBoughtNoteFileRequestDTO.listingId(), file);
+    }
+
+    public Response performReportListing(ReportListingRequestDTO reportListingRequestDTO, Session userSession) throws StoreServiceException {
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
         if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
@@ -56,7 +69,6 @@ public class StoreService {
     }
 
     public Response performReviewListing(ReviewListingRequestDTO reviewListingRequestDTO, Session userSession) throws StoreServiceException {
-
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
         if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
@@ -76,7 +88,6 @@ public class StoreService {
     }
 
     public Response performBuyListing(BuyListingRequestDTO buyListingRequestDTO, Session userSession) throws StoreServiceException, ProfileServiceException {
-
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
         if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
@@ -119,7 +130,6 @@ public class StoreService {
     }
 
     public Response performGetBoughtNotes(GetBoughtNotesRequestDTO getBoughtNotesRequestDTO, Session userSession) throws StoreServiceException {
-
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
         if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
@@ -152,7 +162,6 @@ public class StoreService {
      * @throws StoreServiceException an exception that contains the error's cause
      */
     public Response allowSaveListing(CreateListingRequestDTO createListingRequestDTO, Session userSession) throws StoreServiceException {
-
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
         if (!userSession.hasPermission(Permission.SELL_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_SELL_NOTES);
@@ -192,7 +201,6 @@ public class StoreService {
      * @throws StoreServiceException an exception that contains the error's cause
      */
     public Response performSaveListing(UploadListingFileRequestDTO uploadListingFileRequestDTO, Session userSession) throws StoreServiceException {
-
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
         if (!userSession.hasPermission(Permission.UPLOAD_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_UPLOAD_NOTES);
@@ -219,7 +227,6 @@ public class StoreService {
      * @throws StoreServiceException an exception that contains the error's cause
      */
     public Response performListingQuery(QueryListingsRequestDTO queryListingsRequestDTO, Session userSession) throws StoreServiceException {
-
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
         List<StoreListingEntity> query =  storeDAO.queryListings(queryListingsRequestDTO.nameQuery(), queryListingsRequestDTO.sellerUsernameQuery(), queryListingsRequestDTO.order());
@@ -247,8 +254,8 @@ public class StoreService {
      * @throws StoreServiceException an exception that contains the error's cause
      */
     public Response performDeleteListing(DeleteListingRequestDTO deleteListingRequestDTO, Session userSession) throws StoreServiceException {
-
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
+
         if (!userSession.hasPermission(Permission.UPLOAD_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_UPLOAD_NOTES);
 
         if (!storeDAO.deleteListing(deleteListingRequestDTO.listingId())) {

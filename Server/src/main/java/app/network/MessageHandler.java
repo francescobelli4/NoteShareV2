@@ -53,6 +53,7 @@ public class MessageHandler {
             case GetBoughtNotesRequestDTO r -> services.storeService().performGetBoughtNotes(r, userSession);
             case ReviewListingRequestDTO r -> services.storeService().performReviewListing(r, userSession);
             case ReportListingRequestDTO r -> services.storeService().performReportListing(r, userSession);
+            case GetBoughtNoteFileRequestDTO r -> services.storeService().performGetBoughtNoteFile(r, userSession);
         };
     }
 }

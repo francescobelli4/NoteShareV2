@@ -6,7 +6,6 @@ public record BuyListingRequestDTO(long requestId, String listingId) implements 
 
     public BuyListingRequestDTO {
         Objects.requireNonNull(listingId);
-
     }
 
     @Override

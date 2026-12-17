@@ -7,5 +7,6 @@ public enum LibraryError implements ErrorCode {
     NOTE_ALREADY_EXISTS,
     NAME_NOT_VALID,
     PASTE_IN_SAME_OR_DESCENDANT,
-    NOT_A_BOUGHT_NOTE
+    NOT_A_BOUGHT_NOTE,
+    COULD_NOT_GET_FILE
 }

@@ -72,9 +72,9 @@ public class App {
         AppControllers appControllers = new AppControllers(
                 new AuthController(models.userModel()),
                 new ProfileController(models.walletModel()),
-                new LibraryController(models.userModel(), models.explorerModel(), models.libraryModel(), libraryDAO),
+                new LibraryController(models.userModel(), models.explorerModel(), models.libraryModel(), libraryDAO, noteFileDAO),
                 new NotificationController(models.notificationModel()),
-                new ViewerController(models.viewerModel(), noteFileDAO),
+                new ViewerController(models.viewerModel()),
                 new ExplorerController(models.explorerModel()),
                 new StoreController(models.storeModel(), models.explorerModel(), models.userModel())
         );

@@ -15,23 +15,17 @@ import java.io.IOException;
 public class ViewerController {
 
     private final ViewerModel viewerModel;
-    private final NoteFileDAO noteFileDAO;
     private PDFRenderer renderer;
 
-    public ViewerController(ViewerModel viewerModel, NoteFileDAO noteFileDAO) {
+    public ViewerController(ViewerModel viewerModel) {
         this.viewerModel = viewerModel;
-        this.noteFileDAO = noteFileDAO;
     }
 
-    public File getNoteFile(LibraryNoteEntity libraryNoteEntity) {
-        return noteFileDAO.getFile(libraryNoteEntity);
-    }
-
-    /*public void openPDF(File file) throws IOException {
+    public void openPDF(File file) throws IOException {
         renderer = new PDFRenderer(this::pageRendered, this::pageDeleted);
         PDFObject pdfObject = renderer.open(file);
         viewerModel.pdfOpened(pdfObject);
-    }*/
+    }
 
     /**
      * This function should make the renderer render a range of pages. Rendered pages are then notified to the view

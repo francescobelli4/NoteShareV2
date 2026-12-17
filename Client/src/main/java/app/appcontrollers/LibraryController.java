@@ -1,6 +1,7 @@
 package app.appcontrollers;
 
 import app.daos.library.LibraryDAO;
+import app.daos.notefile.NoteFileDAO;
 import app.entities.BoughtNoteEntity;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryFolderEntity;
@@ -15,8 +16,10 @@ import app.models.usermodel.UserModel;
 import app.models.usermodel.UserModelListener;
 import errors.LibraryError;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * This class is an application controller which manages the creation of folders and notes. It should also update
@@ -28,12 +31,14 @@ public class LibraryController {
     private final ExplorerModel explorerModel;
     private final LibraryModel libraryModel;
     private final LibraryDAO libraryDAO;
+    private final NoteFileDAO noteFileDAO;
 
-    public LibraryController(UserModel userModel, ExplorerModel explorerModel, LibraryModel libraryModel, LibraryDAO libraryDAO) {
+    public LibraryController(UserModel userModel, ExplorerModel explorerModel, LibraryModel libraryModel, LibraryDAO libraryDAO, NoteFileDAO noteFileDAO) {
         this.userModel = userModel;
         this.explorerModel = explorerModel;
         this.libraryModel = libraryModel;
         this.libraryDAO = libraryDAO;
+        this.noteFileDAO = noteFileDAO;
 
         userModel.addListener(new UserModelListener() {
 
@@ -253,6 +258,10 @@ public class LibraryController {
         explorerModel.deSelectItem();
 
         if (shouldUpdateExplorer()) explorerModel.setItems(toExplorerItemEntityList(libraryModel.getActiveFolder()));
+    }
+
+    public CompletableFuture<File> getFileFromNote(LibraryNoteEntity libraryNoteEntity) {
+        return noteFileDAO.getFile(libraryNoteEntity);
     }
 
     /* UTILS */

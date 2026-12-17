@@ -24,24 +24,13 @@ public class FxViewerController implements GraphicController {
     }
 
     public void showPDF(File file) {
-
-    }
-
-    /*public void openNote(LibraryNoteEntity noteEntity) {
-
         try {
-
-            switch (noteEntity.getMetadata()) {
-                case LocalNote localNote -> viewerController.openPDF(localNote.path());
-                case PurchasedNote purchasedNote -> {}
-            }
-
-
+            viewerController.openPDF(file);
         } catch (IOException _) {
             notificationController.showError(Locales.get("error"), Locales.get("could_not_open_note"));
             closeViewer();
         }
-    }*/
+    }
 
     public void closeViewer() {
         navigator.closeOverlay();

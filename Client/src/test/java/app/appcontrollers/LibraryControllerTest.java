@@ -1,6 +1,7 @@
 package app.appcontrollers;
 
 import app.daos.library.DemoLibraryDAO;
+import app.daos.notefile.DemoNoteFileDAO;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
 import app.entities.note.LocalNote;
@@ -25,6 +26,7 @@ class LibraryControllerTest {
     private static ExplorerModel mockedExplorerModel;
     private static LibraryModel libraryModel;
     private static DemoLibraryDAO mockedLibraryDAO;
+    private static DemoNoteFileDAO mockedNoteFileDAO;
     private static LibraryFolderEntity rootFolder;
 
     @BeforeAll
@@ -40,13 +42,15 @@ class LibraryControllerTest {
 
         rootFolder = new LibraryFolderEntity("username");
         mockedLibraryDAO = mock(DemoLibraryDAO.class);
+        mockedNoteFileDAO = mock(DemoNoteFileDAO.class);
+
         when(mockedLibraryDAO.loadFullLibrary("username")).thenReturn(rootFolder);
         when(mockedLibraryDAO.createFolder(eq("newFolder"), any())).thenReturn(new LibraryFolderEntity("newFolder"));
         NoteMetadata metadata = new LocalNote("newPath");
         when(mockedLibraryDAO.createNote(eq("newNote"), any(), any())).thenReturn(new LibraryNoteEntity("newNote", metadata));
 
 
-        libraryController = new LibraryController(userModel, mockedExplorerModel, libraryModel, mockedLibraryDAO);
+        libraryController = new LibraryController(userModel, mockedExplorerModel, libraryModel, mockedLibraryDAO, mockedNoteFileDAO);
     }
 
     @BeforeEach

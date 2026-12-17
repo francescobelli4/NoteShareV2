@@ -3,7 +3,8 @@ package app.daos.notefile;
 import app.entities.LibraryNoteEntity;
 
 import java.io.File;
+import java.util.concurrent.CompletableFuture;
 
 public interface NoteFileDAO {
-    File getFile(LibraryNoteEntity libraryNoteEntity);
+    CompletableFuture<File> getFile(LibraryNoteEntity libraryNoteEntity);
 }
