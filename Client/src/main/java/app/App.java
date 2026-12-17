@@ -7,11 +7,13 @@ import app.config.GuiType;
 import app.config.Mode;
 import app.daos.library.DemoLibraryDAO;
 import app.daos.library.LibraryDAO;
+import app.daos.notefile.DemoNoteFileDAO;
+import app.daos.notefile.NoteFileDAO;
 import app.models.Models;
 import app.models.ModelsManager;
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
-import app.models.notemodel.NoteModel;
+import app.models.viewermodel.ViewerModel;
 import app.models.notificationmodel.NotificationModel;
 import app.models.storemodel.StoreModel;
 import app.models.usermodel.UserModel;
@@ -54,6 +56,7 @@ public class App {
         }
 
         LibraryDAO libraryDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoLibraryDAO() : null;
+        NoteFileDAO noteFileDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoNoteFileDAO() : null;
 
         Models models = new Models(
                 new UserModel(),
@@ -61,7 +64,7 @@ public class App {
                 new ExplorerModel(),
                 new LibraryModel(),
                 new NotificationModel(),
-                new NoteModel(),
+                new ViewerModel(),
                 new StoreModel()
         );
         new ModelsManager(models);
@@ -71,7 +74,7 @@ public class App {
                 new ProfileController(models.walletModel()),
                 new LibraryController(models.userModel(), models.explorerModel(), models.libraryModel(), libraryDAO),
                 new NotificationController(models.notificationModel()),
-                new NotesController(models.noteModel()),
+                new ViewerController(models.viewerModel(), noteFileDAO),
                 new ExplorerController(models.explorerModel()),
                 new StoreController(models.storeModel(), models.explorerModel(), models.userModel())
         );

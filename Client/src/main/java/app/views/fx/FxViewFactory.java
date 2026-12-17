@@ -64,7 +64,7 @@ public class FxViewFactory {
     }
 
     public FxExplorerView createFxExplorerView() {
-        FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), appControllers.storeController(), appControllers.notificationController(), navigator, this);
+        FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), appControllers.viewerController(), appControllers.storeController(), appControllers.notificationController(), navigator, this);
         return new FxExplorerView(graphicsController, models.explorerModel(), this::createFxLibraryExplorerTopBarView, this::createFxStoreExplorerTopBarView, this::createFxMyListingsExplorerTopBarView, this::createFxBoughtNotesExplorerTopBarView);
     }
 
@@ -99,8 +99,8 @@ public class FxViewFactory {
     }
 
     public FxViewerView createFxViewerView() {
-        FxViewerController graphicsController = new FxViewerController(appControllers.notesController(), appControllers.notificationController(), navigator);
-        return new FxViewerView(graphicsController, models.noteModel());
+        FxViewerController graphicsController = new FxViewerController(appControllers.viewerController(), appControllers.notificationController(), navigator);
+        return new FxViewerView(graphicsController, models.viewerModel());
     }
 
     public FxListingInfoView createFxListingInfoView() {

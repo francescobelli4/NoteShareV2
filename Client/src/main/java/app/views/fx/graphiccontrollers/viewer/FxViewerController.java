@@ -1,6 +1,6 @@
 package app.views.fx.graphiccontrollers.viewer;
 
-import app.appcontrollers.NotesController;
+import app.appcontrollers.ViewerController;
 import app.appcontrollers.NotificationController;
 import app.entities.LibraryNoteEntity;
 import app.entities.note.LocalNote;
@@ -9,25 +9,30 @@ import app.utils.Locales;
 import app.views.GraphicController;
 import app.views.fx.FxNavigator;
 
+import java.io.File;
 import java.io.IOException;
 
 public class FxViewerController implements GraphicController {
-    private final NotesController notesController;
+    private final ViewerController viewerController;
     private final NotificationController notificationController;
     private final FxNavigator navigator;
 
-    public FxViewerController(NotesController notesController, NotificationController notificationController, FxNavigator navigator) {
-        this.notesController = notesController;
+    public FxViewerController(ViewerController viewerController, NotificationController notificationController, FxNavigator navigator) {
+        this.viewerController = viewerController;
         this.notificationController = notificationController;
         this.navigator = navigator;
     }
 
-    public void openNote(LibraryNoteEntity noteEntity) {
+    public void showPDF(File file) {
+
+    }
+
+    /*public void openNote(LibraryNoteEntity noteEntity) {
 
         try {
 
             switch (noteEntity.getMetadata()) {
-                case LocalNote localNote -> notesController.openPDF(localNote.path());
+                case LocalNote localNote -> viewerController.openPDF(localNote.path());
                 case PurchasedNote purchasedNote -> {}
             }
 
@@ -36,17 +41,17 @@ public class FxViewerController implements GraphicController {
             notificationController.showError(Locales.get("error"), Locales.get("could_not_open_note"));
             closeViewer();
         }
-    }
+    }*/
 
     public void closeViewer() {
         navigator.closeOverlay();
     }
 
     public void onNewPageChanged(int pageIndex) {
-        notesController.renderRange(pageIndex);
+        viewerController.renderRange(pageIndex);
     }
 
     public void onViewerClose() {
-        notesController.closeNote();
+        viewerController.closeNote();
     }
 }

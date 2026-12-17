@@ -1,9 +1,6 @@
 package app.views.fx.graphiccontrollers.home.explorer;
 
-import app.appcontrollers.ExplorerController;
-import app.appcontrollers.LibraryController;
-import app.appcontrollers.NotificationController;
-import app.appcontrollers.StoreController;
+import app.appcontrollers.*;
 import app.beans.QueryListingsBean;
 import app.entities.*;
 import app.entities.note.LocalNote;
@@ -21,14 +18,16 @@ public class FxExplorerController implements GraphicController {
 
     private final ExplorerController explorerController;
     private final LibraryController libraryController;
+    private final ViewerController viewerController;
     private final StoreController storeController;
     private final NotificationController notificationController;
     private final FxNavigator navigator;
     private final FxViewFactory factory;
 
-    public FxExplorerController(ExplorerController explorerController, LibraryController libraryController, StoreController storeController, NotificationController notificationController, FxNavigator navigator, FxViewFactory factory) {
+    public FxExplorerController(ExplorerController explorerController, LibraryController libraryController, ViewerController viewerController, StoreController storeController, NotificationController notificationController, FxNavigator navigator, FxViewFactory factory) {
         this.explorerController = explorerController;
         this.libraryController = libraryController;
+        this.viewerController = viewerController;
         this.storeController = storeController;
         this.notificationController = notificationController;
         this.navigator = navigator;
