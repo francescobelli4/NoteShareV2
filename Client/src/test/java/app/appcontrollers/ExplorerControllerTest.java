@@ -2,6 +2,8 @@ package app.appcontrollers;
 
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.note.LocalNote;
+import app.entities.note.NoteMetadata;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,7 +23,8 @@ class ExplorerControllerTest {
 
     @Test
     void itemClicked() {
-        ExplorerItemEntity explorerItemEntity = new LibraryNoteEntity("name", "path");
+        NoteMetadata noteMetadata = new LocalNote("path");
+        ExplorerItemEntity explorerItemEntity = new LibraryNoteEntity("name", noteMetadata);
         explorerController.itemClicked(explorerItemEntity);
         assertEquals(explorerItemEntity, explorerModel.getSelectedItem());
     }

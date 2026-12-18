@@ -6,6 +6,7 @@ import app.entities.LibraryNoteEntity;
 import app.entities.note.LocalNote;
 import app.entities.note.PurchasedNote;
 import app.utils.Locales;
+import app.utils.Utils;
 import app.views.GraphicController;
 import app.views.fx.FxNavigator;
 
@@ -42,5 +43,11 @@ public class FxViewerController implements GraphicController {
 
     public void onViewerClose() {
         viewerController.closeNote();
+
+        try {
+            Utils.deleteDir(Utils.getTempDir());
+        } catch (IOException _) {
+            // No-op
+        }
     }
 }

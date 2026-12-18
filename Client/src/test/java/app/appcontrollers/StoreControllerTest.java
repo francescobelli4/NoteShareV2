@@ -6,6 +6,8 @@ import app.entities.ExplorerItemEntity;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
 import app.entities.StoreListingEntity;
+import app.entities.note.LocalNote;
+import app.entities.note.NoteMetadata;
 import app.exceptions.StoreException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
@@ -167,8 +169,9 @@ class StoreControllerTest {
         CreateListingBean createListingBean = new CreateListingBean("testName", 100, "testDesc");
 
         LibraryNoteEntity selectedItem = mock(LibraryNoteEntity.class);
+        NoteMetadata noteMetadata = new LocalNote("testPath");
         when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
-        when(selectedItem.getPath()).thenReturn("testPath");
+        when(selectedItem.getMetadata()).thenReturn(noteMetadata);
 
         try (
                 MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class);

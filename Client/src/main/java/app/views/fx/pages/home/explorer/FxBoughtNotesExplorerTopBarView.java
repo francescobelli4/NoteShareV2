@@ -1,12 +1,18 @@
 package app.views.fx.pages.home.explorer;
 
+import app.entities.ExplorerItemEntity;
+import app.models.explorermodel.ExplorerMode;
+import app.models.explorermodel.ExplorerModel;
+import app.models.explorermodel.ExplorerModelListener;
 import app.views.fx.FxView;
 import app.views.fx.graphiccontrollers.home.explorer.FxBoughtNotesExplorerTopBarController;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 
+import java.util.List;
 
-public class FxBoughtNotesExplorerTopBarView extends FxView<FxBoughtNotesExplorerTopBarController> {
+
+public class FxBoughtNotesExplorerTopBarView extends FxView<FxBoughtNotesExplorerTopBarController> implements ExplorerModelListener {
 
     @FXML
     private Button reportButton;
@@ -15,8 +21,12 @@ public class FxBoughtNotesExplorerTopBarView extends FxView<FxBoughtNotesExplore
     @FXML
     private Button addToLibraryButton;
 
-    public FxBoughtNotesExplorerTopBarView(FxBoughtNotesExplorerTopBarController controller) {
+    private final ExplorerModel explorerModel;
+
+    public FxBoughtNotesExplorerTopBarView(FxBoughtNotesExplorerTopBarController controller, ExplorerModel explorerModel) {
         super(controller);
+
+        this.explorerModel = explorerModel;
     }
 
     @Override
@@ -26,6 +36,8 @@ public class FxBoughtNotesExplorerTopBarView extends FxView<FxBoughtNotesExplore
 
     @Override
     protected void onLoaded() {
+        subscribe(explorerModel.addListener(this));
+
         reviewButton.setOnAction(_ -> controller.onReviewButtonClicked());
         addToLibraryButton.setOnAction(_ -> controller.onAddToLibraryButtonClicked());
         reportButton.setOnAction(_ -> controller.onReportButtonClicked());
@@ -33,6 +45,34 @@ public class FxBoughtNotesExplorerTopBarView extends FxView<FxBoughtNotesExplore
 
     @Override
     protected void onClose() {
-        // Still not done :D
+        // No-op
+    }
+
+    @Override
+    public void itemsUpdated(List<ExplorerItemEntity> newItems) {
+        // No-op
+    }
+
+    @Override
+    public void explorerModeUpdated(ExplorerMode mode) {
+        disableButtons(true);
+    }
+
+    @Override
+    public void onItemSelected(ExplorerItemEntity itemEntity) {
+        disableButtons(false);
+    }
+
+    @Override
+    public void onItemDeSelected() {
+        disableButtons(true);
+    }
+
+    private void disableButtons(boolean shouldDisable) {
+        updateUI(() -> {
+            reportButton.setDisable(shouldDisable);
+            reviewButton.setDisable(shouldDisable);
+            addToLibraryButton.setDisable(shouldDisable);
+        });
     }
 }

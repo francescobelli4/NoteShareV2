@@ -5,13 +5,13 @@ import app.entities.note.LocalNote;
 import app.entities.note.PurchasedNote;
 import app.exceptions.LibraryException;
 import app.network.ConnectionManager;
+import app.utils.Utils;
 import dtos.GetBoughtNoteFileRequestDTO;
 import dtos.GetBoughtNoteFileResponseDTO;
 import errors.LibraryError;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -23,9 +23,9 @@ public class DemoNoteFileDAO implements NoteFileDAO {
 
         return switch (libraryNoteEntity.getMetadata()) {
 
-            case LocalNote localNote -> {
+            case LocalNote(String path) -> {
 
-                Optional<File> file = getFromLocal(localNote.path());
+                Optional<File> file = getFromLocal(path);
 
                 if (file.isPresent()) {
                     yield CompletableFuture.completedFuture(file.get());
@@ -33,14 +33,14 @@ public class DemoNoteFileDAO implements NoteFileDAO {
                     yield CompletableFuture.failedFuture(new LibraryException(LibraryError.COULD_NOT_GET_FILE));
                 }
             }
-            case PurchasedNote purchasedNote -> {
+            case PurchasedNote(String listingId, String path) -> {
 
-                Optional<File> file = getFromLocal(purchasedNote.path());
+                Optional<File> file = getFromLocal(path);
 
                 if (file.isPresent()) {
                     yield CompletableFuture.completedFuture(file.get());
                 } else {
-                    yield getFromServer(purchasedNote.listingId());
+                    yield getFromServer(listingId);
                 }
             }
         };
@@ -59,7 +59,7 @@ public class DemoNoteFileDAO implements NoteFileDAO {
                 listingId
         );
 
-        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+        return ConnectionManager.sendAsync(request).orTimeout(60, TimeUnit.SECONDS)
                 .thenApply(response -> {
 
                     if (!(response instanceof GetBoughtNoteFileResponseDTO r)) {
@@ -67,9 +67,9 @@ public class DemoNoteFileDAO implements NoteFileDAO {
                     }
 
                     try {
-                        Path tempFilePath = Files.createTempFile("ns-" + listingId, ".pdf");
-                        Files.write(tempFilePath, r.file());
-                        return tempFilePath.toFile();
+                        Path path = Utils.getTempDir().resolve(listingId + ".pdf");
+                        Utils.createFile(path, r.file());
+                        return path.toFile();
                     } catch (IOException _) {
                         throw new LibraryException(LibraryError.COULD_NOT_GET_FILE);
                     }

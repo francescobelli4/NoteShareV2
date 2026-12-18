@@ -3,13 +3,16 @@ package app.views.fx;
 import app.appcontrollers.AppControllers;
 import app.models.Models;
 import app.utils.Locales;
+import app.utils.Utils;
 import javafx.application.Application;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.util.Objects;
+import java.util.logging.Level;
 
 public class FxLauncher extends Application {
 
@@ -23,6 +26,15 @@ public class FxLauncher extends Application {
         appControllers = allAppControllers;
 
         launch();
+    }
+
+    @Override
+    public void stop() {
+        try {
+            Utils.deleteDir(Utils.getTempDir());
+        } catch (IOException _) {
+            // No-op
+        }
     }
 
     @Override

@@ -1,15 +1,16 @@
 package app.utils;
 
 
-import java.io.FileWriter;
 import java.io.IOException;
-import java.util.Objects;
+import java.nio.file.Path;
 import java.util.logging.Logger;
 
 public class TokenManager {
 
     private static final Logger LOGGER = Logger.getLogger("TokenManager");
     private static final String TOKEN_FILE_NAME = "access_token.txt";
+
+    private static final Path accessTokenPath = Utils.getAppDir().resolve(TOKEN_FILE_NAME);
 
     private TokenManager() { }
 
@@ -19,8 +20,8 @@ public class TokenManager {
      */
     public static void saveToken(String token) {
 
-        try (FileWriter fileWriter = new FileWriter(Utils.getOSLocalPath() + TOKEN_FILE_NAME)) {
-            fileWriter.write(token);
+        try {
+            Utils.createFile(accessTokenPath, token);
         } catch (IOException _) {
             LOGGER.severe("Failed writing access token to file");
         }
@@ -31,16 +32,15 @@ public class TokenManager {
      */
     public static void deleteToken() {
 
-        try (FileWriter fileWriter = new FileWriter(Utils.getOSLocalPath() + TOKEN_FILE_NAME)) {
-            fileWriter.write("");
+        try {
+            Utils.deleteFile(accessTokenPath);
         } catch (IOException _) {
             LOGGER.severe("Failed writing access token to file");
         }
     }
 
     public static String getToken() throws IOException {
-        if (Utils.findFile(Utils.getOSLocalPath() + TOKEN_FILE_NAME) == null) return null;
-
-        return Utils.readFile(Objects.requireNonNull(Utils.findFile(Utils.getOSLocalPath() + TOKEN_FILE_NAME)));
+        if (Utils.findFile(accessTokenPath).isEmpty()) return null;
+        return Utils.readFile(accessTokenPath);
     }
 }

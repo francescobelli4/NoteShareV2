@@ -85,7 +85,7 @@ public class FxViewFactory {
 
     public FxBoughtNotesExplorerTopBarView createFxBoughtNotesExplorerTopBarView() {
         FxBoughtNotesExplorerTopBarController graphicsController = new FxBoughtNotesExplorerTopBarController(this, navigator, appControllers.storeController(), appControllers.libraryController(), appControllers.notificationController());
-        return new FxBoughtNotesExplorerTopBarView(graphicsController);
+        return new FxBoughtNotesExplorerTopBarView(graphicsController, models.explorerModel());
     }
 
     public FxNotificationView createFxNotificationView() {

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,42 +17,48 @@ class UtilsTest {
 
     @Test
     void findFile() throws IOException {
-        Path tempFile = Files.writeString(tempDir.resolve("a.txt"), "test");
-        assertEquals(tempFile.toFile(), Utils.findFile(tempFile.toString()));
+        Path tempFile = tempDir.resolve("a.txt");
+        Utils.createFile(tempFile, "test");
+        Optional<Path> foundFile = Utils.findFile(tempFile);
+        assertTrue(foundFile.isPresent());
+        assertEquals(tempFile, foundFile.get());
     }
 
     @Test
     void findFile_NotExists() {
-        assertNull(Utils.findFile(tempDir.resolve("abc.txt").toString()));
+        assertTrue(Utils.findFile(tempDir.resolve("abc.txt")).isEmpty());
     }
 
     @Test
     void readFile() throws IOException {
-        Path tempFile = Files.writeString(tempDir.resolve("a.txt"), "test");
-        assertEquals("test", Utils.readFile(tempFile.toFile()));
+        Path tempFile = tempDir.resolve("a.txt");
+        Utils.createFile(tempFile, "test");
+        assertEquals("test", Utils.readFile(tempFile));
     }
 
     @Test
     void findFolder() {
-        assertEquals(tempDir.toFile(), Utils.findFolder(tempDir.toString()));
+        assertTrue(Utils.findFolder(tempDir).isPresent());
+        assertEquals(tempDir, Utils.findFolder(tempDir).get());
     }
 
     @Test
     void findFolder_NotExists() {
-        assertNull(Utils.findFolder(tempDir.resolve("abc.txt").toString()));
+        assertTrue(Utils.findFolder(tempDir.resolve("abc.txt")).isEmpty());
     }
 
     @Test
-    void createDir() {
+    void createDir() throws IOException {
         Path folder = tempDir.resolve("nested");
 
-        assertTrue(Utils.createDir(folder.toString()));
-        assertTrue(Files.isDirectory(folder));
+        Utils.createDir(folder);
+        assertTrue(Utils.findFolder(folder).isPresent());
     }
 
     @Test
     void createDir_AlreadyExists() {
-        assertFalse(Utils.createDir(tempDir.toString()));
+        assertDoesNotThrow(() -> Utils.createDir(tempDir));
+        assertTrue(Files.isDirectory(tempDir));
     }
 
     @Test

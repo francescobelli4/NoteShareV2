@@ -51,9 +51,8 @@ public class App {
                 APPCONFIG.locale()
         ));
 
-        if (Utils.createDir(Utils.getOSLocalPath())) {
-            LOGGER.info(() -> String.format("NoteShare folder created at: %s", Utils.getOSLocalPath()));
-        }
+
+        prepareFolders();
 
         LibraryDAO libraryDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoLibraryDAO() : null;
         NoteFileDAO noteFileDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoNoteFileDAO() : null;
@@ -88,6 +87,21 @@ public class App {
 
         if (APPCONFIG.guiType() == GuiType.FX) {
             FxLauncher.launchApp(models, appControllers);
+        }
+    }
+
+    private static void prepareFolders() {
+
+        try {
+            Utils.createDir(Utils.getAppDir());
+            LOGGER.info(() -> String.format("NoteShare folder created at: %s", Utils.getAppDir()));
+
+            Utils.deleteDir(Utils.getTempDir());
+
+            Utils.createDir(Utils.getTempDir());
+            LOGGER.info(() -> String.format("NoteShare temp folder created at: %s", Utils.getTempDir()));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 }
