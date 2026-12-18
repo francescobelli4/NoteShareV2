@@ -136,7 +136,16 @@ public class FxBoughtNotesExplorerTopBarController implements GraphicController 
 
     public void onAddToLibraryButtonClicked() {
         try {
-            libraryController.addSelectedPurchasedNoteToLibrary();
+            libraryController.addSelectedPurchasedNoteToLibrary()
+                    .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("note_added")))
+                    .exceptionally(error -> {
+                        Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                        if (cause instanceof LibraryException err) {
+                            notificationController.showError(errorTitle, Locales.getErrorLabel(err.getLibraryError()));
+                        }
+                        return null;
+                    });;
         } catch (LibraryException e) {
             notificationController.showError(errorTitle, Locales.getErrorLabel(e.getLibraryError()));
         }

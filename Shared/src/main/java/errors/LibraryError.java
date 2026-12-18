@@ -8,5 +8,6 @@ public enum LibraryError implements ErrorCode {
     NAME_NOT_VALID,
     PASTE_IN_SAME_OR_DESCENDANT,
     NOT_A_BOUGHT_NOTE,
+    NOT_A_NOTE,
     COULD_NOT_GET_FILE
 }

@@ -18,6 +18,9 @@ import app.utils.Utils;
 import errors.LibraryError;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -125,25 +128,47 @@ public class LibraryController {
         createNoteInFolder(name, metadata, libraryModel.getActiveFolder());
     }
 
-    public void addSelectedPurchasedNoteToLibrary(boolean shouldSaveFile) throws LibraryException {
+    public CompletableFuture<Void> addSelectedPurchasedNoteToLibrary() throws LibraryException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+        LibraryFolderEntity activeFolder = libraryModel.getActiveFolder();
 
         if (!(selectedItem instanceof BoughtNoteEntity boughtNoteEntity)) {
             throw new LibraryException(LibraryError.NOT_A_BOUGHT_NOTE);
         }
 
-        if (shouldSaveFile) {
+        NoteMetadata metadata = new PurchasedNote(boughtNoteEntity.getListingId(), null);
+        createNoteInFolder(boughtNoteEntity.getName(), metadata, activeFolder);
+        return CompletableFuture.completedFuture(null);
+    }
 
-            CompletableFuture<File> fileCompletableFuture = getFileFromListingId(boughtNoteEntity.getListingId());
-            fileCompletableFuture.thenAccept(file -> {
-                noteFileDAO.saveFile(Utils.getUserPurchasedNoteDir(userModel.getUsername()), file.)
-                NoteMetadata metadata = new PurchasedNote(boughtNoteEntity.getListingId(), file);
-            });
-        } else {
-            NoteMetadata metadata = new PurchasedNote(boughtNoteEntity.getListingId(), null);
-            createNoteInFolder(boughtNoteEntity.getName(), metadata, libraryModel.getRootFolder());
+    public CompletableFuture<Void> downloadNoteFile() throws LibraryException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+        LibraryFolderEntity activeFolder = libraryModel.getActiveFolder();
+
+        if (!(selectedItem instanceof LibraryNoteEntity note)) {
+            throw new LibraryException(LibraryError.NOT_A_NOTE);
         }
+
+        if (!(note.getMetadata() instanceof PurchasedNote metadata)) {
+            throw new LibraryException(LibraryError.NOT_A_BOUGHT_NOTE);
+        }
+
+        return getFileFromListingId(metadata.listingId()).thenAccept(file -> {
+            Path dest = Utils.getUserPurchasedNoteDir(userModel.getUsername()).resolve(metadata.listingId() + ".pdf");
+
+            try {
+                if (!noteFileDAO.saveFile(dest, Files.readAllBytes(file.toPath()))) {
+                    throw new LibraryException(LibraryError.COULD_NOT_GET_FILE);
+                }
+            } catch (IOException _) {
+                throw new LibraryException(LibraryError.COULD_NOT_GET_FILE);
+            }
+
+            deleteNote(note);
+            createNoteInFolder(note.getName(), new PurchasedNote(metadata.listingId(), dest.toString()), activeFolder);
+        });
     }
 
     private void createNoteInFolder(String name, NoteMetadata metadata, LibraryFolderEntity folder) throws LibraryException {
