@@ -189,15 +189,19 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
     }
 
     public void onDownloadButtonPressed() {
-        libraryController.downloadNoteFile()
-                .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("note_downloaded")))
-                .exceptionally(error -> {
-                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+        try {
+            libraryController.downloadNoteFile()
+                    .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("note_downloaded")))
+                    .exceptionally(error -> {
+                        Throwable cause = error.getCause() != null ? error.getCause() : error;
 
-                    if (cause instanceof LibraryException err) {
-                        notificationController.showError(errorTitle, Locales.getErrorLabel(err.getLibraryError()));
-                    }
-                    return null;
-                });
+                        if (cause instanceof LibraryException err) {
+                            notificationController.showError(errorTitle, Locales.getErrorLabel(err.getLibraryError()));
+                        }
+                        return null;
+                    });
+        } catch (LibraryException e) {
+            notificationController.showError(errorTitle, Locales.getErrorLabel(e.getLibraryError()));
+        }
     }
 }
