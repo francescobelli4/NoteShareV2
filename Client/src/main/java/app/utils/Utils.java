@@ -29,6 +29,14 @@ public class Utils {
         return Path.of(getAppDir().toString(), "temp");
     }
 
+    public static Path getUserDir(String username) {
+        return Path.of(getAppDir().toString(), username);
+    }
+
+    public static Path getUserPurchasedNoteDir(String username) {
+        return Path.of(getUserDir(username).toString(), "purchased");
+    }
+
     public static Optional<Path> findFile(Path path) {
         return Files.isRegularFile(path) ? Optional.of(path) : Optional.empty();
     }

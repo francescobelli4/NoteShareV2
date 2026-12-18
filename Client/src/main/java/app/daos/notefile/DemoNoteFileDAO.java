@@ -46,13 +46,23 @@ public class DemoNoteFileDAO implements NoteFileDAO {
         };
     }
 
+    @Override
+    public boolean saveFile(Path path, byte[] file) {
+        try {
+            Utils.createFile(path, file);
+        } catch (IOException e) {
+            return false;
+        }
+        return true;
+    }
+
     private Optional<File> getFromLocal(String path) {
         if (path == null) return Optional.empty();
         File f = new File(path);
         return f.isFile() ? Optional.of(f) : Optional.empty();
     }
 
-    private CompletableFuture<File> getFromServer(String listingId) {
+    public CompletableFuture<File> getFromServer(String listingId) {
 
         GetBoughtNoteFileRequestDTO request = new GetBoughtNoteFileRequestDTO(
                 ConnectionManager.nextRequestId(),

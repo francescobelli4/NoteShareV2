@@ -1,5 +1,6 @@
 package app.models.usermodel;
 
+import app.App;
 import app.models.Model;
 import app.utils.ListenerHelper;
 import app.utils.Subscription;
@@ -41,6 +42,9 @@ public class UserModel implements Model {
         this.role = role;
 
         loggedIn = true;
+
+        App.prepareUserFolders(username);
+
         listeners.triggerEvent(UserModelListener::onLoggedIn);
     }
 

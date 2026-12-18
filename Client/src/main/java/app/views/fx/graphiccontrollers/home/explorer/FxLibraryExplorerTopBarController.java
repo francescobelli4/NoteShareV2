@@ -187,4 +187,8 @@ public class FxLibraryExplorerTopBarController implements GraphicController {
         if (listingNameError.isPresent()) return listingNameError;
         return StoreRules.isPriceValid(listingPrice);
     }
+
+    public void onDownloadButtonPressed() {
+        libraryController.
+    }
 }

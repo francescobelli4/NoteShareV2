@@ -104,4 +104,17 @@ public class App {
             throw new RuntimeException(e);
         }
     }
+
+    public static void prepareUserFolders(String username) {
+
+        try {
+            Utils.createDir(Utils.getUserDir(username));
+            LOGGER.info(() -> String.format("NoteShare user folder created at: %s", Utils.getUserDir(username)));
+
+            Utils.createDir(Utils.getUserPurchasedNoteDir(username));
+            LOGGER.info(() -> String.format("NoteShare user purchases folder created at: %s", Utils.getUserPurchasedNoteDir(username)));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

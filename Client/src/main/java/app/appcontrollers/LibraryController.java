@@ -14,6 +14,7 @@ import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
 import app.models.usermodel.UserModel;
 import app.models.usermodel.UserModelListener;
+import app.utils.Utils;
 import errors.LibraryError;
 
 import java.io.File;
@@ -124,7 +125,7 @@ public class LibraryController {
         createNoteInFolder(name, metadata, libraryModel.getActiveFolder());
     }
 
-    public void addSelectedPurchasedNoteToLibrary() throws LibraryException {
+    public void addSelectedPurchasedNoteToLibrary(boolean shouldSaveFile) throws LibraryException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
 
@@ -132,9 +133,17 @@ public class LibraryController {
             throw new LibraryException(LibraryError.NOT_A_BOUGHT_NOTE);
         }
 
-        NoteMetadata metadata = new PurchasedNote(boughtNoteEntity.getListingId(), null);
+        if (shouldSaveFile) {
 
-        createNoteInFolder(boughtNoteEntity.getName(), metadata, libraryModel.getRootFolder());
+            CompletableFuture<File> fileCompletableFuture = getFileFromListingId(boughtNoteEntity.getListingId());
+            fileCompletableFuture.thenAccept(file -> {
+                noteFileDAO.saveFile(Utils.getUserPurchasedNoteDir(userModel.getUsername()), file.)
+                NoteMetadata metadata = new PurchasedNote(boughtNoteEntity.getListingId(), file);
+            });
+        } else {
+            NoteMetadata metadata = new PurchasedNote(boughtNoteEntity.getListingId(), null);
+            createNoteInFolder(boughtNoteEntity.getName(), metadata, libraryModel.getRootFolder());
+        }
     }
 
     private void createNoteInFolder(String name, NoteMetadata metadata, LibraryFolderEntity folder) throws LibraryException {
@@ -262,6 +271,10 @@ public class LibraryController {
 
     public CompletableFuture<File> getFileFromNote(LibraryNoteEntity libraryNoteEntity) {
         return noteFileDAO.getFile(libraryNoteEntity);
+    }
+
+    public CompletableFuture<File> getFileFromListingId(String listingId) {
+        return noteFileDAO.getFromServer(listingId);
     }
 
     /* UTILS */
