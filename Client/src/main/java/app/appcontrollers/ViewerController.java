@@ -1,7 +1,5 @@
 package app.appcontrollers;
 
-import app.daos.notefile.NoteFileDAO;
-import app.entities.LibraryNoteEntity;
 import app.models.viewermodel.ViewerModel;
 import app.utils.PDFObject;
 import app.utils.PDFRenderer;
@@ -9,9 +7,6 @@ import app.utils.PDFRenderer;
 import java.io.File;
 import java.io.IOException;
 
-/**
- * This controller is NOT testable at the moment because we can't mock the renderer!
- */
 public class ViewerController {
 
     private final ViewerModel viewerModel;
