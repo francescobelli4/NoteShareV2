@@ -1,10 +1,13 @@
 package app.services;
 
 import app.daos.listing.ListingFileDAO;
+import app.daos.purchase.PurchaseDAO;
 import app.daos.store.StoreDAO;
+import app.daos.wallet.WalletDAO;
 import app.entities.StoreListingEntity;
 import app.exceptions.StoreServiceException;
 import app.network.Session;
+import app.network.UserNotifier;
 import dtos.*;
 import errors.CreateListingError;
 import errors.StoreServiceError;
@@ -26,13 +29,19 @@ class StoreServiceTest {
 
     private static StoreDAO mockedStoreDAO;
     private static ListingFileDAO mockedListingFileDAO;
+    private static WalletDAO mockedWalletDAO;
+    private static PurchaseDAO purchaseDAO;
     private static StoreService storeService;
+    private static UserNotifier userNotifier;
 
     @BeforeAll
     static void beforeAll() {
         mockedStoreDAO = mock(StoreDAO.class);
         mockedListingFileDAO = mock(ListingFileDAO.class);
-        storeService = new StoreService(mockedStoreDAO, mockedListingFileDAO);
+        mockedWalletDAO = mock(WalletDAO.class);
+        purchaseDAO = mock(PurchaseDAO.class);
+        userNotifier = mock(UserNotifier.class);
+        storeService = new StoreService(mockedStoreDAO, mockedListingFileDAO, mockedWalletDAO, purchaseDAO, userNotifier);
     }
 
     @Test

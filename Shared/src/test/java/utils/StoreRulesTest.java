@@ -1,6 +1,7 @@
 package utils;
 
 import errors.CreateListingError;
+import errors.ReviewListingError;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -73,5 +74,34 @@ class StoreRulesTest {
 
         assertTrue(error.isPresent());
         assertEquals(CreateListingError.PRICE_TOO_LOW, error.get());
+    }
+
+    @Test
+    void isReviewValid() {
+        assertFalse(StoreRules.isReviewValid(2).isPresent());
+    }
+
+    @Test
+    void isReviewValid_ReviewNotValid() {
+        Optional<ReviewListingError> error = StoreRules.isReviewValid(null);
+
+        assertTrue(error.isPresent());
+        assertEquals(ReviewListingError.REVIEW_VALUE_NULL, error.get());
+    }
+
+    @Test
+    void isReviewValid_ReviewTooHigh() {
+        Optional<ReviewListingError> error = StoreRules.isReviewValid(99999999);
+
+        assertTrue(error.isPresent());
+        assertEquals(ReviewListingError.REVIEW_TOO_HIGH, error.get());
+    }
+
+    @Test
+    void isReviewValid_ReviewTooLow() {
+        Optional<ReviewListingError> error = StoreRules.isReviewValid(-100);
+
+        assertTrue(error.isPresent());
+        assertEquals(ReviewListingError.REVIEW_TOO_LOW, error.get());
     }
 }

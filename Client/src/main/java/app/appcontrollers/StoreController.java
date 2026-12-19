@@ -2,9 +2,11 @@ package app.appcontrollers;
 
 import app.beans.CreateListingBean;
 import app.beans.QueryListingsBean;
+import app.entities.BoughtNoteEntity;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryNoteEntity;
 import app.entities.StoreListingEntity;
+import app.entities.note.LocalNote;
 import app.exceptions.StoreException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
@@ -14,7 +16,9 @@ import app.network.ConnectionManager;
 import dtos.*;
 import errors.CreateListingError;
 import errors.DeleteListingError;
+import errors.ReviewListingError;
 import errors.StoreError;
+import utils.ReportReason;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,6 +39,111 @@ public class StoreController {
         this.storeModel = storeModel;
         this.explorerModel = explorerModel;
         this.userModel = userModel;
+    }
+
+    public CompletableFuture<Void> performReportSelectedListing(ReportReason reportReason) throws StoreException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+
+        if (selectedItem instanceof BoughtNoteEntity boughtNoteEntity) {
+            return performReportListing(boughtNoteEntity.getListingId(), reportReason);
+        }
+
+        throw new StoreException(ReviewListingError.NOT_A_BOUGHT_NOTE);
+    }
+
+    public CompletableFuture<Void> performReportListing(String listingId, ReportReason reportReason) {
+
+        ReportListingRequestDTO request = new ReportListingRequestDTO(
+                ConnectionManager.nextRequestId(),
+                listingId,
+                reportReason
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case ReportListingResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
+    }
+
+    public CompletableFuture<Void> performReviewSelectedListing(int value) throws StoreException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+
+        if (selectedItem instanceof BoughtNoteEntity boughtNoteEntity) {
+            return performReviewListing(boughtNoteEntity.getListingId(), value);
+        }
+
+        throw new StoreException(ReviewListingError.NOT_A_BOUGHT_NOTE);
+    }
+
+    public CompletableFuture<Void> performReviewListing(String listingId, int value) {
+
+        ReviewListingRequestDTO request = new ReviewListingRequestDTO(
+                ConnectionManager.nextRequestId(),
+                listingId,
+                value
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case ReviewListingResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
+    }
+
+    public CompletableFuture<Void> performBuyNote(String listingId) {
+
+        BuyListingRequestDTO request = new BuyListingRequestDTO(
+                ConnectionManager.nextRequestId(),
+                listingId
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case BuyListingResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
+    }
+
+    public CompletableFuture<Void> performGetBoughtNotes() {
+
+        GetBoughtNotesRequestDTO request = new GetBoughtNotesRequestDTO(
+                ConnectionManager.nextRequestId()
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case GetBoughtNotesResponseDTO getBoughtNotesResponseDTO -> {
+
+                            List<BoughtNoteEntity> notes = new ArrayList<>();
+                            getBoughtNotesResponseDTO.notes().forEach(l -> notes.add(new BoughtNoteEntity(
+                                    l.listingId(),
+                                    l.listingName(),
+                                    l.sellerUsername(),
+                                    l.price(),
+                                    l.date()
+                            )));
+
+                            storeModel.setBoughtNotes(notes);
+
+                            if (inBoughtNotesMode()) explorerModel.setItems(notes);
+                        }
+                        case ErrorResponseDTO error -> throw new StoreException((StoreError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
     }
 
     /**
@@ -161,7 +270,12 @@ public class StoreController {
 
         String path;
         if (explorerModel.getSelectedItem() instanceof LibraryNoteEntity noteEntity) {
-            path = noteEntity.getPath();
+
+            if (noteEntity.getMetadata() instanceof LocalNote(String localPath)) {
+                path = localPath;
+            } else {
+                throw new StoreException(CreateListingError.NOT_A_LOCAL_NOTE);
+            }
         }else {
             throw new StoreException(CreateListingError.NOT_A_NOTE);
         }
@@ -211,5 +325,8 @@ public class StoreController {
     }
     private boolean inMyListingsMode() {
         return explorerModel.getMode() == ExplorerMode.MY_LISTINGS;
+    }
+    private boolean inBoughtNotesMode() {
+        return explorerModel.getMode() == ExplorerMode.BOUGHT_NOTES;
     }
 }

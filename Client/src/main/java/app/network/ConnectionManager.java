@@ -1,5 +1,6 @@
 package app.network;
 
+import dtos.Event;
 import dtos.Message;
 import dtos.Request;
 import dtos.Response;
@@ -32,15 +33,19 @@ public class ConnectionManager {
 
     private static long requestIdCounter = 0;
 
+    private static EventHandler eventHandler;
+
     private ConnectionManager() {
         // Nothing to do
     }
 
-    public static void initializeConnection(String host, int port) throws IOException {
+    public static void initializeConnection(String host, int port, EventHandler handler) throws IOException {
         serverSocket = new Socket(host, port);
 
         objectOutputStream = new ObjectOutputStream(serverSocket.getOutputStream());
         objectInputStream = new ObjectInputStream(serverSocket.getInputStream());
+
+        eventHandler = handler;
 
         startReaderThread();
     }
@@ -77,14 +82,17 @@ public class ConnectionManager {
      */
     private static void handleIncomingMessage(Message message) {
 
-        if (!(message instanceof Response response)) {
-            LOGGER.severe(() -> String.format("Unexpected message: %s", message.getClass().getSimpleName()));
-            return;
+        switch (message) {
+            case Response response -> {
+                LOGGER.info(() -> String.format("Received %s", message));
+                handleResponse(response);
+            }
+            case Event event -> {
+                LOGGER.info(() -> String.format("Received %s", message));
+                handleEvent(event);
+            }
+            default -> LOGGER.severe(() -> String.format("Unexpected message: %s", message.getClass().getSimpleName()));
         }
-
-        LOGGER.info(() -> String.format("Received %s", message));
-
-        handleResponse(response);
     }
 
     /**
@@ -99,6 +107,10 @@ public class ConnectionManager {
         } else {
             LOGGER.warning(() -> String.format("Could not find a future for that id: %d", response.requestId()));
         }
+    }
+
+    private static void handleEvent(Event event) {
+        eventHandler.handle(event);
     }
 
     /**

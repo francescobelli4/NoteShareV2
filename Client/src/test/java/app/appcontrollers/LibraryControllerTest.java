@@ -1,8 +1,11 @@
 package app.appcontrollers;
 
 import app.daos.library.DemoLibraryDAO;
+import app.daos.notefile.DemoNoteFileDAO;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.note.LocalNote;
+import app.entities.note.NoteMetadata;
 import app.exceptions.LibraryException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
@@ -23,6 +26,7 @@ class LibraryControllerTest {
     private static ExplorerModel mockedExplorerModel;
     private static LibraryModel libraryModel;
     private static DemoLibraryDAO mockedLibraryDAO;
+    private static DemoNoteFileDAO mockedNoteFileDAO;
     private static LibraryFolderEntity rootFolder;
 
     @BeforeAll
@@ -38,12 +42,15 @@ class LibraryControllerTest {
 
         rootFolder = new LibraryFolderEntity("username");
         mockedLibraryDAO = mock(DemoLibraryDAO.class);
+        mockedNoteFileDAO = mock(DemoNoteFileDAO.class);
+
         when(mockedLibraryDAO.loadFullLibrary("username")).thenReturn(rootFolder);
         when(mockedLibraryDAO.createFolder(eq("newFolder"), any())).thenReturn(new LibraryFolderEntity("newFolder"));
-        when(mockedLibraryDAO.createNote(eq("newNote"), any(), any())).thenReturn(new LibraryNoteEntity("newNote", "newPath"));
+        NoteMetadata metadata = new LocalNote("newPath");
+        when(mockedLibraryDAO.createNote(eq("newNote"), any(), any())).thenReturn(new LibraryNoteEntity("newNote", metadata));
 
 
-        libraryController = new LibraryController(userModel, mockedExplorerModel, libraryModel, mockedLibraryDAO);
+        libraryController = new LibraryController(userModel, mockedExplorerModel, libraryModel, mockedLibraryDAO, mockedNoteFileDAO);
     }
 
     @BeforeEach
@@ -128,7 +135,8 @@ class LibraryControllerTest {
 
         libraryController.setActiveFolder(activeFolder);
 
-        libraryController.createNoteInActive("newNote", "newPath");
+        NoteMetadata metadata = new LocalNote("newPath");
+        libraryController.createNoteInActive("newNote", metadata);
 
         assertEquals(1, activeFolder.getNotes().size());
         assertEquals("newNote", activeFolder.getNotes().getFirst().getName());
@@ -142,14 +150,16 @@ class LibraryControllerTest {
 
         libraryController.setActiveFolder(activeFolder);
 
-        libraryController.createNoteInActive("newNote", "newPath");
+        NoteMetadata metadata = new LocalNote("newPath");
+        libraryController.createNoteInActive("newNote", metadata);
 
-        assertThrows(LibraryException.class, () -> libraryController.createNoteInActive("newNote", "newPath"));
+        assertThrows(LibraryException.class, () -> libraryController.createNoteInActive("newNote", metadata));
     }
 
     @Test
     void setClipboardItemTest_Success() {
-        LibraryNoteEntity selectedItem = new LibraryNoteEntity("name", "path");
+        NoteMetadata metadata = new LocalNote("newPath");
+        LibraryNoteEntity selectedItem = new LibraryNoteEntity("name", metadata);
         when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
 
         libraryController.setClipboardItem();
@@ -220,7 +230,8 @@ class LibraryControllerTest {
     @Test
     void pasteClipboardIntoActive_Note_Success() {
         LibraryFolderEntity activeFolder = new LibraryFolderEntity("folder");
-        LibraryNoteEntity clipboardItem = new LibraryNoteEntity("name", "path");
+        NoteMetadata metadata = new LocalNote("newPath");
+        LibraryNoteEntity clipboardItem = new LibraryNoteEntity("name", metadata);
 
         libraryController.setActiveFolder(activeFolder);
         libraryModel.setClipboardItem(clipboardItem);
@@ -234,7 +245,8 @@ class LibraryControllerTest {
     @Test
     void pasteClipboardIntoActive_Note_AlreadyExists() {
         LibraryFolderEntity activeFolder = new LibraryFolderEntity("folder");
-        LibraryNoteEntity clipboardItem = new LibraryNoteEntity("name", "path");
+        NoteMetadata metadata = new LocalNote("newPath");
+        LibraryNoteEntity clipboardItem = new LibraryNoteEntity("name", metadata);
 
         activeFolder.addNote(clipboardItem);
         libraryController.setActiveFolder(activeFolder);
@@ -277,7 +289,8 @@ class LibraryControllerTest {
     @Test
     void deleteSelectedItemTest_Note() {
         LibraryFolderEntity activeFolder = new LibraryFolderEntity("folder");
-        LibraryNoteEntity deletingNote = new LibraryNoteEntity("deletingNote", "path");
+        NoteMetadata metadata = new LocalNote("newPath");
+        LibraryNoteEntity deletingNote = new LibraryNoteEntity("deletingNote", metadata);
 
         activeFolder.addNote(deletingNote);
         libraryModel.changeActiveFolder(activeFolder);

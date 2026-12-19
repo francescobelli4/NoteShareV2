@@ -6,27 +6,39 @@ import dtos.Response;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.Objects;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
 public class NetworkUser implements Runnable {
 
     private final Logger logger;
 
+    // Avoiding multiple destroy() calls
+    private final AtomicBoolean destroyed = new AtomicBoolean(false);
     private final Socket clientSocket;
     private final MessageHandler messageHandler;
 
     private SafeObjectInputStream objectInputStream;
     private ObjectOutputStream objectOutputStream;
 
+    private final UsersManager usersManager;
+    private final Thread writerThread;
+    private final BlockingQueue<Message> outMessages = new ArrayBlockingQueue<>(50);
+
     private final String address;
     private final Session userSession;
 
-    public NetworkUser(Socket clientSocket, MessageHandler messageHandler) {
+    public NetworkUser(Socket clientSocket, MessageHandler messageHandler, UsersManager usersManager) {
         this.clientSocket = clientSocket;
         this.messageHandler = messageHandler;
+        this.usersManager = usersManager;
 
         this.address = clientSocket.getInetAddress().getHostAddress();
         this.logger = Logger.getLogger(String.format("Client (%s)", this.address));
+        this.writerThread = Thread.ofVirtual().unstarted(this::write);
         userSession = new Session();
     }
 
@@ -40,6 +52,8 @@ public class NetworkUser implements Runnable {
         try {
             objectOutputStream = new ObjectOutputStream(clientSocket.getOutputStream());
             objectInputStream = new SafeObjectInputStream(clientSocket.getInputStream());
+
+            writerThread.start();
         } catch (IOException e) {
             logger.severe(() -> String.format("Could not get client (%s) input/output stream: %s. Closing connection.", address, e.getMessage()));
             destroy();
@@ -62,32 +76,57 @@ public class NetworkUser implements Runnable {
         try {
 
             Message data = (Message) objectInputStream.readObject();
+
+            String usernameBefore = userSession.getUsername();
             Response response = messageHandler.handleMessage(data, userSession);
-            write(response);
+            String usernameAfter = userSession.getUsername();
+
+            if (!Objects.equals(usernameBefore, usernameAfter)) {
+                if (usernameBefore != null) usersManager.removeLoggedInUser(usernameBefore, this);
+                if (usernameAfter != null) usersManager.addLoggedInUser(usernameAfter, this);
+            }
+
+            if (response != null) outMessages.put(response);
         } catch (IOException ioException) {
             logger.severe(() -> String.format("Connection with client (%s) lost: %s", address, ioException.getMessage()));
             destroy();
         } catch (ClassNotFoundException e) {
-            logger.severe(() -> String.format("Failed de-serializing an object: %s", e.getMessage()));
-        } catch (NullPointerException _) {
+            logger.severe(() -> String.format("(%s) Failed de-serializing an object: %s", address, e.getMessage()));
+            destroy();
+        } catch (NullPointerException e) {
+            e.printStackTrace();
+            logger.severe(() -> String.format("(%s) NullPointer exception: %s", address, e.getMessage()));
+            destroy();
+        } catch (InterruptedException e) {
+            logger.severe(() -> String.format("(%s) Thread interrupted: %s", address, e.getMessage()));
+            destroy();
+        } catch (RuntimeException e) {
+            logger.severe(() -> String.format("(%s) Runtime exception: %s", address, e.getMessage()));
             destroy();
         }
     }
 
-    /**
-     * This function should send a message to the client.
-     * This function is NOT thread-safe! Only this thread should write on the output stream!
-     * @param response the message that should be sent to the client.
-     */
-    private void write(Response response) {
+    private void write() {
 
         try {
-            objectOutputStream.writeObject(response);
-            objectOutputStream.flush();
+            while (!clientSocket.isClosed()) {
+                Message outMessage = outMessages.take();
+                objectOutputStream.writeObject(outMessage);
+                objectOutputStream.flush();
+            }
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
         } catch (IOException e) {
             logger.severe(String.format("Connection with client (%s) lost: %s.", address, e.getMessage()));
             destroy();
         }
+    }
+
+    public void addOutMessage(Message message) {
+
+        boolean added = outMessages.offer(message);
+
+        if (!added) logger.warning(() -> String.format("Out queue full for client (%s), dropping message: %s", address, message));
     }
 
     /**
@@ -95,7 +134,12 @@ public class NetworkUser implements Runnable {
      * and data.
      */
     private void destroy() {
+        if (!destroyed.compareAndSet(false, true)) return;
+
         logger.info(() -> String.format("Destroying client (%s).", address));
+
+        String username = userSession.getUsername();
+        if (username != null) usersManager.removeLoggedInUser(username, this);
 
         if (objectInputStream != null) {
 
@@ -104,7 +148,6 @@ public class NetworkUser implements Runnable {
             } catch (IOException _) {
                 // Not needed
             }
-            objectInputStream = null;
         }
 
         if (objectOutputStream != null) {
@@ -114,7 +157,6 @@ public class NetworkUser implements Runnable {
             } catch (IOException _) {
                 // Not needed
             }
-            objectOutputStream = null;
         }
 
         if (clientSocket != null && clientSocket.isConnected()) {
@@ -125,6 +167,6 @@ public class NetworkUser implements Runnable {
             }
         }
 
-        Thread.currentThread().interrupt();
+        writerThread.interrupt();
     }
 }

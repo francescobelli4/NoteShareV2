@@ -75,6 +75,6 @@ class DemoStoreDAOTest {
         assertFalse(demoStoreDAO.deleteListing("testId"));
         assertTrue(demoStoreDAO.saveListing(testStoreListingEntity));
         assertTrue(demoStoreDAO.deleteListing("testId"));
-        assertNull(demoStoreDAO.findListingById("testId"));
+        assertTrue(demoStoreDAO.findListingById("testId").deleted());
     }
 }

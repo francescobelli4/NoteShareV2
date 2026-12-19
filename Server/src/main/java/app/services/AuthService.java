@@ -71,7 +71,7 @@ public class AuthService {
         if (entity.role().hasPermission(Permission.USE_COINS)) {
 
             WalletEntity walletEntity = new WalletEntity(entity.username(), 100);
-            if (!walletDAO.saveWallet(walletEntity)) throw new ProfileServiceException(WalletServiceError.WALLET_ALREADY_EXISTS);
+            if (!walletDAO.save(walletEntity)) throw new ProfileServiceException(WalletServiceError.WALLET_ALREADY_EXISTS);
         }
 
         userSession.logIn(registerRequestDTO.username(), registerRequestDTO.role());
@@ -114,7 +114,7 @@ public class AuthService {
      */
     public Response performLoginUsingToken(LoginUsingTokenRequestDTO loginUsingTokenRequestDTO, Session userSession) throws AuthServiceException {
 
-        UserEntity foundUser = userDAO.findUserByToken(loginUsingTokenRequestDTO.token());
+        UserEntity foundUser = loginUsingTokenRequestDTO.token() != null ? userDAO.findUserByToken(loginUsingTokenRequestDTO.token()) : null;
 
         if (foundUser == null) throw new AuthServiceException(AuthServiceError.USER_NOT_FOUND);
 
@@ -124,5 +124,14 @@ public class AuthService {
         userSession.logIn(foundUser.username(), foundUser.role());
 
         return new LoginUsingTokenResponseDTO(loginUsingTokenRequestDTO.requestId(), foundUser.username(), foundUser.role(), token);
+    }
+
+    public Response performLogout(LogoutRequestDTO logoutRequestDTO, Session userSession) throws AuthServiceException {
+        // A client that is logging out should not react to those errors anyway
+        if (!userSession.isLoggedIn() || !userDAO.clearUserToken(userSession.getUsername())) throw new AuthServiceException(AuthServiceError.USER_NOT_LOGGED_IN);
+
+        userSession.logOut();
+
+        return new LogoutResponseDTO(logoutRequestDTO.requestId());
     }
 }

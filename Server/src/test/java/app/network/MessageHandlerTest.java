@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import permissions.Role;
 import utils.ListingQueryOrder;
+import utils.ReportReason;
 
 import java.util.ArrayList;
 
@@ -265,6 +266,162 @@ class MessageHandlerTest {
         Response resp = messageHandler.handleMessage(deleteListingRequestDTO, session);
 
         verify(storeService).performDeleteListing(deleteListingRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_BuyListing() throws StoreServiceException, ProfileServiceException {
+
+        BuyListingRequestDTO buyListingRequestDTO = new BuyListingRequestDTO(1L, "testId");
+
+        when(storeService.performBuyListing(buyListingRequestDTO, session)).thenReturn(new BuyListingResponseDTO(1L, "testId"));
+
+        Response resp = messageHandler.handleMessage(buyListingRequestDTO, session);
+
+        verify(storeService).performBuyListing(buyListingRequestDTO, session);
+        assertInstanceOf(BuyListingResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_BuyListingError() throws StoreServiceException, ProfileServiceException {
+
+        BuyListingRequestDTO buyListingRequestDTO = new BuyListingRequestDTO(1L, "testId");
+
+        when(storeService.performBuyListing(buyListingRequestDTO, session)).thenThrow(new StoreServiceException(StoreServiceError.FAILURE_BUYING_LISTING));
+
+        Response resp = messageHandler.handleMessage(buyListingRequestDTO, session);
+
+        verify(storeService).performBuyListing(buyListingRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetBoughtNotes() throws StoreServiceException {
+
+        GetBoughtNotesRequestDTO getBoughtNotesRequestDTO = new GetBoughtNotesRequestDTO(1L);
+
+        when(storeService.performGetBoughtNotes(getBoughtNotesRequestDTO, session)).thenReturn(new GetBoughtNotesResponseDTO(1L, new ArrayList<>()));
+
+        Response resp = messageHandler.handleMessage(getBoughtNotesRequestDTO, session);
+
+        verify(storeService).performGetBoughtNotes(getBoughtNotesRequestDTO, session);
+        assertInstanceOf(GetBoughtNotesResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetBoughtNotesError() throws StoreServiceException {
+
+        GetBoughtNotesRequestDTO getBoughtNotesRequestDTO = new GetBoughtNotesRequestDTO(1L);
+
+        when(storeService.performGetBoughtNotes(getBoughtNotesRequestDTO, session)).thenThrow(new StoreServiceException(StoreServiceError.FAILURE_BUYING_LISTING));
+
+        Response resp = messageHandler.handleMessage(getBoughtNotesRequestDTO, session);
+
+        verify(storeService).performGetBoughtNotes(getBoughtNotesRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ReportListing() throws StoreServiceException {
+
+        ReportListingRequestDTO getReportListingRequestDTO = new ReportListingRequestDTO(1L, "listingId", ReportReason.NOT_AS_DESCRIBED);
+
+        when(storeService.performReportListing(getReportListingRequestDTO, session)).thenReturn(new ReportListingResponseDTO(1L, "listingId"));
+
+        Response resp = messageHandler.handleMessage(getReportListingRequestDTO, session);
+
+        verify(storeService).performReportListing(getReportListingRequestDTO, session);
+        assertInstanceOf(ReportListingResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ReportListingError() throws StoreServiceException {
+
+        ReportListingRequestDTO getReportListingRequestDTO = new ReportListingRequestDTO(1L, "listingId", ReportReason.NOT_AS_DESCRIBED);
+
+        when(storeService.performReportListing(getReportListingRequestDTO, session)).thenThrow(new StoreServiceException(StoreServiceError.FAILURE_BUYING_LISTING));
+
+        Response resp = messageHandler.handleMessage(getReportListingRequestDTO, session);
+
+        verify(storeService).performReportListing(getReportListingRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ReviewListing() throws StoreServiceException {
+
+        ReviewListingRequestDTO getReviewListingRequestDTO = new ReviewListingRequestDTO(1L, "listingId", 3);
+
+        when(storeService.performReviewListing(getReviewListingRequestDTO, session)).thenReturn(new ReviewListingResponseDTO(1L, "listingId"));
+
+        Response resp = messageHandler.handleMessage(getReviewListingRequestDTO, session);
+
+        verify(storeService).performReviewListing(getReviewListingRequestDTO, session);
+        assertInstanceOf(ReviewListingResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ReviewListingError() throws StoreServiceException {
+
+        ReviewListingRequestDTO getReviewListingRequestDTO = new ReviewListingRequestDTO(1L, "listingId", 3);
+
+        when(storeService.performReviewListing(getReviewListingRequestDTO, session)).thenThrow(new StoreServiceException(StoreServiceError.FAILURE_BUYING_LISTING));
+
+        Response resp = messageHandler.handleMessage(getReviewListingRequestDTO, session);
+
+        verify(storeService).performReviewListing(getReviewListingRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetBoughtNoteFile() throws StoreServiceException {
+
+        GetBoughtNoteFileRequestDTO getGetBoughtNoteFileRequestDTO = new GetBoughtNoteFileRequestDTO(1L, "listingId");
+
+        when(storeService.performGetBoughtNoteFile(getGetBoughtNoteFileRequestDTO, session)).thenReturn(new GetBoughtNoteFileResponseDTO(1L, "listingId", new byte[3]));
+
+        Response resp = messageHandler.handleMessage(getGetBoughtNoteFileRequestDTO, session);
+
+        verify(storeService).performGetBoughtNoteFile(getGetBoughtNoteFileRequestDTO, session);
+        assertInstanceOf(GetBoughtNoteFileResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetBoughtNoteFileError() throws StoreServiceException {
+
+        GetBoughtNoteFileRequestDTO getGetBoughtNoteFileRequestDTO = new GetBoughtNoteFileRequestDTO(1L, "listingId");
+
+        when(storeService.performGetBoughtNoteFile(getGetBoughtNoteFileRequestDTO, session)).thenThrow(new StoreServiceException(StoreServiceError.FAILURE_BUYING_LISTING));
+
+        Response resp = messageHandler.handleMessage(getGetBoughtNoteFileRequestDTO, session);
+
+        verify(storeService).performGetBoughtNoteFile(getGetBoughtNoteFileRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_Logout() throws AuthServiceException {
+
+        LogoutRequestDTO getLogoutRequestDTO = new LogoutRequestDTO(1L);
+
+        when(authService.performLogout(getLogoutRequestDTO, session)).thenReturn(new LogoutResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(getLogoutRequestDTO, session);
+
+        verify(authService).performLogout(getLogoutRequestDTO, session);
+        assertInstanceOf(LogoutResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_LogoutError() throws AuthServiceException {
+
+        LogoutRequestDTO getLogoutRequestDTO = new LogoutRequestDTO(1L);
+
+        when(authService.performLogout(getLogoutRequestDTO, session)).thenThrow(new AuthServiceException(AuthServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(getLogoutRequestDTO, session);
+
+        verify(authService).performLogout(getLogoutRequestDTO, session);
         assertInstanceOf(ErrorResponseDTO.class, resp);
     }
 }

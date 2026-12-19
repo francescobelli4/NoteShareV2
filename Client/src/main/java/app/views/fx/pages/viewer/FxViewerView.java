@@ -1,8 +1,8 @@
 package app.views.fx.pages.viewer;
 
 import app.entities.LibraryNoteEntity;
-import app.models.notemodel.NoteModel;
-import app.models.notemodel.NoteModelListener;
+import app.models.viewermodel.ViewerModel;
+import app.models.viewermodel.ViewerModelListener;
 import app.utils.PDFObject;
 import app.utils.PageInfo;
 import app.utils.ScrollbarManager;
@@ -19,10 +19,11 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FxViewerView extends FxView<FxViewerController> implements NoteModelListener {
+public class FxViewerView extends FxView<FxViewerController> implements ViewerModelListener {
 
     private static final double SPACING = 16;
 
@@ -35,15 +36,15 @@ public class FxViewerView extends FxView<FxViewerController> implements NoteMode
     @FXML
     private Label pageCounterLabel;
 
-    private final NoteModel noteModel;
+    private final ViewerModel viewerModel;
     private PDFObject pdfObject;
     private final ScrollbarManager scrollbarManager = new ScrollbarManager();
     private int mainPageIndex = 0;
     private final List<ImageView> pageViews = new ArrayList<>();
 
-    public FxViewerView(FxViewerController controller, NoteModel noteModel) {
+    public FxViewerView(FxViewerController controller, ViewerModel viewerModel) {
         super(controller);
-        this.noteModel = noteModel;
+        this.viewerModel = viewerModel;
     }
 
     @Override
@@ -54,19 +55,19 @@ public class FxViewerView extends FxView<FxViewerController> implements NoteMode
     @Override
     protected void onLoaded() {
 
+        subscribe(viewerModel.addListener(this));
+
         pagesBox.setSpacing(SPACING);
         closeButton.setOnAction(_ -> controller.closeViewer());
-
-        subscribe(noteModel.addListener(this));
-    }
-
-    public void setNote(LibraryNoteEntity noteEntity) {
-        controller.openNote(noteEntity);
     }
 
     @Override
     protected void onClose() {
         controller.onViewerClose();
+    }
+
+    public void setFile(File file) {
+        controller.showPDF(file);
     }
 
     @Override

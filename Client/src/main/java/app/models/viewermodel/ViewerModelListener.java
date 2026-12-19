@@ -1,10 +1,11 @@
-package app.models.notemodel;
+package app.models.viewermodel;
 
 import app.utils.PDFObject;
 
-public interface NoteModelListener {
+import java.io.File;
+
+public interface ViewerModelListener {
     void onPdfOpened(PDFObject pdfObject);
     void onPageRendered(int pageIndex, byte[] image);
-
     void onPageDeleted(int pageIndex);
 }

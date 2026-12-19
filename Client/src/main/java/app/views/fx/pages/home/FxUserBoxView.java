@@ -8,6 +8,7 @@ import app.models.walletmodel.WalletModelListener;
 import app.views.fx.FxView;
 import app.views.fx.graphiccontrollers.home.FxUserBoxController;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import permissions.Permission;
 
@@ -20,6 +21,8 @@ public class FxUserBoxView extends FxView<FxUserBoxController> implements UserMo
     private Label usernameLabel;
     @FXML
     private Label coinsLabel;
+    @FXML
+    private Button logoutButton;
 
     public FxUserBoxView(FxUserBoxController controller, UserModel userModel, WalletModel walletModel) {
         this.userModel = userModel;
@@ -36,6 +39,8 @@ public class FxUserBoxView extends FxView<FxUserBoxController> implements UserMo
     protected void onLoaded() {
         subscribe(walletModel.addListener(this));
         subscribe(userModel.addListener(this));
+
+        logoutButton.setOnAction(_ -> controller.onLogoutButtonClicked());
 
         if (userModel.hasPermission(Permission.USE_COINS)) {
             controller.getBalance().exceptionally(error -> {

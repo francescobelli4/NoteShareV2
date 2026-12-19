@@ -1,14 +1,11 @@
 package app.views.fx.graphiccontrollers.home.explorer;
 
-import app.appcontrollers.ExplorerController;
-import app.appcontrollers.LibraryController;
-import app.appcontrollers.NotificationController;
-import app.appcontrollers.StoreController;
+import app.appcontrollers.*;
 import app.beans.QueryListingsBean;
-import app.entities.ExplorerItemEntity;
-import app.entities.LibraryFolderEntity;
-import app.entities.LibraryNoteEntity;
-import app.entities.StoreListingEntity;
+import app.entities.*;
+import app.entities.note.LocalNote;
+import app.entities.note.PurchasedNote;
+import app.exceptions.LibraryException;
 import app.exceptions.StoreException;
 import app.utils.Locales;
 import app.views.GraphicController;
@@ -16,7 +13,11 @@ import app.views.fx.FxNavigator;
 import app.views.fx.FxViewFactory;
 import app.views.fx.pages.store.FxListingInfoView;
 import app.views.fx.pages.viewer.FxViewerView;
+import javafx.application.Platform;
 import utils.ListingQueryOrder;
+
+import java.io.File;
+import java.util.concurrent.CompletableFuture;
 
 public class FxExplorerController implements GraphicController {
 
@@ -42,14 +43,25 @@ public class FxExplorerController implements GraphicController {
 
             case LibraryFolderEntity libFolder -> libraryController.setActiveFolder(libFolder);
 
-            case LibraryNoteEntity libNote -> {
-                FxViewerView fxViewerView = factory.createFxViewerView();
-                navigator.showOverlay(factory.createFxViewerView());
-                fxViewerView.setNote(libNote);
-            }
-
+            case LibraryNoteEntity libNote -> openNote(libNote);
             case StoreListingEntity storeListingEntity -> onListingDoubleClick(storeListingEntity);
+
+            case BoughtNoteEntity _ -> { /* No-op */}
         }
+    }
+
+    private void openNote(LibraryNoteEntity noteEntity) {
+
+        libraryController.getFileFromNote(noteEntity).thenAccept(this::openViewer)
+                .exceptionally(error -> {
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof LibraryException libraryException) {
+                        notificationController.showError(Locales.get("error"), Locales.getErrorLabel(libraryException.getLibraryError()));
+                    }
+
+                    return null;
+                });
     }
 
     public void onItemClicked(ExplorerItemEntity itemEntity) {
@@ -103,6 +115,29 @@ public class FxExplorerController implements GraphicController {
             }
 
             return null;
+        });
+    }
+
+    public void onBoughtNotesModeSet() {
+
+        storeController.performGetBoughtNotes().exceptionally(error -> {
+
+            Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+            if (cause instanceof StoreException storeException) {
+                notificationController.showError(Locales.get("error"), Locales.getErrorLabel(storeException.getStoreError()));
+            }
+
+            return null;
+        });
+    }
+
+    private void openViewer(File file) {
+
+        Platform.runLater(() -> {
+            FxViewerView fxViewerView = factory.createFxViewerView();
+            navigator.showOverlay(fxViewerView);
+            fxViewerView.setFile(file);
         });
     }
 }

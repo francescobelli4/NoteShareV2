@@ -3,6 +3,7 @@ package app.models.librarymodel;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.models.Model;
 import app.utils.ListenerHelper;
 import app.utils.Subscription;
 
@@ -10,7 +11,7 @@ import app.utils.Subscription;
  * This model represents the user's library in the app. We can add or remove notes and folders in the library and
  * the listeners should be notified when a folder is updated.
  */
-public class LibraryModel {
+public class LibraryModel implements Model {
 
     private final ListenerHelper<LibraryModelListener> listeners = new ListenerHelper<>();
 
@@ -112,5 +113,10 @@ public class LibraryModel {
             case LibraryNoteEntity checkingNote -> checkingNote.getParentFolder().isDescendantOf(deletingFolder);
             default -> false;
         };
+    }
+
+    @Override
+    public void reset() {
+        clearClipboard();
     }
 }

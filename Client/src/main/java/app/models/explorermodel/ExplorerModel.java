@@ -1,8 +1,10 @@
 package app.models.explorermodel;
 
 import app.entities.ExplorerItemEntity;
+import app.models.Model;
 import app.utils.ListenerHelper;
 import app.utils.Subscription;
+import com.sun.scenario.effect.Blend;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +14,7 @@ import java.util.List;
  * should notify its listeners when the items list is updated.
  * The explorer is used to show the library, the shop, etc...
  */
-public class ExplorerModel {
+public class ExplorerModel implements Model {
 
     private final ListenerHelper<ExplorerModelListener> listeners = new ListenerHelper<>();
 
@@ -74,5 +76,11 @@ public class ExplorerModel {
 
     public List<ExplorerItemEntity> getItems() {
         return List.copyOf(items);
+    }
+
+    @Override
+    public void reset() {
+        setItems(new ArrayList<>());
+        setMode(ExplorerMode.LIBRARY);
     }
 }

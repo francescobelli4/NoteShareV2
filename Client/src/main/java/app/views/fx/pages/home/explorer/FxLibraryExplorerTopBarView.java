@@ -36,6 +36,8 @@ public class FxLibraryExplorerTopBarView extends FxView<FxLibraryExplorerTopBarC
     @FXML
     private Button deleteButton;
     @FXML
+    private Button downloadButton;
+    @FXML
     private Label pathLabel;
 
     private final LibraryModel libraryModel;
@@ -70,6 +72,7 @@ public class FxLibraryExplorerTopBarView extends FxView<FxLibraryExplorerTopBarC
         pasteButton.setOnAction(_ -> controller.onPasteButtonPressed());
         deleteButton.setOnAction(_ -> controller.onDeleteButtonPressed());
         sellButton.setOnAction(_ -> controller.onSellButtonPressed());
+        downloadButton.setOnAction(_ -> controller.onDownloadButtonPressed());
     }
 
     private void update(LibraryFolderEntity activeFolder) {
@@ -144,5 +147,6 @@ public class FxLibraryExplorerTopBarView extends FxView<FxLibraryExplorerTopBarC
         copyButton.setDisable(!enable);
         deleteButton.setDisable(!enable);
         sellButton.setDisable(true);
+        downloadButton.setDisable(!enable);
     }
 }

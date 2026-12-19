@@ -64,4 +64,10 @@ class ProfileControllerTest {
             }).join();
         }
     }
+
+    @Test
+    void updateBalance() {
+        profileController.performUpdateBalance(5);
+        verify(walletModel).setBalance(5);
+    }
 }

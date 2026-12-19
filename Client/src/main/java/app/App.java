@@ -7,15 +7,19 @@ import app.config.GuiType;
 import app.config.Mode;
 import app.daos.library.DemoLibraryDAO;
 import app.daos.library.LibraryDAO;
+import app.daos.notefile.DemoNoteFileDAO;
+import app.daos.notefile.NoteFileDAO;
 import app.models.Models;
+import app.models.ModelsManager;
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
-import app.models.notemodel.NoteModel;
+import app.models.viewermodel.ViewerModel;
 import app.models.notificationmodel.NotificationModel;
 import app.models.storemodel.StoreModel;
 import app.models.usermodel.UserModel;
 import app.models.walletmodel.WalletModel;
 import app.network.ConnectionManager;
+import app.network.EventHandler;
 import app.utils.Locales;
 import app.utils.Utils;
 import app.views.fx.FxLauncher;
@@ -47,19 +51,11 @@ public class App {
                 APPCONFIG.locale()
         ));
 
-        if (Utils.createDir(Utils.getOSLocalPath())) {
-            LOGGER.info(() -> String.format("NoteShare folder created at: %s", Utils.getOSLocalPath()));
-        }
 
-        try {
-            ConnectionManager.initializeConnection("localhost", 12345);
-        } catch (IOException e) {
-
-            LOGGER.severe(() -> String.format("NoteShare failed to connect to server: %n%s", e.getMessage()));
-            System.exit(1);
-        }
+        prepareFolders();
 
         LibraryDAO libraryDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoLibraryDAO() : null;
+        NoteFileDAO noteFileDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoNoteFileDAO() : null;
 
         Models models = new Models(
                 new UserModel(),
@@ -67,22 +63,58 @@ public class App {
                 new ExplorerModel(),
                 new LibraryModel(),
                 new NotificationModel(),
-                new NoteModel(),
+                new ViewerModel(),
                 new StoreModel()
         );
+        new ModelsManager(models);
 
         AppControllers appControllers = new AppControllers(
                 new AuthController(models.userModel()),
                 new ProfileController(models.walletModel()),
-                new LibraryController(models.userModel(), models.explorerModel(), models.libraryModel(), libraryDAO),
+                new LibraryController(models.userModel(), models.explorerModel(), models.libraryModel(), libraryDAO, noteFileDAO),
                 new NotificationController(models.notificationModel()),
-                new NotesController(models.noteModel()),
+                new ViewerController(models.viewerModel()),
                 new ExplorerController(models.explorerModel()),
                 new StoreController(models.storeModel(), models.explorerModel(), models.userModel())
         );
 
+        try {
+            ConnectionManager.initializeConnection("localhost", 12345, new EventHandler(appControllers));
+        } catch (IOException e) {
+            LOGGER.severe(() -> String.format("NoteShare failed to connect to server: %n%s", e.getMessage()));
+            System.exit(1);
+        }
+
         if (APPCONFIG.guiType() == GuiType.FX) {
             FxLauncher.launchApp(models, appControllers);
+        }
+    }
+
+    private static void prepareFolders() {
+
+        try {
+            Utils.createDir(Utils.getAppDir());
+            LOGGER.info(() -> String.format("NoteShare folder created at: %s", Utils.getAppDir()));
+
+            Utils.deleteDir(Utils.getTempDir());
+
+            Utils.createDir(Utils.getTempDir());
+            LOGGER.info(() -> String.format("NoteShare temp folder created at: %s", Utils.getTempDir()));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static void prepareUserFolders(String username) {
+
+        try {
+            Utils.createDir(Utils.getUserDir(username));
+            LOGGER.info(() -> String.format("NoteShare user folder created at: %s", Utils.getUserDir(username)));
+
+            Utils.createDir(Utils.getUserPurchasedNoteDir(username));
+            LOGGER.info(() -> String.format("NoteShare user purchases folder created at: %s", Utils.getUserPurchasedNoteDir(username)));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 }

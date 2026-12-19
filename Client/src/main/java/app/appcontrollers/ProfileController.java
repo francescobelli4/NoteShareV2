@@ -41,4 +41,8 @@ public class ProfileController {
                    }
                 });
     }
+
+    public void performUpdateBalance(int balance) {
+        walletModel.setBalance(balance);
+    }
 }
