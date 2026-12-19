@@ -4,6 +4,7 @@ import dtos.LoginRequestDTO;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -29,6 +30,8 @@ class NetworkUserTest {
                 Socket clientSocket = new Socket("localhost", fakeServer.getLocalPort());
 
                 ObjectOutputStream objectOutputStream = new ObjectOutputStream(clientSocket.getOutputStream());
+                new ObjectInputStream(clientSocket.getInputStream());
+
                 objectOutputStream.writeObject(fakeRequest);
                 objectOutputStream.flush();
                 clientSocket.close();
