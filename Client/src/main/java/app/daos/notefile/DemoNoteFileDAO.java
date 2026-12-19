@@ -50,7 +50,7 @@ public class DemoNoteFileDAO implements NoteFileDAO {
     public boolean saveFile(Path path, byte[] file) {
         try {
             Utils.createFile(path, file);
-        } catch (IOException e) {
+        } catch (IOException _) {
             return false;
         }
         return true;
@@ -72,9 +72,7 @@ public class DemoNoteFileDAO implements NoteFileDAO {
         return ConnectionManager.sendAsync(request).orTimeout(60, TimeUnit.SECONDS)
                 .thenApply(response -> {
 
-                    if (!(response instanceof GetBoughtNoteFileResponseDTO r)) {
-                        throw new LibraryException(LibraryError.COULD_NOT_GET_FILE);
-                    }
+                    if (!(response instanceof GetBoughtNoteFileResponseDTO r)) throw new LibraryException(LibraryError.COULD_NOT_GET_FILE);
 
                     try {
                         Path path = Utils.getTempDir().resolve(listingId + ".pdf");

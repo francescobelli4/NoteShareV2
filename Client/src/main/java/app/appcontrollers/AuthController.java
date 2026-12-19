@@ -112,6 +112,9 @@ public class AuthController {
         });
     }
 
+    /**
+     * This function should log out the user, the server response is a don't care condition for the client.
+     */
     public void performLogout() {
 
         LogoutRequestDTO request = new LogoutRequestDTO(

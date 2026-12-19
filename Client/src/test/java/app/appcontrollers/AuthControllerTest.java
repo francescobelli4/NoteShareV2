@@ -8,6 +8,7 @@ import app.models.usermodel.UserModel;
 import app.network.ConnectionManager;
 import dtos.*;
 import errors.AuthServiceError;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import permissions.Role;
@@ -20,11 +21,18 @@ import static org.mockito.Mockito.*;
 
 class AuthControllerTest {
 
+    private UserModel userModel;
+    private AuthController authController;
+
+    @BeforeEach
+    void setUp() {
+        userModel = mock(UserModel.class);
+        authController = new AuthController(userModel);
+    }
+
     @Test
     void performLogin_Success() {
 
-        UserModel userModel = mock(UserModel.class);
-        AuthController authController = new AuthController(userModel);
         LoginBean loginBean = new LoginBean("username", "password");
         LoginResponseDTO response = new LoginResponseDTO(123L, "username", Role.STUDENT, "abc");
 
@@ -47,8 +55,6 @@ class AuthControllerTest {
     @Test
     void performLogin_LoginFailed() {
 
-        UserModel userModel = mock(UserModel.class);
-        AuthController authController = new AuthController(userModel);
         LoginBean loginBean = new LoginBean("username", "password");
         ErrorResponseDTO response = new ErrorResponseDTO(123L, AuthServiceError.USERNAME_TAKEN);
 
@@ -75,8 +81,7 @@ class AuthControllerTest {
 
     @Test
     void performRegister_Success() {
-        UserModel userModel = mock(UserModel.class);
-        AuthController authController = new AuthController(userModel);
+
         RegisterBean registerBean = new RegisterBean("username", "password", Role.STUDENT);
         RegisterResponseDTO response = new RegisterResponseDTO(123L, "username", Role.STUDENT, "abc");
 
@@ -99,8 +104,6 @@ class AuthControllerTest {
     @Test
     void performRegister_RegisterFailed() {
 
-        UserModel userModel = mock(UserModel.class);
-        AuthController authController = new AuthController(userModel);
         RegisterBean registerBean = new RegisterBean("username", "password", Role.STUDENT);
         ErrorResponseDTO response = new ErrorResponseDTO(123L, AuthServiceError.USERNAME_TAKEN);
 
@@ -128,8 +131,6 @@ class AuthControllerTest {
     @Test
     void performLoginUsingToken_Success() {
 
-        UserModel userModel = mock(UserModel.class);
-        AuthController authController = new AuthController(userModel);
         LoginUsingTokenBean loginBean = new LoginUsingTokenBean("token");
         LoginUsingTokenResponseDTO response = new LoginUsingTokenResponseDTO(123L, "username", Role.STUDENT, "abc");
 
@@ -146,6 +147,25 @@ class AuthControllerTest {
             authController.performLoginUsingToken(loginBean);
 
             verify(userModel, times(1)).logIn("username", Role.STUDENT);
+        }
+    }
+
+    @Test
+    void performLogout() {
+
+        LogoutResponseDTO response = new LogoutResponseDTO(123L);
+
+        // Mocking the connection manager and crafting a mocked response
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            // Returning the right requestId
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(123L);
+
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(LogoutRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            authController.performLogout();
+
+            verify(userModel, times(1)).logOut();
         }
     }
 }
