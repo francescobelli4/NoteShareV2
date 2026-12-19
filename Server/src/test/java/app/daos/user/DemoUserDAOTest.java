@@ -65,4 +65,14 @@ class DemoUserDAOTest {
         assertEquals(user.hashedPassword(), updated.hashedPassword());
         assertEquals(user.role(), updated.role());
     }
+
+    @Test
+    void clearUserToken() {
+        UserEntity newUser = new UserEntity("username1", "password1", Role.STUDENT, "token1");
+
+        assertTrue(userDAO.saveUser(newUser));
+        assertFalse(userDAO.clearUserToken("name"));
+        assertTrue(userDAO.clearUserToken("username1"));
+        assertNull(userDAO.findUserByUsername("username1").token());
+    }
 }
