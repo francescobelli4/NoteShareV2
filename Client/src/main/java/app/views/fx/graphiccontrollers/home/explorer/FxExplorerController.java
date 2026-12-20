@@ -1,10 +1,11 @@
 package app.views.fx.graphiccontrollers.home.explorer;
 
-import app.appcontrollers.*;
+import app.appcontrollers.ExplorerController;
+import app.appcontrollers.LibraryController;
+import app.appcontrollers.NotificationController;
+import app.appcontrollers.StoreController;
 import app.beans.QueryListingsBean;
 import app.entities.*;
-import app.entities.note.LocalNote;
-import app.entities.note.PurchasedNote;
 import app.exceptions.LibraryException;
 import app.exceptions.StoreException;
 import app.utils.Locales;
@@ -17,7 +18,6 @@ import javafx.application.Platform;
 import utils.ListingQueryOrder;
 
 import java.io.File;
-import java.util.concurrent.CompletableFuture;
 
 public class FxExplorerController implements GraphicController {
 
@@ -27,6 +27,8 @@ public class FxExplorerController implements GraphicController {
     private final NotificationController notificationController;
     private final FxNavigator navigator;
     private final FxViewFactory factory;
+
+    private final String errorTitle = Locales.get("error");
 
     public FxExplorerController(ExplorerController explorerController, LibraryController libraryController, StoreController storeController, NotificationController notificationController, FxNavigator navigator, FxViewFactory factory) {
         this.explorerController = explorerController;
@@ -57,7 +59,7 @@ public class FxExplorerController implements GraphicController {
                     Throwable cause = error.getCause() != null ? error.getCause() : error;
 
                     if (cause instanceof LibraryException libraryException) {
-                        notificationController.showError(Locales.get("error"), Locales.getErrorLabel(libraryException.getLibraryError()));
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(libraryException.getLibraryError()));
                     }
 
                     return null;
@@ -85,7 +87,7 @@ public class FxExplorerController implements GraphicController {
             Throwable cause = error.getCause() != null ? error.getCause() : error;
 
             if (cause instanceof StoreException storeException) {
-                notificationController.showError(Locales.get("error"), Locales.getErrorLabel(storeException.getStoreError()));
+                notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
             }
 
             return null;
@@ -111,7 +113,7 @@ public class FxExplorerController implements GraphicController {
             Throwable cause = error.getCause() != null ? error.getCause() : error;
 
             if (cause instanceof StoreException storeException) {
-                notificationController.showError(Locales.get("error"), Locales.getErrorLabel(storeException.getStoreError()));
+                notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
             }
 
             return null;
@@ -125,7 +127,7 @@ public class FxExplorerController implements GraphicController {
             Throwable cause = error.getCause() != null ? error.getCause() : error;
 
             if (cause instanceof StoreException storeException) {
-                notificationController.showError(Locales.get("error"), Locales.getErrorLabel(storeException.getStoreError()));
+                notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
             }
 
             return null;

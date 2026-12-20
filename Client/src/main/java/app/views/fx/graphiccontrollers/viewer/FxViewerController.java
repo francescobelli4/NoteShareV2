@@ -1,10 +1,7 @@
 package app.views.fx.graphiccontrollers.viewer;
 
-import app.appcontrollers.ViewerController;
 import app.appcontrollers.NotificationController;
-import app.entities.LibraryNoteEntity;
-import app.entities.note.LocalNote;
-import app.entities.note.PurchasedNote;
+import app.appcontrollers.ViewerController;
 import app.utils.Locales;
 import app.utils.Utils;
 import app.views.GraphicController;

@@ -68,8 +68,6 @@ class DemoUserDAOTest {
 
     @Test
     void clearUserToken() {
-        UserEntity newUser = new UserEntity("username1", "password1", Role.STUDENT, "token1");
-
         assertFalse(userDAO.clearUserToken("name"));
         assertTrue(userDAO.clearUserToken("username1"));
         assertNull(userDAO.findUserByUsername("username1").token());

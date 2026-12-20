@@ -1,7 +1,5 @@
 package dtos;
 
-import java.util.Objects;
-
 public record LogoutRequestDTO(long requestId) implements Request {
 
     @Override

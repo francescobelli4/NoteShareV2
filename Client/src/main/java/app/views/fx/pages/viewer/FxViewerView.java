@@ -1,6 +1,5 @@
 package app.views.fx.pages.viewer;
 
-import app.entities.LibraryNoteEntity;
 import app.models.viewermodel.ViewerModel;
 import app.models.viewermodel.ViewerModelListener;
 import app.utils.PDFObject;

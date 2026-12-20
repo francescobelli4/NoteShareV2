@@ -27,6 +27,7 @@ public class FxBoughtNotesExplorerTopBarController implements GraphicController 
     private final NotificationController notificationController;
 
     private final String errorTitle = Locales.get("error");
+    private final String successTitle = Locales.get("success");
 
     public FxBoughtNotesExplorerTopBarController(FxViewFactory factory, FxNavigator navigator, StoreController storeController, LibraryController libraryController, NotificationController notificationController) {
         this.factory = factory;
@@ -68,7 +69,7 @@ public class FxBoughtNotesExplorerTopBarController implements GraphicController 
             }
 
             storeController.performReportSelectedListing(reportReason)
-                    .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("note_reported")))
+                    .thenRun(() -> notificationController.showSuccess(successTitle, Locales.get("note_reported")))
                     .exceptionally(error -> {
                         Throwable cause = error.getCause() != null ? error.getCause() : error;
 
@@ -119,7 +120,7 @@ public class FxBoughtNotesExplorerTopBarController implements GraphicController 
             }
 
             storeController.performReviewSelectedListing(ratingVal)
-                    .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("note_reviewed")))
+                    .thenRun(() -> notificationController.showSuccess(successTitle, Locales.get("note_reviewed")))
                     .exceptionally(error -> {
                         Throwable cause = error.getCause() != null ? error.getCause() : error;
 
@@ -137,7 +138,7 @@ public class FxBoughtNotesExplorerTopBarController implements GraphicController 
     public void onAddToLibraryButtonClicked() {
         try {
             libraryController.addSelectedPurchasedNoteToLibrary()
-                    .thenRun(() -> notificationController.showSuccess(Locales.get("success"), Locales.get("note_added")))
+                    .thenRun(() -> notificationController.showSuccess(successTitle, Locales.get("note_added")))
                     .exceptionally(error -> {
                         Throwable cause = error.getCause() != null ? error.getCause() : error;
 
@@ -145,7 +146,7 @@ public class FxBoughtNotesExplorerTopBarController implements GraphicController 
                             notificationController.showError(errorTitle, Locales.getErrorLabel(err.getLibraryError()));
                         }
                         return null;
-                    });;
+                    });
         } catch (LibraryException e) {
             notificationController.showError(errorTitle, Locales.getErrorLabel(e.getLibraryError()));
         }

@@ -24,7 +24,7 @@ public class ModelsManager {
                         try {
                             Model model = (Model) component.getAccessor().invoke(models);
                             if (model != null) model.reset();
-                        } catch (IllegalAccessException | InvocationTargetException e) {
+                        } catch (IllegalAccessException | InvocationTargetException _) {
                             // No-op
                         }
                     }
