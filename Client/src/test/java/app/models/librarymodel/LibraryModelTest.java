@@ -168,4 +168,10 @@ class LibraryModelTest {
         verify(libraryModelListener).noteDeleted(deletingNote);
         assertNull(libraryModel.getClipboardItem());
     }
+
+    @Test
+    void reset() {
+        libraryModel.reset();
+        assertNull(libraryModel.getClipboardItem());
+    }
 }

@@ -94,7 +94,6 @@ public class NetworkUser implements Runnable {
             logger.severe(() -> String.format("(%s) Failed de-serializing an object: %s", address, e.getMessage()));
             destroy();
         } catch (NullPointerException e) {
-            e.printStackTrace();
             logger.severe(() -> String.format("(%s) NullPointer exception: %s", address, e.getMessage()));
             destroy();
         } catch (InterruptedException e) {

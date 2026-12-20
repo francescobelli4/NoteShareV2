@@ -19,4 +19,10 @@ class WalletModelTest {
         testWallet.setBalance(100);
         assertEquals(100, testWallet.getBalance());
     }
+
+    @Test
+    void reset() {
+        testWallet.reset();
+        assertEquals(0, testWallet.getBalance());
+    }
 }

@@ -20,7 +20,5 @@ public class NotificationModel implements Model {
     }
 
     @Override
-    public void reset() {
-        // No-op
-    }
+    public void reset() {/* No-op */}
 }

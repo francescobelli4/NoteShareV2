@@ -1,7 +1,6 @@
 package app.daos.wallet;
 
 import app.entities.WalletEntity;
-import app.services.WalletService;
 
 import java.util.HashMap;
 import java.util.Map;

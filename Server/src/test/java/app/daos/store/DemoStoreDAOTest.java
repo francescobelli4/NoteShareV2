@@ -3,6 +3,7 @@ package app.daos.store;
 import app.entities.StoreListingEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import utils.ReportReason;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -76,5 +77,38 @@ class DemoStoreDAOTest {
         assertTrue(demoStoreDAO.saveListing(testStoreListingEntity));
         assertTrue(demoStoreDAO.deleteListing("testId"));
         assertTrue(demoStoreDAO.findListingById("testId").deleted());
+    }
+
+    @Test
+    void reviewListing() {
+        demoStoreDAO.saveListing(testStoreListingEntity);
+
+        assertTrue(demoStoreDAO.reviewListing("testId", 2));
+
+        assertEquals(6, demoStoreDAO.findListingById("testId").ratingsNumber());
+        assertEquals(5, demoStoreDAO.findListingById("testId").ratingsSum());
+    }
+
+    @Test
+    void reviewListing_Fail() {
+        demoStoreDAO.saveListing(testStoreListingEntity);
+
+        assertFalse(demoStoreDAO.reviewListing("aasdasdad", 2));
+    }
+
+    @Test
+    void reportListing() {
+        demoStoreDAO.saveListing(testStoreListingEntity);
+
+        assertTrue(demoStoreDAO.reportListing("testId", ReportReason.NOT_AS_DESCRIBED));
+
+        assertEquals(1, demoStoreDAO.findListingById("testId").reports());
+    }
+
+    @Test
+    void reportListing_Fail() {
+        demoStoreDAO.saveListing(testStoreListingEntity);
+
+        assertFalse(demoStoreDAO.reportListing("aasdasdad", ReportReason.NOT_AS_DESCRIBED));
     }
 }

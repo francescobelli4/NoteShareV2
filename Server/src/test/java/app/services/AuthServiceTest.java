@@ -254,4 +254,38 @@ class AuthServiceTest {
 
         assertThrows(AuthServiceException.class, () -> authService.performLoginUsingToken(request, userSession));
     }
+
+    @Test
+    void performLogout() throws AuthServiceException {
+
+        UserDAO userDAO = mock(UserDAO.class);
+        WalletDAO walletDAO = mock(WalletDAO.class);
+        LogoutRequestDTO request = new LogoutRequestDTO(1L);
+        Session userSession = new Session();
+
+        userSession.logIn("username", Role.STUDENT);
+
+        AuthService authService = new AuthService(userDAO, walletDAO);
+
+        when(userDAO.clearUserToken(anyString())).thenReturn(true);
+
+        LogoutResponseDTO response = assertInstanceOf(LogoutResponseDTO.class, authService.performLogout(request, userSession));
+        assertEquals(request.requestId(), response.requestId());
+
+        assertFalse(userSession.isLoggedIn());
+    }
+
+    @Test
+    void performLogout_NotLoggedIn() {
+
+        UserDAO userDAO = mock(UserDAO.class);
+        WalletDAO walletDAO = mock(WalletDAO.class);
+        LogoutRequestDTO request = new LogoutRequestDTO(1L);
+        Session userSession = new Session();
+
+        AuthService authService = new AuthService(userDAO, walletDAO);
+
+        AuthServiceException authServiceException = assertThrows(AuthServiceException.class, () -> authService.performLogout(request, userSession));
+        assertEquals(AuthServiceError.USER_NOT_LOGGED_IN, authServiceException.getAuthError());
+    }
 }
