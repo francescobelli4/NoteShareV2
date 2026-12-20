@@ -3,6 +3,7 @@ package app.models.storemodel;
 import app.entities.BoughtNoteEntity;
 import app.entities.StoreListingEntity;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -11,8 +12,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 class StoreModelTest {
 
@@ -41,6 +41,11 @@ class StoreModelTest {
     static void beforeAll() {
         storeModelListener = mock(StoreModelListener.class);
         storeModel.addListener(storeModelListener);
+    }
+
+    @BeforeEach
+    void setUp() {
+        clearInvocations(storeModelListener);
     }
 
     @Test
@@ -85,6 +90,8 @@ class StoreModelTest {
 
     @Test
     void reset() {
+        storeModel.reset();
+
         assertTrue(storeModel.getListings().isEmpty());
         assertTrue(storeModel.getMyListings().isEmpty());
         assertTrue(storeModel.getBoughtNotes().isEmpty());
