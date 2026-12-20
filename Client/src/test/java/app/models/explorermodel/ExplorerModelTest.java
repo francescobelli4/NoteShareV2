@@ -73,4 +73,12 @@ class ExplorerModelTest {
         assertNull(explorerModel.getSelectedItem());
         verify(explorerModelListener).onItemDeSelected();
     }
+
+    @Test
+    void reset() {
+        explorerModel.reset();
+        assertEquals(0, explorerModel.getItems().size());
+        assertNull(explorerModel.getSelectedItem());
+        assertEquals(ExplorerMode.LIBRARY, explorerModel.getMode());
+    }
 }

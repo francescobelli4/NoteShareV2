@@ -1,34 +1,25 @@
 package app.appcontrollers;
 
-import app.models.notemodel.NoteModel;
+import app.models.viewermodel.ViewerModel;
 import app.utils.PDFObject;
 import app.utils.PDFRenderer;
 
+import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
 
-/**
- * This controller is NOT testable at the moment because we can't mock the renderer!
- */
-public class NotesController {
+public class ViewerController {
 
-    private final NoteModel noteModel;
+    private final ViewerModel viewerModel;
     private PDFRenderer renderer;
 
-    public NotesController(NoteModel noteModel) {
-        this.noteModel = noteModel;
+    public ViewerController(ViewerModel viewerModel) {
+        this.viewerModel = viewerModel;
     }
 
-    /**
-     * This function should prepare the renderer and get the PDFObject built from the renderer to prepare the pages
-     * in the view.
-     * @param path The PDF file path
-     * @throws IOException in case of errors opening the PDF file
-     */
-    public void openPDF(String path) throws IOException {
-        renderer = new PDFRenderer(this);
-        PDFObject pdfObject = renderer.open(Path.of(path));
-        noteModel.pdfOpened(pdfObject);
+    public void openPDF(File file) throws IOException {
+        renderer = new PDFRenderer(this::pageRendered, this::pageDeleted);
+        PDFObject pdfObject = renderer.open(file);
+        viewerModel.pdfOpened(pdfObject);
     }
 
     /**
@@ -46,7 +37,7 @@ public class NotesController {
      * @param image the rendered image
      */
     public void pageRendered(int pageIndex, byte[] image) {
-        noteModel.pageRendered(pageIndex, image);
+        viewerModel.pageRendered(pageIndex, image);
     }
 
     /**
@@ -54,7 +45,7 @@ public class NotesController {
      * @param pageIndex the rendered page index
      */
     public void pageDeleted(int pageIndex) {
-        noteModel.pageDeleted(pageIndex);
+        viewerModel.pageDeleted(pageIndex);
     }
 
     /**

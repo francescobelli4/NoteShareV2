@@ -2,14 +2,16 @@ package app.daos.library;
 
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.note.NoteMetadata;
 
-import java.util.Objects;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DemoLibraryDAO implements LibraryDAO {
 
-    // In DEMO mode, these variables are needed to simulate the persistence of folders
-    private LibraryFolderEntity rootFolder;
-    private String username;
+    // In DEMO mode, this variable is needed to keep in memory the root folder for every user this client logs in as
+    private final Map<String, LibraryFolderEntity> temporaryAppFolder = new ConcurrentHashMap<>();
+
 
     /**
      * This function should load the full library. In demo mode, it's always made only of the root folder,
@@ -19,11 +21,15 @@ public class DemoLibraryDAO implements LibraryDAO {
      */
     @Override
     public LibraryFolderEntity loadFullLibrary(String username) {
-        if (rootFolder == null || !Objects.equals(this.username, username)) {
-            this.username = username;
-            rootFolder = new LibraryFolderEntity(username);
+
+        LibraryFolderEntity thisUserRootFolder = getRootFolder(username);
+
+        if (thisUserRootFolder == null) {
+            thisUserRootFolder = new LibraryFolderEntity(username);
+            temporaryAppFolder.put(username, thisUserRootFolder);
         }
-        return rootFolder;
+
+        return thisUserRootFolder;
     }
 
     /**
@@ -42,13 +48,13 @@ public class DemoLibraryDAO implements LibraryDAO {
      * This function should create a new note (IN PERSISTENT MEMORY) in a specified parent folder. In demo mode,
      * persistent memory is not used, so it should only return a new LibraryNoteEntity
      * @param name the new note's name
-     * @param path the actual PDF path
+     * @param metadata the new note's metadata, used to distinguish between local note and purchased note
      * @param parentFolder the new note's parent folder
      * @return the LibraryNoteEntity associated with the new note that was created.
      */
     @Override
-    public LibraryNoteEntity createNote(String name, String path, LibraryFolderEntity parentFolder) {
-        return new LibraryNoteEntity(name, path);
+    public LibraryNoteEntity createNote(String name, NoteMetadata metadata, LibraryFolderEntity parentFolder) {
+        return new LibraryNoteEntity(name, metadata);
     }
 
     @Override
@@ -69,5 +75,9 @@ public class DemoLibraryDAO implements LibraryDAO {
     @Override
     public void deleteNote(LibraryNoteEntity noteEntity) {
         // No-op in DEMO
+    }
+
+    private LibraryFolderEntity getRootFolder(String username) {
+        return temporaryAppFolder.get(username);
     }
 }

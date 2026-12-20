@@ -1,5 +1,6 @@
-package app.models.notemodel;
+package app.models.viewermodel;
 
+import app.models.Model;
 import app.utils.ListenerHelper;
 import app.utils.PDFObject;
 import app.utils.Subscription;
@@ -8,11 +9,11 @@ import app.utils.Subscription;
  * This model represents a note in the app. Actually, we only need to be able to view the note, so this class should
  * only provide events to notify the view when a page is rendered or deleted from memory.
  */
-public class NoteModel {
+public class ViewerModel implements Model {
 
-    private final ListenerHelper<NoteModelListener> listeners = new ListenerHelper<>();
+    private final ListenerHelper<ViewerModelListener> listeners = new ListenerHelper<>();
 
-    public Subscription addListener(NoteModelListener listener) {
+    public Subscription addListener(ViewerModelListener listener) {
         return listeners.subscribe(listener);
     }
 
@@ -26,5 +27,10 @@ public class NoteModel {
 
     public void pageDeleted(int index) {
         listeners.triggerEvent(listener -> listener.onPageDeleted(index));
+    }
+
+    @Override
+    public void reset() {
+        // No-op
     }
 }

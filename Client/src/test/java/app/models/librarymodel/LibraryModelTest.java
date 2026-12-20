@@ -2,6 +2,8 @@ package app.models.librarymodel;
 
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.note.LocalNote;
+import app.entities.note.NoteMetadata;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,7 +65,8 @@ class LibraryModelTest {
         LibraryFolderEntity newActiveFolder = new LibraryFolderEntity("newActiveFolder");
         libraryModel.changeActiveFolder(newActiveFolder);
 
-        LibraryNoteEntity childNote = new LibraryNoteEntity("childNote", "childPath");
+        NoteMetadata noteMetadata = new LocalNote("childPath");
+        LibraryNoteEntity childNote = new LibraryNoteEntity("childNote", noteMetadata);
         libraryModel.addNoteToActive(childNote);
 
         assertEquals(1, newActiveFolder.getNotes().size());
@@ -119,7 +122,8 @@ class LibraryModelTest {
 
         LibraryFolderEntity activeFolder = new LibraryFolderEntity("activeFolder");
         LibraryFolderEntity deletingFolder = new LibraryFolderEntity("deletingFolder");
-        LibraryNoteEntity clipboardNote = new LibraryNoteEntity("clipboardNote", "path");
+        NoteMetadata noteMetadata = new LocalNote("path");
+        LibraryNoteEntity clipboardNote = new LibraryNoteEntity("clipboardNote", noteMetadata);
 
         deletingFolder.addNote(clipboardNote);
         libraryModel.setClipboardItem(clipboardNote);
@@ -137,7 +141,8 @@ class LibraryModelTest {
     void deleteNoteFromActiveTest_Success() {
 
         LibraryFolderEntity activeFolder = new LibraryFolderEntity("activeFolder");
-        LibraryNoteEntity deletingNote = new LibraryNoteEntity("deletingNote", "path");
+        NoteMetadata noteMetadata = new LocalNote("path");
+        LibraryNoteEntity deletingNote = new LibraryNoteEntity("deletingNote", noteMetadata);
 
         libraryModel.changeActiveFolder(activeFolder);
         libraryModel.addNoteToActive(deletingNote);
@@ -151,7 +156,8 @@ class LibraryModelTest {
     void deleteNoteFromActiveTest_ClearsClipboard() {
 
         LibraryFolderEntity activeFolder = new LibraryFolderEntity("activeFolder");
-        LibraryNoteEntity deletingNote = new LibraryNoteEntity("deletingNote", "path");
+        NoteMetadata noteMetadata = new LocalNote("path");
+        LibraryNoteEntity deletingNote = new LibraryNoteEntity("deletingNote", noteMetadata);
 
         libraryModel.changeActiveFolder(activeFolder);
         libraryModel.addNoteToActive(deletingNote);
@@ -160,6 +166,12 @@ class LibraryModelTest {
         libraryModel.deleteNoteFromActive(deletingNote);
         assertEquals(0, activeFolder.getNotes().size());
         verify(libraryModelListener).noteDeleted(deletingNote);
+        assertNull(libraryModel.getClipboardItem());
+    }
+
+    @Test
+    void reset() {
+        libraryModel.reset();
         assertNull(libraryModel.getClipboardItem());
     }
 }

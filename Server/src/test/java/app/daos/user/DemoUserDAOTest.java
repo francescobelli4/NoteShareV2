@@ -65,4 +65,11 @@ class DemoUserDAOTest {
         assertEquals(user.hashedPassword(), updated.hashedPassword());
         assertEquals(user.role(), updated.role());
     }
+
+    @Test
+    void clearUserToken() {
+        assertFalse(userDAO.clearUserToken("name"));
+        assertTrue(userDAO.clearUserToken("username1"));
+        assertNull(userDAO.findUserByUsername("username1").token());
+    }
 }

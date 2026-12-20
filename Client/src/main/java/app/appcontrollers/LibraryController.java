@@ -1,19 +1,29 @@
 package app.appcontrollers;
 
 import app.daos.library.LibraryDAO;
+import app.daos.notefile.NoteFileDAO;
+import app.entities.BoughtNoteEntity;
 import app.entities.ExplorerItemEntity;
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.note.NoteMetadata;
+import app.entities.note.PurchasedNote;
 import app.exceptions.LibraryException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
 import app.models.usermodel.UserModel;
 import app.models.usermodel.UserModelListener;
+import app.utils.Utils;
 import errors.LibraryError;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * This class is an application controller which manages the creation of folders and notes. It should also update
@@ -25,12 +35,14 @@ public class LibraryController {
     private final ExplorerModel explorerModel;
     private final LibraryModel libraryModel;
     private final LibraryDAO libraryDAO;
+    private final NoteFileDAO noteFileDAO;
 
-    public LibraryController(UserModel userModel, ExplorerModel explorerModel, LibraryModel libraryModel, LibraryDAO libraryDAO) {
+    public LibraryController(UserModel userModel, ExplorerModel explorerModel, LibraryModel libraryModel, LibraryDAO libraryDAO, NoteFileDAO noteFileDAO) {
         this.userModel = userModel;
         this.explorerModel = explorerModel;
         this.libraryModel = libraryModel;
         this.libraryDAO = libraryDAO;
+        this.noteFileDAO = noteFileDAO;
 
         userModel.addListener(new UserModelListener() {
 
@@ -109,19 +121,65 @@ public class LibraryController {
      * exists.
      * In demo mode, creating a new note only consists in adding that new note to the active folder's notes
      * @param name the new note's name
-     * @param path the PDF file path
+     * @param metadata the note's metadata
      * @throws LibraryException in case a note with that name already exists
      */
-    public void createNoteInActive(String name, String path) throws LibraryException {
+    public void createNoteInActive(String name, NoteMetadata metadata) throws LibraryException {
+        createNoteInFolder(name, metadata, libraryModel.getActiveFolder());
+    }
 
+    public CompletableFuture<Void> addSelectedPurchasedNoteToLibrary() throws LibraryException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
         LibraryFolderEntity activeFolder = libraryModel.getActiveFolder();
-        LibraryNoteEntity libraryNoteEntity = libraryDAO.createNote(name, path, activeFolder);
 
-        if (activeFolder.hasNoteNamed(name)) throw new LibraryException(LibraryError.NOTE_ALREADY_EXISTS);
+        if (!(selectedItem instanceof BoughtNoteEntity boughtNoteEntity)) {
+            throw new LibraryException(LibraryError.NOT_A_BOUGHT_NOTE);
+        }
+
+        NoteMetadata metadata = new PurchasedNote(boughtNoteEntity.getListingId(), null);
+        createNoteInFolder(boughtNoteEntity.getName(), metadata, activeFolder);
+        return CompletableFuture.completedFuture(null);
+    }
+
+    public CompletableFuture<Void> downloadNoteFile() throws LibraryException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+        LibraryFolderEntity activeFolder = libraryModel.getActiveFolder();
+
+        if (!(selectedItem instanceof LibraryNoteEntity note)) {
+            throw new LibraryException(LibraryError.NOT_A_NOTE);
+        }
+
+        if (!(note.getMetadata() instanceof PurchasedNote metadata)) {
+            throw new LibraryException(LibraryError.NOT_A_BOUGHT_NOTE);
+        }
+
+        return getFileFromListingId(metadata.listingId()).thenAccept(file -> {
+            Path dest = Utils.getUserPurchasedNoteDir(userModel.getUsername()).resolve(metadata.listingId() + ".pdf");
+
+            try {
+                if (!noteFileDAO.saveFile(dest, Files.readAllBytes(file.toPath()))) {
+                    throw new LibraryException(LibraryError.COULD_NOT_GET_FILE);
+                }
+            } catch (IOException _) {
+                throw new LibraryException(LibraryError.COULD_NOT_GET_FILE);
+            }
+
+            deleteNote(note);
+            createNoteInFolder(note.getName(), new PurchasedNote(metadata.listingId(), dest.toString()), activeFolder);
+        });
+    }
+
+    private void createNoteInFolder(String name, NoteMetadata metadata, LibraryFolderEntity folder) throws LibraryException {
+
+        LibraryNoteEntity libraryNoteEntity = libraryDAO.createNote(name, metadata, folder);
+
+        if (folder.hasNoteNamed(name)) throw new LibraryException(LibraryError.NOTE_ALREADY_EXISTS);
 
         libraryModel.addNoteToActive(libraryNoteEntity);
 
-        if (shouldUpdateExplorer()) explorerModel.setItems(toExplorerItemEntityList(activeFolder));
+        if (shouldUpdateExplorer()) explorerModel.setItems(toExplorerItemEntityList(folder));
     }
 
     /**
@@ -234,6 +292,14 @@ public class LibraryController {
         explorerModel.deSelectItem();
 
         if (shouldUpdateExplorer()) explorerModel.setItems(toExplorerItemEntityList(libraryModel.getActiveFolder()));
+    }
+
+    public CompletableFuture<File> getFileFromNote(LibraryNoteEntity libraryNoteEntity) {
+        return noteFileDAO.getFile(libraryNoteEntity);
+    }
+
+    public CompletableFuture<File> getFileFromListingId(String listingId) {
+        return noteFileDAO.getFromServer(listingId);
     }
 
     /* UTILS */

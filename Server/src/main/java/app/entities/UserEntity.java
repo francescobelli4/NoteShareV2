@@ -10,7 +10,6 @@ public record UserEntity(String username, String hashedPassword, Role role, Stri
         Objects.requireNonNull(username);
         Objects.requireNonNull(hashedPassword);
         Objects.requireNonNull(role);
-        Objects.requireNonNull(token);
     }
 
     /**
@@ -20,5 +19,9 @@ public record UserEntity(String username, String hashedPassword, Role role, Stri
      */
     public UserEntity updateToken(String newToken) {
         return new UserEntity(username, hashedPassword, role, newToken);
+    }
+
+    public UserEntity clearToken() {
+        return new UserEntity(username, hashedPassword, role, null);
     }
 }

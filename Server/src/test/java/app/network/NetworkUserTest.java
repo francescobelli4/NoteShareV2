@@ -4,6 +4,7 @@ import dtos.LoginRequestDTO;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -18,6 +19,7 @@ class NetworkUserTest {
     @Test
     void testRead() throws IOException {
 
+        UsersManager usersManager = new UsersManager();
         MessageHandler messageHandler = mock(MessageHandler.class);
         LoginRequestDTO fakeRequest = new LoginRequestDTO(1, "username", "password");
         ServerSocket fakeServer = new ServerSocket(0);
@@ -28,6 +30,8 @@ class NetworkUserTest {
                 Socket clientSocket = new Socket("localhost", fakeServer.getLocalPort());
 
                 ObjectOutputStream objectOutputStream = new ObjectOutputStream(clientSocket.getOutputStream());
+                new ObjectInputStream(clientSocket.getInputStream());
+
                 objectOutputStream.writeObject(fakeRequest);
                 objectOutputStream.flush();
                 clientSocket.close();
@@ -41,7 +45,7 @@ class NetworkUserTest {
         // Accepting the fake client on the fake server and running a NetworkUser to see if run() method in
         // NetworkUser calls MessageHandler.handleMessage
         Socket clientOnServerSocket = fakeServer.accept();
-        NetworkUser networkUser = new NetworkUser(clientOnServerSocket, messageHandler);
+        NetworkUser networkUser = new NetworkUser(clientOnServerSocket, messageHandler, usersManager);
         networkUser.run();
         verify(messageHandler).handleMessage(any(LoginRequestDTO.class), any(Session.class));
         assertTrue(clientOnServerSocket.isClosed());

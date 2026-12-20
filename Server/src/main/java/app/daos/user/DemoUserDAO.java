@@ -58,6 +58,15 @@ public class DemoUserDAO implements UserDAO {
         return updatedUserEntity;
     }
 
+    @Override
+    public boolean clearUserToken(String username) {
+
+        UserEntity oldUser = findUserByUsername(username);
+        if (oldUser == null) return false;
+
+        return users.put(username, oldUser.clearToken()) != null;
+    }
+
     public Map<String, UserEntity> getUsers() {
         return users;
     }

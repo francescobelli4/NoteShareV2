@@ -5,14 +5,20 @@ import permissions.Role;
 
 public class Session {
 
-    private String username;
-    private Role role;
+    private String username = null;
+    private Role role = null;
     private boolean loggedIn = false;
 
     public void logIn(String username, Role role) {
         this.username = username;
         this.role = role;
         loggedIn = true;
+    }
+
+    public void logOut() {
+        this.username = null;
+        this.role = null;
+        loggedIn = false;
     }
 
     public boolean hasPermission(Permission permission) {

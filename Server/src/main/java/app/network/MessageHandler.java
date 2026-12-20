@@ -41,6 +41,7 @@ public class MessageHandler {
     private Response handle(Request request, Session userSession) throws ServiceException {
         return switch (request) {
             case LoginRequestDTO r -> services.authService().performLogin(r, userSession);
+            case LogoutRequestDTO r -> services.authService().performLogout(r, userSession);
             case RegisterRequestDTO r -> services.authService().performRegister(r, userSession);
             case LoginUsingTokenRequestDTO r -> services.authService().performLoginUsingToken(r, userSession);
             case GetWalletBalanceRequestDTO r -> services.walletService().getWalletBalance(r, userSession);
@@ -48,6 +49,11 @@ public class MessageHandler {
             case UploadListingFileRequestDTO r -> services.storeService().performSaveListing(r, userSession);
             case QueryListingsRequestDTO r -> services.storeService().performListingQuery(r, userSession);
             case DeleteListingRequestDTO r -> services.storeService().performDeleteListing(r, userSession);
+            case BuyListingRequestDTO r -> services.storeService().performBuyListing(r, userSession);
+            case GetBoughtNotesRequestDTO r -> services.storeService().performGetBoughtNotes(r, userSession);
+            case ReviewListingRequestDTO r -> services.storeService().performReviewListing(r, userSession);
+            case ReportListingRequestDTO r -> services.storeService().performReportListing(r, userSession);
+            case GetBoughtNoteFileRequestDTO r -> services.storeService().performGetBoughtNoteFile(r, userSession);
         };
     }
 }

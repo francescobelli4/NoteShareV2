@@ -1,13 +1,15 @@
 package app.entities;
 
+import app.entities.note.NoteMetadata;
+
 public final class LibraryNoteEntity extends ExplorerItemEntity {
 
     private LibraryFolderEntity parentFolder;
-    private final String path;
+    private final NoteMetadata metadata;
 
-    public LibraryNoteEntity(String name, String path) {
+    public LibraryNoteEntity(String name, NoteMetadata metadata) {
         super(name);
-        this.path = path;
+        this.metadata = metadata;
     }
 
     public LibraryFolderEntity getParentFolder() {
@@ -18,7 +20,7 @@ public final class LibraryNoteEntity extends ExplorerItemEntity {
         this.parentFolder = parentFolder;
     }
 
-    public String getPath() {
-        return path;
+    public NoteMetadata getMetadata() {
+        return metadata;
     }
 }

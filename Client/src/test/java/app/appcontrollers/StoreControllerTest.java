@@ -2,10 +2,9 @@ package app.appcontrollers;
 
 import app.beans.CreateListingBean;
 import app.beans.QueryListingsBean;
-import app.entities.ExplorerItemEntity;
-import app.entities.LibraryFolderEntity;
-import app.entities.LibraryNoteEntity;
-import app.entities.StoreListingEntity;
+import app.entities.*;
+import app.entities.note.LocalNote;
+import app.entities.note.NoteMetadata;
 import app.exceptions.StoreException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
@@ -15,14 +14,17 @@ import app.network.ConnectionManager;
 import dtos.*;
 import errors.CreateListingError;
 import errors.DeleteListingError;
+import errors.ReviewListingError;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
+import utils.ReportReason;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -167,8 +169,9 @@ class StoreControllerTest {
         CreateListingBean createListingBean = new CreateListingBean("testName", 100, "testDesc");
 
         LibraryNoteEntity selectedItem = mock(LibraryNoteEntity.class);
+        NoteMetadata noteMetadata = new LocalNote("testPath");
         when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
-        when(selectedItem.getPath()).thenReturn("testPath");
+        when(selectedItem.getMetadata()).thenReturn(noteMetadata);
 
         try (
                 MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class);
@@ -184,6 +187,141 @@ class StoreControllerTest {
             CompletableFuture<Void> r = storeController.performCreateListing(createListingBean);
 
             assertDoesNotThrow(r::join);
+        }
+    }
+
+    @Test
+    void performReviewSelectedListing() {
+
+        ReviewListingResponseDTO response = mock(ReviewListingResponseDTO.class);
+        BoughtNoteEntity selectedItem = new BoughtNoteEntity(
+                "listingId",
+                "name",
+                "sellerUsername",
+                5,
+                Instant.now()
+        );
+
+        when(response.listingId()).thenReturn("testId");
+        when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(ReviewListingRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            CompletableFuture<Void> future = storeController.performReviewSelectedListing(2);
+            assertDoesNotThrow(future::join);
+        }
+    }
+
+    @Test
+    void performReviewSelectedListing_NotABoughtNote() {
+
+        StoreListingEntity selectedItem = mock(StoreListingEntity.class);
+        when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
+
+        StoreException e = assertThrows(StoreException.class, () -> storeController.performReviewSelectedListing(2));
+        assertEquals(ReviewListingError.NOT_A_BOUGHT_NOTE, e.getStoreError());
+    }
+
+    @Test
+    void performReportSelectedListing() {
+
+        ReportListingResponseDTO response = mock(ReportListingResponseDTO.class);
+        BoughtNoteEntity selectedItem = new BoughtNoteEntity(
+                "listingId",
+                "name",
+                "sellerUsername",
+                5,
+                Instant.now()
+        );
+
+        when(response.listingId()).thenReturn("testId");
+        when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(ReportListingRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            CompletableFuture<Void> future = storeController.performReportSelectedListing(ReportReason.NOT_AS_DESCRIBED);
+            assertDoesNotThrow(future::join);
+        }
+    }
+
+    @Test
+    void performReportSelectedListing_NotABoughtNote() {
+
+        StoreListingEntity selectedItem = mock(StoreListingEntity.class);
+        when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
+
+        StoreException e = assertThrows(StoreException.class, () -> storeController.performReportSelectedListing(ReportReason.NOT_AS_DESCRIBED));
+        assertEquals(ReviewListingError.NOT_A_BOUGHT_NOTE, e.getStoreError());
+    }
+
+    @Test
+    void performBuyNote() {
+
+        BuyListingResponseDTO response = mock(BuyListingResponseDTO.class);
+        StoreListingEntity selectedItem = new StoreListingEntity(
+                "listingId",
+                "name",
+                "sellerUsername",
+                5,
+                1,
+                1,
+                "dsadada adsad a"
+        );
+
+        when(response.listingId()).thenReturn("testId");
+        when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(BuyListingRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            CompletableFuture<Void> future = storeController.performBuyNote(selectedItem.getId());
+            assertDoesNotThrow(future::join);
+        }
+    }
+
+    @Test
+    void performGetBoughtNotes() {
+
+        when(mockedExplorerModel.getMode()).thenReturn(ExplorerMode.BOUGHT_NOTES);
+        GetBoughtNotesResponseDTO response = new GetBoughtNotesResponseDTO(
+                1L,
+                List.of(new BoughtNoteDTO(
+                        "listingId",
+                        "name",
+                        "sellerUsername",
+                        5,
+                        Instant.MAX
+                ))
+        );
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(GetBoughtNotesRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            storeController.performGetBoughtNotes();
+
+            ArgumentCaptor<List<BoughtNoteEntity>> captor = ArgumentCaptor.forClass(List.class);
+            verify(mockedStoreModel).setBoughtNotes(captor.capture());
+            verify(mockedExplorerModel).setItems(captor.capture());
+
+            List<BoughtNoteEntity> saved = captor.getValue();
+            assertEquals(1, saved.size());
+
+            BoughtNoteEntity entity = saved.getFirst();
+            assertEquals("listingId", entity.getListingId());
+            assertEquals("name", entity.getName());
+            assertEquals("sellerUsername", entity.getSellerUsername());
+            assertEquals(5, entity.getPrice());
+            assertEquals(Instant.MAX, entity.getDate());
         }
     }
 }

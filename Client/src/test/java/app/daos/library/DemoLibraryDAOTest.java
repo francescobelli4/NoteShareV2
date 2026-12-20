@@ -2,6 +2,8 @@ package app.daos.library;
 
 import app.entities.LibraryFolderEntity;
 import app.entities.LibraryNoteEntity;
+import app.entities.note.LocalNote;
+import app.entities.note.NoteMetadata;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,7 +28,8 @@ class DemoLibraryDAOTest {
 
     @Test
     void createNote() {
-        LibraryNoteEntity newNote = demoLibraryDAO.createNote("testNote", "testPath", new LibraryFolderEntity("dcc"));
+        NoteMetadata metadata = new LocalNote("testPath");
+        LibraryNoteEntity newNote = demoLibraryDAO.createNote("testNote", metadata, new LibraryFolderEntity("dcc"));
         assertNotNull(newNote);
         assertEquals("testNote", newNote.getName());
     }
@@ -34,7 +37,8 @@ class DemoLibraryDAOTest {
     @Test
     void noOps() {
         LibraryFolderEntity libFolder = new LibraryFolderEntity("name");
-        LibraryNoteEntity libNote = new LibraryNoteEntity("name", "path");
+        NoteMetadata metadata = new LocalNote("testPath");
+        LibraryNoteEntity libNote = new LibraryNoteEntity("name", metadata);
         demoLibraryDAO.deleteFolder(libFolder);
         demoLibraryDAO.deleteNote(libNote);
         demoLibraryDAO.pasteFolder(libFolder, libFolder);

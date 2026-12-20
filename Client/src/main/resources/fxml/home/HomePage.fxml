@@ -24,43 +24,46 @@
     <rowConstraints>
         <RowConstraints vgrow="ALWAYS" />
     </rowConstraints>
-   <VBox styleClass="card">
-      <children>
-      
-          <!-- Left bar -->
-          <VBox spacing="8">
-              <padding>
-                  <Insets bottom="24" left="16" right="16" top="24" />
-              </padding>
-              <Button fx:id="yourNotesButton" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="%your_notes" />
-              <Button fx:id="storeButton" maxWidth="Infinity" styleClass="nav-button" text="%store" visible="false" managed="false" />
-              <Button fx:id="myListingsButton" maxWidth="Infinity" styleClass="nav-button" text="%my_listings" visible="false" managed="false" />
-              <Button fx:id="sharedNotesButton" maxWidth="Infinity" styleClass="nav-button" text="%shared_notes" visible="false" managed="false" />
-          </VBox>
-         <Region VBox.vgrow="ALWAYS" />
-         <VBox alignment="CENTER" spacing="16.0">
-            <children>
-                <VBox fx:id="guestBox" alignment="CENTER" spacing="16.0">
-                    <ImageView fitHeight="100.0" fitWidth="218.0" pickOnBounds="true" preserveRatio="true">
-                        <image>
-                            <Image url="@../styles/icons/user.png" />
-                        </image>
-                    </ImageView>
-                    <Button fx:id="loginButton" maxWidth="Infinity" styleClass="button-primary" text="%login" />
-                </VBox>
-
-                <StackPane fx:id="userBoxContainer" managed="false" visible="false">
-                    <padding>
-                        <Insets bottom="24.0" left="16.0" right="16.0" top="24.0" />
-                    </padding>
-                </StackPane>
-            </children>
+    <!-- Left bar -->
+    <VBox styleClass="card">
+        <VBox spacing="8">
             <padding>
-               <Insets bottom="24.0" left="16.0" right="16.0" top="24.0" />
+                <Insets bottom="24" left="16" right="16" top="24"/>
             </padding>
-         </VBox>
-      </children>
-   </VBox>
+            <Button fx:id="yourNotesButton" maxWidth="Infinity" styleClass="nav-button, nav-button-active"
+                    text="%your_notes"/>
+            <Button fx:id="boughtNotesButton" maxWidth="Infinity" styleClass="nav-button" text="%bought_notes"
+                    visible="false" managed="false"/>
+            <Button fx:id="storeButton" maxWidth="Infinity" styleClass="nav-button" text="%store" visible="false"
+                    managed="false"/>
+            <Button fx:id="myListingsButton" maxWidth="Infinity" styleClass="nav-button" text="%my_listings"
+                    visible="false" managed="false"/>
+            <Button fx:id="sharedNotesButton" maxWidth="Infinity" styleClass="nav-button" text="%shared_notes"
+                    visible="false" managed="false"/>
+        </VBox>
+        <Region VBox.vgrow="ALWAYS"/>
+        <VBox alignment="CENTER" spacing="16.0">
+           <children>
+               <VBox fx:id="guestBox" alignment="CENTER" spacing="16.0">
+                   <ImageView fitHeight="100.0" fitWidth="218.0" pickOnBounds="true" preserveRatio="true">
+                       <image>
+                           <Image url="@../styles/icons/user.png"/>
+                       </image>
+                   </ImageView>
+                   <Button fx:id="loginButton" maxWidth="Infinity" styleClass="button-primary" text="%login"/>
+               </VBox>
+
+               <StackPane fx:id="userBoxContainer" managed="false" visible="false">
+                   <padding>
+                       <Insets bottom="24.0" left="16.0" right="16.0" top="24.0"/>
+                   </padding>
+               </StackPane>
+           </children>
+           <padding>
+               <Insets bottom="24.0" left="16.0" right="16.0" top="24.0"/>
+           </padding>
+        </VBox>
+    </VBox>
 
     <!-- Main -->
     <StackPane styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">

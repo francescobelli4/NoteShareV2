@@ -52,7 +52,10 @@
             **/CreateListingError.java,
             **/DeleteListingError.java,
             **/StoreServiceError.java,
-            **/ListingQueryOrder.java
+            **/ListingQueryOrder.java,
+            **/ReportListingError.java,
+            **/ReportReason.java,
+            **/ReviewListingError.java
         </sonar.coverage.exclusions>
         <!-- Excluding views from code duplication checks -->
         <sonar.cpd.exclusions>**/views/fx/**</sonar.cpd.exclusions>

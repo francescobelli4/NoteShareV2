@@ -29,4 +29,19 @@ class SessionTest {
 
         assertTrue(session.hasPermission(Permission.BUY_NOTES));
     }
+
+    @Test
+    void logOut() {
+        session.logIn("username", Role.STUDENT);
+
+        assertEquals("username", session.getUsername());
+        assertEquals(Role.STUDENT, session.getRole());
+        assertTrue(session.isLoggedIn());
+
+        session.logOut();
+
+        assertNull(session.getUsername());
+        assertNull(session.getRole());
+        assertFalse(session.isLoggedIn());
+    }
 }

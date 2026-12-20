@@ -1,5 +1,6 @@
 package app.network;
 
+import app.appcontrollers.AppControllers;
 import dtos.LoginRequestDTO;
 import dtos.LoginResponseDTO;
 import dtos.Request;
@@ -19,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
 
 class ConnectionManagerTest {
 
@@ -55,7 +57,7 @@ class ConnectionManagerTest {
         });
         serverThread.start();
 
-        ConnectionManager.initializeConnection("localhost", testServer.getLocalPort());
+        ConnectionManager.initializeConnection("localhost", testServer.getLocalPort(), new EventHandler(mock(AppControllers.class)));
     }
 
 
