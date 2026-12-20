@@ -35,6 +35,13 @@ public class StoreService {
         this.userNotifier = userNotifier;
     }
 
+    /**
+     * This function should send the note's PDF file to the requesting user, if he bought that note.
+     * @param getBoughtNoteFileRequestDTO the received DTO
+     * @param userSession the session associated with this client
+     * @return a GetBoughtNoteFileResponseDTO that contains the file as byte[]
+     * @throws StoreServiceException an exception that contains the error's cause
+     */
     public Response performGetBoughtNoteFile(GetBoughtNoteFileRequestDTO getBoughtNoteFileRequestDTO, Session userSession) throws StoreServiceException {
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
@@ -49,6 +56,13 @@ public class StoreService {
         return new GetBoughtNoteFileResponseDTO(getBoughtNoteFileRequestDTO.requestId(), getBoughtNoteFileRequestDTO.listingId(), file);
     }
 
+    /**
+     * This function should add a report to a listing.
+     * @param reportListingRequestDTO the received DTO
+     * @param userSession the session associated with this client
+     * @return a ReportListingResponseDTO to confirm the successful report to the client
+     * @throws StoreServiceException in case of errors...
+     */
     public Response performReportListing(ReportListingRequestDTO reportListingRequestDTO, Session userSession) throws StoreServiceException {
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
@@ -68,6 +82,13 @@ public class StoreService {
         return new ReportListingResponseDTO(reportListingRequestDTO.requestId(), reportListingRequestDTO.listingId());
     }
 
+    /**
+     * This function should add a review to a listing.
+     * @param reviewListingRequestDTO the received DTO
+     * @param userSession the session associated with this client
+     * @return a ReviewListingResponseDTO to confirm the successful review to the client
+     * @throws StoreServiceException in case of errors...
+     */
     public Response performReviewListing(ReviewListingRequestDTO reviewListingRequestDTO, Session userSession) throws StoreServiceException {
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
@@ -87,6 +108,14 @@ public class StoreService {
         return new ReviewListingResponseDTO(reviewListingRequestDTO.requestId(), reviewListingRequestDTO.listingId());
     }
 
+    /**
+     * This function should add a new PurchaseEntity to this user's purchases
+     * @param buyListingRequestDTO the received DTO
+     * @param userSession the session associated with this client
+     * @return a BuyListingResponseDTO to confirm the successful purchase to the client
+     * @throws StoreServiceException in case of store errors
+     * @throws ProfileServiceException in case of profile errors
+     */
     public Response performBuyListing(BuyListingRequestDTO buyListingRequestDTO, Session userSession) throws StoreServiceException, ProfileServiceException {
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
@@ -129,6 +158,13 @@ public class StoreService {
         return new BuyListingResponseDTO(buyListingRequestDTO.requestId(), buyListingRequestDTO.listingId());
     }
 
+    /**
+     * This function should send the list of this user's bought notes to the client.
+     * @param getBoughtNotesRequestDTO the received DTO
+     * @param userSession the session associated with this client
+     * @return a GetBoughtNotesResponseDTO that contains the list
+     * @throws StoreServiceException in case of errors
+     */
     public Response performGetBoughtNotes(GetBoughtNotesRequestDTO getBoughtNotesRequestDTO, Session userSession) throws StoreServiceException {
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 

@@ -41,6 +41,12 @@ public class StoreController {
         this.userModel = userModel;
     }
 
+    /**
+     * This function should contact the server to add a report to a purchased note
+     * @param reportReason The reason for that report
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     * @throws StoreException in case the selected item is not a BoughtNoteEntity
+     */
     public CompletableFuture<Void> performReportSelectedListing(ReportReason reportReason) throws StoreException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
@@ -52,6 +58,12 @@ public class StoreController {
         throw new StoreException(ReviewListingError.NOT_A_BOUGHT_NOTE);
     }
 
+    /**
+     * This function should contact the server to report a note basing on its listingId.
+     * @param listingId the note's id
+     * @param reportReason the reason for that report
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performReportListing(String listingId, ReportReason reportReason) {
 
         ReportListingRequestDTO request = new ReportListingRequestDTO(
@@ -70,6 +82,12 @@ public class StoreController {
                 });
     }
 
+    /**
+     * This function should contact the server to add a review to a purchased note.
+     * @param value the review value
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     * @throws StoreException in case the selected item is not a BoughtNoteEntity
+     */
     public CompletableFuture<Void> performReviewSelectedListing(int value) throws StoreException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
@@ -81,6 +99,12 @@ public class StoreController {
         throw new StoreException(ReviewListingError.NOT_A_BOUGHT_NOTE);
     }
 
+    /**
+     * This function should contact the server to add a review to a note basing on its listingId.
+     * @param listingId the note's listingId
+     * @param value the review value
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performReviewListing(String listingId, int value) {
 
         ReviewListingRequestDTO request = new ReviewListingRequestDTO(
@@ -99,6 +123,12 @@ public class StoreController {
                 });
     }
 
+    /**
+     * This function should contact the server to buy a note, basing on its listingId. If the future is completed with
+     * no exceptions, the note was successfully bought.
+     * @param listingId the note's listingId
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performBuyNote(String listingId) {
 
         BuyListingRequestDTO request = new BuyListingRequestDTO(
@@ -116,6 +146,11 @@ public class StoreController {
                 });
     }
 
+    /**
+     * This function should contact the server to retrieve this user's bought notes. It should also update the
+     * storeModel and the explorerModel to display the results.
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performGetBoughtNotes() {
 
         GetBoughtNotesRequestDTO request = new GetBoughtNotesRequestDTO(
