@@ -37,16 +37,16 @@ class LibraryControllerTest {
 
     @TempDir Path tempDir;
 
-    private static LibraryController libraryController;
-    private static ExplorerModel mockedExplorerModel;
-    private static LibraryModel libraryModel;
-    private static DemoLibraryDAO mockedLibraryDAO;
-    private static DemoNoteFileDAO mockedNoteFileDAO;
-    private static LibraryFolderEntity rootFolder;
+    private LibraryController libraryController;
+    private ExplorerModel mockedExplorerModel;
+    private LibraryModel libraryModel;
+    private DemoLibraryDAO mockedLibraryDAO;
+    private DemoNoteFileDAO mockedNoteFileDAO;
+    private LibraryFolderEntity rootFolder;
 
-    @BeforeAll
-    static void beforeAll() {
 
+    @BeforeEach
+    void setUp() {
         UserModel userModel = new UserModel();
         userModel.logIn("username", Role.STUDENT);
 
@@ -66,10 +66,7 @@ class LibraryControllerTest {
 
 
         libraryController = new LibraryController(userModel, mockedExplorerModel, libraryModel, mockedLibraryDAO, mockedNoteFileDAO);
-    }
 
-    @BeforeEach
-    void setUp() {
         clearInvocations(mockedExplorerModel);
     }
 
@@ -368,12 +365,12 @@ class LibraryControllerTest {
     @Test
     void downloadNoteFile() throws IOException {
 
-        LibraryNoteEntity selectedItem = new LibraryNoteEntity("name", new PurchasedNote("listingId", null));
+        LibraryNoteEntity selectedItem = new LibraryNoteEntity("newNote", new PurchasedNote("listingId", null));
         LibraryFolderEntity activeFolder = new LibraryFolderEntity("folder");
 
         Path downloaded = Files.write(tempDir.resolve("tmp.pdf"), new byte[1]);
 
-        when(mockedLibraryDAO.createNote(eq("name"), any(), any())).thenCallRealMethod();
+        when(mockedLibraryDAO.createNote(eq("newNote"), any(), any())).thenCallRealMethod();
         when(mockedExplorerModel.getSelectedItem()).thenReturn(selectedItem);
         when(mockedNoteFileDAO.getFromServer(anyString())).thenReturn(CompletableFuture.completedFuture(downloaded.toFile()));
         when(mockedNoteFileDAO.saveFile(any(), any())).thenReturn(true);
