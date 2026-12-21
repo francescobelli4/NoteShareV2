@@ -4,7 +4,6 @@ import errors.CreateListingError;
 import errors.ReviewListingError;
 import errors.UploadListingError;
 
-import java.io.File;
 import java.util.Optional;
 
 public class StoreRules {
