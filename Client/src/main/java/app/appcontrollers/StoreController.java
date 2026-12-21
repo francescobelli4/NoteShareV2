@@ -14,17 +14,16 @@ import app.models.storemodel.StoreModel;
 import app.models.usermodel.UserModel;
 import app.network.ConnectionManager;
 import dtos.*;
-import errors.CreateListingError;
-import errors.DeleteListingError;
-import errors.ReviewListingError;
-import errors.StoreError;
+import errors.*;
 import utils.ReportReason;
+import utils.StoreRules;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -340,6 +339,9 @@ public class StoreController {
         } catch (IOException _) {
             throw new StoreException(CreateListingError.COULD_NOT_READ_FILE);
         }
+
+        Optional<UploadListingError> fileError = StoreRules.isFileValid(fileBytes);
+        if (fileError.isPresent()) throw new StoreException(fileError.get());
 
         UploadListingFileRequestDTO request = new UploadListingFileRequestDTO(ConnectionManager.nextRequestId(), listingId, fileBytes);
 
