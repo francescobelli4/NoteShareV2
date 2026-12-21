@@ -52,7 +52,6 @@ public class DemoUserDAO implements UserDAO {
      * @param userEntity the entity that has to be updated
      * @param token the new token
      * @return the new updated entity
-     *
      */
     @Override
     public UserEntity updateUserToken(UserEntity userEntity, String token) {
@@ -61,6 +60,12 @@ public class DemoUserDAO implements UserDAO {
         return updatedUserEntity;
     }
 
+    /**
+     * This function should replace the old UserEntity with a new one with the updated role.
+     * @param user the entity that has to be updated
+     * @param role the new role
+     * @return the new updated entity
+     */
     @Override
     public UserEntity updateUserRole(UserEntity user, Role role) {
         UserEntity updatedUserEntity = user.updateRole(role);
@@ -68,6 +73,11 @@ public class DemoUserDAO implements UserDAO {
         return updatedUserEntity;
     }
 
+    /**
+     * This function should replace the old UserEntity with a new one with a null token
+     * @param username the user's username
+     * @return true is the operation was successful
+     */
     @Override
     public boolean clearUserToken(String username) {
 
@@ -77,6 +87,11 @@ public class DemoUserDAO implements UserDAO {
         return users.put(username, oldUser.clearToken()) != null;
     }
 
+    /**
+     * This function should query the users list basing on a nameQuery
+     * @param nameQuery a string used to find the matching users
+     * @return a List of UserEntities matching the nameQuery
+     */
     @Override
     public List<UserEntity> queryUsers(String nameQuery) {
 
@@ -87,7 +102,7 @@ public class DemoUserDAO implements UserDAO {
             filteredUsers = filteredUsers.filter(l -> l.username().toLowerCase().contains(name));
         }
 
-        return filteredUsers.toList();
+        return List.copyOf(filteredUsers.toList());
     }
 
     public Map<String, UserEntity> getUsers() {

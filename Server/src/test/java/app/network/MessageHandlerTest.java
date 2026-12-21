@@ -1,6 +1,7 @@
 package app.network;
 
 import app.exceptions.AuthServiceException;
+import app.exceptions.ModerationServiceException;
 import app.exceptions.ProfileServiceException;
 import app.exceptions.StoreServiceException;
 import app.services.*;
@@ -421,6 +422,58 @@ class MessageHandlerTest {
         Response resp = messageHandler.handleMessage(getLogoutRequestDTO, session);
 
         verify(authService).performLogout(getLogoutRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ChangeUserRole() throws ModerationServiceException {
+
+        ChangeUserRoleRequestDTO getChangeUserRoleRequestDTO = new ChangeUserRoleRequestDTO(1L, "username", Role.MODERATOR);
+
+        when(moderationService.performChangeUserRole(getChangeUserRoleRequestDTO, session)).thenReturn(new ChangeUserRoleResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(getChangeUserRoleRequestDTO, session);
+
+        verify(moderationService).performChangeUserRole(getChangeUserRoleRequestDTO, session);
+        assertInstanceOf(ChangeUserRoleResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ChangeUserRoleError() throws ModerationServiceException {
+
+        ChangeUserRoleRequestDTO changeUserRoleRequestDTO = new ChangeUserRoleRequestDTO(1L, "username", Role.MODERATOR);
+
+        when(moderationService.performChangeUserRole(changeUserRoleRequestDTO, session)).thenThrow(new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(changeUserRoleRequestDTO, session);
+
+        verify(moderationService).performChangeUserRole(changeUserRoleRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QueryUsers() throws ModerationServiceException {
+
+        QueryUsersRequestDTO queryUsersRequestDTO = new QueryUsersRequestDTO(1L, null);
+
+        when(moderationService.performQueryUsers(queryUsersRequestDTO, session)).thenReturn(new QueryUsersResponseDTO(1L, new ArrayList<>()));
+
+        Response resp = messageHandler.handleMessage(queryUsersRequestDTO, session);
+
+        verify(moderationService).performQueryUsers(queryUsersRequestDTO, session);
+        assertInstanceOf(QueryUsersResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QueryUsersError() throws ModerationServiceException {
+
+        QueryUsersRequestDTO queryUsersRequestDTO = new QueryUsersRequestDTO(1L, null);
+
+        when(moderationService.performQueryUsers(queryUsersRequestDTO, session)).thenThrow(new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(queryUsersRequestDTO, session);
+
+        verify(moderationService).performQueryUsers(queryUsersRequestDTO, session);
         assertInstanceOf(ErrorResponseDTO.class, resp);
     }
 }

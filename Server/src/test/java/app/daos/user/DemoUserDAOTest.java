@@ -1,19 +1,21 @@
 package app.daos.user;
 
 import app.entities.UserEntity;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import permissions.Role;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class DemoUserDAOTest {
 
-    private static DemoUserDAO userDAO;
-    private static UserEntity user;
+    private DemoUserDAO userDAO;
+    private UserEntity user;
 
-    @BeforeAll
-    static void setUp() {
+    @BeforeEach
+    void setUp() {
         userDAO = new DemoUserDAO();
 
         user = new UserEntity("username", "password", Role.STUDENT, "token");
@@ -69,7 +71,46 @@ class DemoUserDAOTest {
     @Test
     void clearUserToken() {
         assertFalse(userDAO.clearUserToken("name"));
-        assertTrue(userDAO.clearUserToken("username1"));
-        assertNull(userDAO.findUserByUsername("username1").token());
+        assertTrue(userDAO.clearUserToken("username"));
+        assertNull(userDAO.findUserByUsername("username").token());
+    }
+
+    @Test
+    void updateUserRole() {
+
+        UserEntity updated = userDAO.updateUserRole(user, Role.MODERATOR);
+
+        assertEquals(user.token(), updated.token());
+        assertEquals(user.username(), updated.username());
+        assertEquals(user.hashedPassword(), updated.hashedPassword());
+        assertEquals(Role.MODERATOR, updated.role());
+    }
+
+    @Test
+    void queryUsers() {
+        List<UserEntity> queried = userDAO.queryUsers("user");
+        assertEquals(1, queried.size());
+
+        assertEquals(queried.getFirst().token(), user.token());
+        assertEquals(queried.getFirst().username(), user.username());
+        assertEquals(queried.getFirst().hashedPassword(), user.hashedPassword());
+        assertEquals(queried.getFirst().role(), user.role());
+    }
+
+    @Test
+    void queryUsers_NoMatch() {
+        List<UserEntity> queried = userDAO.queryUsers("asdasd");
+        assertEquals(0, queried.size());
+    }
+
+    @Test
+    void queryUsers_NullNameQuery() {
+        List<UserEntity> queried = userDAO.queryUsers(null);
+        assertEquals(1, queried.size());
+
+        assertEquals(queried.getFirst().token(), user.token());
+        assertEquals(queried.getFirst().username(), user.username());
+        assertEquals(queried.getFirst().hashedPassword(), user.hashedPassword());
+        assertEquals(queried.getFirst().role(), user.role());
     }
 }

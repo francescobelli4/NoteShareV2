@@ -26,6 +26,14 @@ public class ModerationService {
         createDefaultModerator();
     }
 
+    /**
+     * This function should filter the users list by queryUsersRequestDTO.nameQuery to retrieve it to the requesting
+     * client.
+     * @param queryUsersRequestDTO the received DTO
+     * @param userSession the session associated with this client
+     * @return a QueryUsersResponseDTO that contains the queried list
+     * @throws ModerationServiceException in case of errors
+     */
     public Response performQueryUsers(QueryUsersRequestDTO queryUsersRequestDTO, Session userSession) throws ModerationServiceException {
         if (!userSession.isLoggedIn()) throw new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.VIEW_ALL_USERS)) throw new ModerationServiceException(ModerationServiceError.USER_CAN_NOT_QUERY_USERS);
@@ -41,6 +49,13 @@ public class ModerationService {
         return new QueryUsersResponseDTO(queryUsersRequestDTO.requestId(), users);
     }
 
+    /**
+     * This function should update a UserEntity's role.
+     * @param changeUserRoleRequestDTO the received DTO
+     * @param userSession the session associated with this client
+     * @return a ChangeUserRoleResponseDTO used to confirm the successful update to the client
+     * @throws ModerationServiceException in case of errors
+     */
     public Response performChangeUserRole(ChangeUserRoleRequestDTO changeUserRoleRequestDTO, Session userSession) throws ModerationServiceException {
         if (!userSession.isLoggedIn()) throw new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.VIEW_ALL_USERS)) throw new ModerationServiceException(ModerationServiceError.USER_CAN_NOT_EDIT_USERS);

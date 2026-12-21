@@ -2,14 +2,13 @@ package app.appcontrollers;
 
 import app.entities.ExplorerItemEntity;
 import app.entities.UserEntity;
-import app.exceptions.AuthException;
 import app.exceptions.ModerationException;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.models.moderationmodel.ModerationModel;
 import app.network.ConnectionManager;
 import dtos.*;
-import errors.AuthError;
+import errors.ModerationError;
 import errors.ModerationServiceError;
 import permissions.Role;
 
@@ -28,6 +27,12 @@ public class ModerationController {
         this.moderationModel = moderationModel;
     }
 
+    /**
+     * This function should contact the server to query the users list and retrieve a list of UserDTOs with the filtered
+     * users.
+     * @param nameQuery a string used to filter users by username
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performQueryUsers(String nameQuery) {
 
         QueryUsersRequestDTO request = new QueryUsersRequestDTO(
@@ -53,13 +58,19 @@ public class ModerationController {
 
                     if (inUsersMode()) explorerModel.setItems(users);
                 }
-                case ErrorResponseDTO error         -> throw new AuthException((AuthError) error.error());
+                case ErrorResponseDTO error         -> throw new ModerationException((ModerationError) error.error());
                 default                             -> throw new IllegalStateException("Unexpected response");
             }
         });
     }
 
-    public CompletableFuture<Void> performChangeSelectedUserRole(Role role) {
+    /**
+     * This function should contact the server to update a user's role.
+     * @param role the new role
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     * @throws ModerationException in case the selected user is not a UserEntity
+     */
+    public CompletableFuture<Void> performChangeSelectedUserRole(Role role) throws ModerationException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
 
@@ -68,6 +79,11 @@ public class ModerationController {
         return performChangeUserRole(user.getName(), role);
     }
 
+    /**
+     * This function should contact the server to update a user's role.
+     * @param role the new role
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performChangeUserRole(String username, Role role) {
 
         ChangeUserRoleRequestDTO request = new ChangeUserRoleRequestDTO(
@@ -80,7 +96,7 @@ public class ModerationController {
                 .thenAccept(response -> {
                     switch (response) {
                         case ChangeUserRoleResponseDTO _    -> { /* No-op */ }
-                        case ErrorResponseDTO error         -> throw new AuthException((AuthError) error.error());
+                        case ErrorResponseDTO error         -> throw new ModerationException((ModerationError) error.error());
                         default                             -> throw new IllegalStateException("Unexpected response");
                     }
                 });
