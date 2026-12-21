@@ -1,7 +1,6 @@
 package app.network;
 
 import app.appcontrollers.*;
-import app.models.moderationmodel.ModerationModel;
 import dtos.OnBalanceUpdatedEventDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

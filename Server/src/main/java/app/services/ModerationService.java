@@ -6,7 +6,7 @@ import app.exceptions.ModerationServiceException;
 import app.network.Session;
 import app.network.UsersManager;
 import dtos.*;
-import errors.*;
+import errors.ModerationServiceError;
 import permissions.Permission;
 import permissions.Role;
 import utils.Hashing;
