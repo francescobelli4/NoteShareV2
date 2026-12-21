@@ -182,7 +182,8 @@ class StoreControllerTest {
             mockedCM.when(() -> ConnectionManager.sendAsync(any(CreateListingRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
             mockedCM.when(() -> ConnectionManager.sendAsync(any(UploadListingFileRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(uploadResponse));
 
-            mockedFiles.when(() -> Files.readAllBytes(any(Path.class))).thenReturn(new byte[1]);
+            byte[] file = {'%', 'P', 'D', 'F', 'x'};
+            mockedFiles.when(() -> Files.readAllBytes(any(Path.class))).thenReturn(file);
 
             CompletableFuture<Void> r = storeController.performCreateListing(createListingBean);
 
