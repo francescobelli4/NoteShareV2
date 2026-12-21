@@ -13,6 +13,7 @@ import app.models.Models;
 import app.models.ModelsManager;
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
+import app.models.moderationmodel.ModerationModel;
 import app.models.notificationmodel.NotificationModel;
 import app.models.storemodel.StoreModel;
 import app.models.usermodel.UserModel;
@@ -64,7 +65,8 @@ public class App {
                 new LibraryModel(),
                 new NotificationModel(),
                 new ViewerModel(),
-                new StoreModel()
+                new StoreModel(),
+                new ModerationModel()
         );
         new ModelsManager(models);
 
@@ -75,7 +77,8 @@ public class App {
                 new NotificationController(models.notificationModel()),
                 new ViewerController(models.viewerModel()),
                 new ExplorerController(models.explorerModel()),
-                new StoreController(models.storeModel(), models.explorerModel(), models.userModel())
+                new StoreController(models.storeModel(), models.explorerModel(), models.userModel()),
+                new ModerationController(models.explorerModel(), models.moderationModel())
         );
 
         try {

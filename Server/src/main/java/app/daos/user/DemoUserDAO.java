@@ -1,10 +1,13 @@
 package app.daos.user;
 
 import app.entities.UserEntity;
+import permissions.Role;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 public class DemoUserDAO implements UserDAO {
 
@@ -59,12 +62,32 @@ public class DemoUserDAO implements UserDAO {
     }
 
     @Override
+    public UserEntity updateUserRole(UserEntity user, Role role) {
+        UserEntity updatedUserEntity = user.updateRole(role);
+        users.put(user.username(), updatedUserEntity);
+        return updatedUserEntity;
+    }
+
+    @Override
     public boolean clearUserToken(String username) {
 
         UserEntity oldUser = findUserByUsername(username);
         if (oldUser == null) return false;
 
         return users.put(username, oldUser.clearToken()) != null;
+    }
+
+    @Override
+    public List<UserEntity> queryUsers(String nameQuery) {
+
+        Stream<UserEntity> filteredUsers = users.values().stream();
+
+        if (nameQuery != null && !nameQuery.isBlank()) {
+            String name = nameQuery.toLowerCase();
+            filteredUsers = filteredUsers.filter(l -> l.username().toLowerCase().contains(name));
+        }
+
+        return filteredUsers.toList();
     }
 
     public Map<String, UserEntity> getUsers() {

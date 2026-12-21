@@ -4,6 +4,7 @@ import app.beans.LoginBean;
 import app.beans.LoginUsingTokenBean;
 import app.beans.RegisterBean;
 import app.exceptions.AuthException;
+import app.models.explorermodel.ExplorerModel;
 import app.models.usermodel.UserModel;
 import app.network.ConnectionManager;
 import dtos.*;
@@ -23,10 +24,12 @@ class AuthControllerTest {
 
     private UserModel userModel;
     private AuthController authController;
+    private ExplorerModel explorerModel;
 
     @BeforeEach
     void setUp() {
         userModel = mock(UserModel.class);
+        explorerModel = mock(ExplorerModel.class);
         authController = new AuthController(userModel);
     }
 

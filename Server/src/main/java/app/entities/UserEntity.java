@@ -21,6 +21,10 @@ public record UserEntity(String username, String hashedPassword, Role role, Stri
         return new UserEntity(username, hashedPassword, role, newToken);
     }
 
+    public UserEntity updateRole(Role newRole) {
+        return new UserEntity(username, hashedPassword, newRole, token);
+    }
+
     public UserEntity clearToken() {
         return new UserEntity(username, hashedPassword, role, null);
     }

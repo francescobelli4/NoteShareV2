@@ -4,12 +4,11 @@ import app.entities.*;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.models.explorermodel.ExplorerModelListener;
+import app.models.usermodel.UserModel;
+import app.models.usermodel.UserModelListener;
 import app.views.fx.FxView;
 import app.views.fx.graphiccontrollers.home.explorer.FxExplorerController;
-import app.views.fx.pages.home.explorer.items.FxBoughtNoteItem;
-import app.views.fx.pages.home.explorer.items.FxLibraryFolderItem;
-import app.views.fx.pages.home.explorer.items.FxLibraryNoteItem;
-import app.views.fx.pages.home.explorer.items.FxStoreListingItem;
+import app.views.fx.pages.home.explorer.items.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
@@ -22,12 +21,13 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 
-public class FxExplorerView extends FxView<FxExplorerController> implements ExplorerModelListener {
+public class FxExplorerView extends FxView<FxExplorerController> implements ExplorerModelListener, UserModelListener {
 
     private final Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier;
     private final Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier;
     private final Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier;
     private final Supplier<FxBoughtNotesExplorerTopBarView> boughtNotesExplorerTopBarViewSupplier;
+    private final Supplier<FxUsersExplorerTopBarView> usersExplorerTopBarViewSupplier;
     private FxView<?> topBarView;
     private ExplorerMode currentMode;
 
@@ -39,21 +39,26 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     private FlowPane itemsPane;
 
     private final ExplorerModel explorerModel;
+    private final UserModel userModel;
     private final Map<ExplorerItemEntity, FxExplorerItem> items = new HashMap<>();
 
     public FxExplorerView(
-            FxExplorerController controller, ExplorerModel explorerModel,
+            FxExplorerController controller, ExplorerModel explorerModel, UserModel userModel,
             Supplier<FxLibraryExplorerTopBarView> libraryExplorerTopBarViewSupplier,
             Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier,
             Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier,
-            Supplier<FxBoughtNotesExplorerTopBarView> boughtNotesExplorerTopBarViewSupplier)
+            Supplier<FxBoughtNotesExplorerTopBarView> boughtNotesExplorerTopBarViewSupplier,
+            Supplier<FxUsersExplorerTopBarView> usersExplorerTopBarViewSupplier
+    )
     {
         super(controller);
         this.explorerModel = explorerModel;
+        this.userModel = userModel;
         this.libraryExplorerTopBarViewSupplier = libraryExplorerTopBarViewSupplier;
         this.storeExplorerTopBarViewSupplier = storeExplorerTopBarViewSupplier;
         this.myListingsExplorerTopBarViewSupplier = myListingsExplorerTopBarViewSupplier;
         this.boughtNotesExplorerTopBarViewSupplier = boughtNotesExplorerTopBarViewSupplier;
+        this.usersExplorerTopBarViewSupplier = usersExplorerTopBarViewSupplier;
     }
 
     @Override
@@ -64,6 +69,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     @Override
     protected void onLoaded() {
         subscribe(explorerModel.addListener(this));
+        subscribe(userModel.addListener(this));
 
         explorerModel.setMode(ExplorerMode.LIBRARY);
     }
@@ -86,6 +92,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
                     yield new FxStoreListingItem(storeListing, () -> controller.onItemClicked(item), onDoubleClick);
                 }
                 case BoughtNoteEntity boughtNote -> new FxBoughtNoteItem(boughtNote, () -> controller.onItemClicked(item), () -> {});
+                case UserEntity user -> new FxUserItem(user, () -> controller.onItemClicked(item), () -> {});
             };
 
             items.put(item, fxItem);
@@ -111,6 +118,8 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
 
     @Override
     public void explorerModeUpdated(ExplorerMode mode) {
+        if (currentMode == mode) return;
+
         currentMode = mode;
 
         updateUI(() -> {
@@ -122,6 +131,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
                 case STORE -> controller.onStoreModeSet();
                 case MY_LISTINGS -> controller.onMyListingsModeSet();
                 case BOUGHT_NOTES -> controller.onBoughtNotesModeSet();
+                case USERS -> controller.onUsersModeSet();
                 default -> {
                     // No-op
                 }
@@ -146,6 +156,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
             case STORE -> setTopBar(storeExplorerTopBarViewSupplier.get());
             case MY_LISTINGS -> setTopBar(myListingsExplorerTopBarViewSupplier.get());
             case BOUGHT_NOTES -> setTopBar(boughtNotesExplorerTopBarViewSupplier.get());
+            case USERS -> setTopBar(usersExplorerTopBarViewSupplier.get());
             default -> clearTopBar();
         }
     }
@@ -166,5 +177,19 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
         }
 
         topBarContainer.getChildren().clear();
+    }
+
+    @Override
+    public void onLoggedIn() {
+        switch (userModel.getRole()) {
+            case STUDENT -> explorerModel.setMode(ExplorerMode.LIBRARY);
+            case TEACHER -> explorerModel.setMode(ExplorerMode.CLASS);
+            case MODERATOR -> explorerModel.setMode(ExplorerMode.USERS);
+        }
+    }
+
+    @Override
+    public void onLoggedOut() {
+        explorerModel.setMode(ExplorerMode.LIBRARY);
     }
 }

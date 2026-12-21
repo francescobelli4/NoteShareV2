@@ -17,10 +17,7 @@ import app.network.ConnectionManager;
 import app.network.MessageHandler;
 import app.network.NetworkUser;
 import app.network.UsersManager;
-import app.services.AuthService;
-import app.services.Services;
-import app.services.StoreService;
-import app.services.WalletService;
+import app.services.*;
 
 import java.io.IOException;
 import java.util.logging.Logger;
@@ -60,7 +57,8 @@ public class Server {
         AuthService authService = new AuthService(daos.userDAO(), daos.walletDAO());
         WalletService walletService = new WalletService(daos.walletDAO());
         StoreService storeService = new StoreService(daos.storeDAO(), daos.listingFileDAO(), daos.walletDAO(), daos.purchaseDAO(), usersManager);
-        Services services = new Services(authService, walletService, storeService);
+        ModerationService moderationService = new ModerationService(daos.userDAO(), usersManager);
+        Services services = new Services(authService, walletService, storeService, moderationService);
 
         MessageHandler messageHandler = new MessageHandler(services);
 

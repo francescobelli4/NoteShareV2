@@ -38,6 +38,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
     @FXML
     private Button sharedNotesButton;
     @FXML
+    private Button usersButton;
+    @FXML
+    private Button reportedNotesButton;
+    @FXML
     private Button loginButton;
     @FXML
     private VBox guestBox;
@@ -81,6 +85,14 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
             updateUI(() -> navBarUpdate(myListingsButton));
             controller.onMyListingsButtonClicked();
         });
+        usersButton.setOnAction(_ -> {
+            updateUI(() -> navBarUpdate(usersButton));
+            controller.onUsersButtonClicked();
+        });
+        reportedNotesButton.setOnAction(_ -> {
+            updateUI(() -> navBarUpdate(reportedNotesButton));
+            // TODO
+        });
 
         controller.tryLoginUsingToken();
 
@@ -94,38 +106,67 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
 
     @Override
     public void onLoggedIn() {
-
         updateUI(() -> {
-            if (userBoxView != null) removeChild(userBoxView);
-
-            userBoxView = userBoxViewSupplier.get();
-            addChild(userBoxView);
-            userBoxContainer.getChildren().setAll(userBoxView.getRoot());
-
-            update();
+            updateUserBox();
+            updateLeftBarButtons();
         });
     }
 
     @Override
     public void onLoggedOut() {
         updateUI(() -> {
-            if (userBoxView != null) removeChild(userBoxView);
-            update();
+            updateUserBox();
+            updateLeftBarButtons();
         });
     }
 
-    private void update() {
-        setShown(guestBox, !userModel.isLoggedIn());
-        setShown(userBoxContainer, userModel.isLoggedIn());
-        setShown(storeButton, userModel.isLoggedIn());
-        setShown(sharedNotesButton, userModel.isLoggedIn());
-        setShown(myListingsButton, userModel.isLoggedIn());
-        setShown(boughtNotesButton, userModel.isLoggedIn());
-    }
+    private void updateLeftBarButtons() {
 
-    private void setShown(Node node, boolean show) {
-        node.setVisible(show);
-        node.setManaged(show);
+        switch (userModel.getRole()) {
+            case STUDENT -> {
+                navBarUpdate(yourNotesButton);
+                controller.onYourNotesButtonClicked();
+                setShown(yourNotesButton, true);
+                setShown(boughtNotesButton, userModel.isLoggedIn());
+                setShown(storeButton, userModel.isLoggedIn());
+                setShown(myListingsButton, userModel.isLoggedIn());
+                setShown(sharedNotesButton, userModel.isLoggedIn());
+                setShown(usersButton, false);
+                setShown(reportedNotesButton, false);
+            }
+            case TEACHER ->  {
+
+                navBarUpdate(sharedNotesButton);
+                setShown(yourNotesButton, false);
+                setShown(boughtNotesButton, false);
+                setShown(storeButton, false);
+                setShown(myListingsButton, false);
+                setShown(sharedNotesButton, userModel.isLoggedIn());
+                setShown(usersButton, false);
+                setShown(reportedNotesButton, false);
+            }
+            case MODERATOR -> {
+                controller.onUsersButtonClicked();
+                navBarUpdate(usersButton);
+                setShown(yourNotesButton, false);
+                setShown(boughtNotesButton, false);
+                setShown(storeButton, false);
+                setShown(myListingsButton, false);
+                setShown(sharedNotesButton, false);
+                setShown(usersButton, userModel.isLoggedIn());
+                setShown(reportedNotesButton, userModel.isLoggedIn());
+            }
+            case null -> {
+                navBarUpdate(yourNotesButton);
+                setShown(yourNotesButton, true);
+                setShown(boughtNotesButton, false);
+                setShown(storeButton, false);
+                setShown(myListingsButton, false);
+                setShown(sharedNotesButton, false);
+                setShown(usersButton, false);
+                setShown(reportedNotesButton, false);
+            }
+        }
     }
 
     private void navBarUpdate(Button clickedButton) {
@@ -140,6 +181,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
             pageTitle.setText(Locales.get("my_listings"));
         } else if (clickedButton == sharedNotesButton) {
             pageTitle.setText(Locales.get("shared_notes"));
+        } else if (clickedButton == usersButton) {
+            pageTitle.setText(Locales.get("users"));
+        } else if (clickedButton == reportedNotesButton) {
+            pageTitle.setText(Locales.get("reported_notes"));
         }
 
         String activeClassName = "nav-button-active";
@@ -149,8 +194,23 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
         storeButton.getStyleClass().remove(activeClassName);
         myListingsButton.getStyleClass().remove(activeClassName);
         sharedNotesButton.getStyleClass().remove(activeClassName);
+        usersButton.getStyleClass().remove(activeClassName);
+        reportedNotesButton.getStyleClass().remove(activeClassName);
 
         clickedButton.getStyleClass().add(activeClassName);
+    }
+
+    private void updateUserBox() {
+        if (userBoxView != null) removeChild(userBoxView);
+
+        setShown(userBoxContainer, userModel.isLoggedIn());
+        setShown(guestBox, !userModel.isLoggedIn());
+
+        if (userModel.isLoggedIn()) {
+            userBoxView = userBoxViewSupplier.get();
+            addChild(userBoxView);
+            userBoxContainer.getChildren().setAll(userBoxView.getRoot());
+        }
     }
 
     private void createExplorer() {
@@ -159,5 +219,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
         explorerView = explorerViewSupplier.get();
         addChild(explorerView);
         explorerContainer.getChildren().setAll(explorerView.getRoot());
+    }
+
+    private void setShown(Node node, boolean show) {
+        node.setVisible(show);
+        node.setManaged(show);
     }
 }

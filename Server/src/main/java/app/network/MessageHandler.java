@@ -54,6 +54,8 @@ public class MessageHandler {
             case ReviewListingRequestDTO r -> services.storeService().performReviewListing(r, userSession);
             case ReportListingRequestDTO r -> services.storeService().performReportListing(r, userSession);
             case GetBoughtNoteFileRequestDTO r -> services.storeService().performGetBoughtNoteFile(r, userSession);
+            case ChangeUserRoleRequestDTO r -> services.moderationService().performChangeUserRole(r, userSession);
+            case QueryUsersRequestDTO r -> services.moderationService().performQueryUsers(r, userSession);
         };
     }
 }

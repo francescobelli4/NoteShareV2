@@ -17,6 +17,8 @@ import permissions.Role;
 import utils.AuthRules;
 import utils.Hashing;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class AuthService {

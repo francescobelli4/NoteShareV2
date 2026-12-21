@@ -3,10 +3,7 @@ package app.network;
 import app.exceptions.AuthServiceException;
 import app.exceptions.ProfileServiceException;
 import app.exceptions.StoreServiceException;
-import app.services.AuthService;
-import app.services.Services;
-import app.services.StoreService;
-import app.services.WalletService;
+import app.services.*;
 import dtos.*;
 import errors.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +23,7 @@ class MessageHandlerTest {
     private static AuthService authService;
     private static WalletService walletService;
     private static StoreService storeService;
+    private static ModerationService moderationService;
     private static Session session;
     private static MessageHandler messageHandler;
 
@@ -34,7 +32,8 @@ class MessageHandlerTest {
         authService = mock(AuthService.class);
         walletService = mock(WalletService.class);
         storeService = mock(StoreService.class);
-        Services services = new Services(authService, walletService, storeService);
+        moderationService = mock(ModerationService.class);
+        Services services = new Services(authService, walletService, storeService, moderationService);
         session = new Session();
 
         messageHandler = new MessageHandler(services);

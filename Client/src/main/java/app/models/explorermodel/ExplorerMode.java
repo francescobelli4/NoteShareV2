@@ -5,5 +5,7 @@ public enum ExplorerMode {
     STORE,
     CLASS,
     MY_LISTINGS,
-    BOUGHT_NOTES
+    BOUGHT_NOTES,
+    USERS,
+    REPORTED_NOTES
 }

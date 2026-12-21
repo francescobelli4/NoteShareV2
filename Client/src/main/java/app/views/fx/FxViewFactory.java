@@ -64,8 +64,8 @@ public class FxViewFactory {
     }
 
     public FxExplorerView createFxExplorerView() {
-        FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), appControllers.storeController(), appControllers.notificationController(), navigator, this);
-        return new FxExplorerView(graphicsController, models.explorerModel(), this::createFxLibraryExplorerTopBarView, this::createFxStoreExplorerTopBarView, this::createFxMyListingsExplorerTopBarView, this::createFxBoughtNotesExplorerTopBarView);
+        FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), appControllers.storeController(), appControllers.moderationController(), appControllers.notificationController(), navigator, this);
+        return new FxExplorerView(graphicsController, models.explorerModel(), models.userModel(), this::createFxLibraryExplorerTopBarView, this::createFxStoreExplorerTopBarView, this::createFxMyListingsExplorerTopBarView, this::createFxBoughtNotesExplorerTopBarView, this::createFxUsersExplorerTopBarView);
     }
 
     public FxLibraryExplorerTopBarView createFxLibraryExplorerTopBarView() {
@@ -86,6 +86,11 @@ public class FxViewFactory {
     public FxBoughtNotesExplorerTopBarView createFxBoughtNotesExplorerTopBarView() {
         FxBoughtNotesExplorerTopBarController graphicsController = new FxBoughtNotesExplorerTopBarController(this, navigator, appControllers.storeController(), appControllers.libraryController(), appControllers.notificationController());
         return new FxBoughtNotesExplorerTopBarView(graphicsController, models.explorerModel());
+    }
+
+    public FxUsersExplorerTopBarView createFxUsersExplorerTopBarView() {
+        FxUsersExplorerTopBarController graphicsController = new FxUsersExplorerTopBarController(this, navigator, appControllers.moderationController(), appControllers.notificationController());
+        return new FxUsersExplorerTopBarView(graphicsController, models.explorerModel());
     }
 
     public FxNotificationView createFxNotificationView() {

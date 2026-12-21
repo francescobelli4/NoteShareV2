@@ -1,9 +1,6 @@
 package app.views.fx.graphiccontrollers.home.explorer;
 
-import app.appcontrollers.ExplorerController;
-import app.appcontrollers.LibraryController;
-import app.appcontrollers.NotificationController;
-import app.appcontrollers.StoreController;
+import app.appcontrollers.*;
 import app.beans.QueryListingsBean;
 import app.entities.*;
 import app.exceptions.LibraryException;
@@ -18,22 +15,25 @@ import javafx.application.Platform;
 import utils.ListingQueryOrder;
 
 import java.io.File;
+import java.util.concurrent.TimeUnit;
 
 public class FxExplorerController implements GraphicController {
 
     private final ExplorerController explorerController;
     private final LibraryController libraryController;
     private final StoreController storeController;
+    private final ModerationController moderationController;
     private final NotificationController notificationController;
     private final FxNavigator navigator;
     private final FxViewFactory factory;
 
     private final String errorTitle = Locales.get("error");
 
-    public FxExplorerController(ExplorerController explorerController, LibraryController libraryController, StoreController storeController, NotificationController notificationController, FxNavigator navigator, FxViewFactory factory) {
+    public FxExplorerController(ExplorerController explorerController, LibraryController libraryController, StoreController storeController, ModerationController moderationController, NotificationController notificationController, FxNavigator navigator, FxViewFactory factory) {
         this.explorerController = explorerController;
         this.libraryController = libraryController;
         this.storeController = storeController;
+        this.moderationController = moderationController;
         this.notificationController = notificationController;
         this.navigator = navigator;
         this.factory = factory;
@@ -48,7 +48,7 @@ public class FxExplorerController implements GraphicController {
             case LibraryNoteEntity libNote -> openNote(libNote);
             case StoreListingEntity storeListingEntity -> onListingDoubleClick(storeListingEntity);
 
-            case BoughtNoteEntity _ -> { /* No-op */}
+            case BoughtNoteEntity _, UserEntity _ -> { /* No-op */ }
         }
     }
 
@@ -132,6 +132,19 @@ public class FxExplorerController implements GraphicController {
 
             return null;
         });
+    }
+
+    public void onUsersModeSet() {
+        moderationController.performQueryUsers(null).orTimeout(10, TimeUnit.SECONDS)
+                .exceptionally(error -> {
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof StoreException storeException) {
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
+                    }
+
+                    return null;
+                });
     }
 
     private void openViewer(File file) {

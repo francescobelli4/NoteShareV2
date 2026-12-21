@@ -40,6 +40,10 @@
                     visible="false" managed="false"/>
             <Button fx:id="sharedNotesButton" maxWidth="Infinity" styleClass="nav-button" text="%shared_notes"
                     visible="false" managed="false"/>
+            <Button fx:id="usersButton" maxWidth="Infinity" styleClass="nav-button" text="%users"
+                    visible="false" managed="false"/>
+            <Button fx:id="reportedNotesButton" maxWidth="Infinity" styleClass="nav-button" text="%reported_notes"
+                    visible="false" managed="false"/>
         </VBox>
         <Region VBox.vgrow="ALWAYS"/>
         <VBox alignment="CENTER" spacing="16.0">
