@@ -4,12 +4,14 @@ import app.appcontrollers.*;
 import app.beans.QueryListingsBean;
 import app.entities.*;
 import app.exceptions.LibraryException;
+import app.exceptions.ModerationException;
 import app.exceptions.StoreException;
 import app.utils.Locales;
 import app.views.GraphicController;
 import app.views.fx.FxNavigator;
 import app.views.fx.FxViewFactory;
-import app.views.fx.pages.store.FxListingInfoView;
+import app.views.fx.pages.overlays.FxListingInfoView;
+import app.views.fx.pages.overlays.FxReportedListingInfoView;
 import app.views.fx.pages.viewer.FxViewerView;
 import javafx.application.Platform;
 import utils.ListingQueryOrder;
@@ -49,6 +51,8 @@ public class FxExplorerController implements GraphicController {
             case StoreListingEntity storeListingEntity -> onListingDoubleClick(storeListingEntity);
 
             case BoughtNoteEntity _, UserEntity _ -> { /* No-op */ }
+
+            case ReportedListingEntity reportedListing -> onReportedListingDoubleClick(reportedListing);
         }
     }
 
@@ -100,6 +104,12 @@ public class FxExplorerController implements GraphicController {
         listingInfoView.setListing(storeListingEntity);
     }
 
+    private void onReportedListingDoubleClick(ReportedListingEntity reportedListing) {
+        FxReportedListingInfoView reportedListingInfoView = factory.createFxReportedListingInfoView();
+        navigator.showOverlay(reportedListingInfoView);
+        reportedListingInfoView.setListing(reportedListing);
+    }
+
     public void onMyListingsModeSet() {
         QueryListingsBean queryListingsBean = new QueryListingsBean(
                 "",
@@ -139,8 +149,21 @@ public class FxExplorerController implements GraphicController {
                 .exceptionally(error -> {
                     Throwable cause = error.getCause() != null ? error.getCause() : error;
 
-                    if (cause instanceof StoreException storeException) {
-                        notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
+                    if (cause instanceof ModerationException e) {
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(e.getModerationError()));
+                    }
+
+                    return null;
+                });
+    }
+
+    public void onReportedNotesModeSet() {
+        moderationController.performQueryReportedListings(null).orTimeout(10, TimeUnit.SECONDS)
+                .exceptionally(error -> {
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof ModerationException e) {
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(e.getModerationError()));
                     }
 
                     return null;

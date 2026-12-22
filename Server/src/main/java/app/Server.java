@@ -57,7 +57,7 @@ public class Server {
         AuthService authService = new AuthService(daos.userDAO(), daos.walletDAO());
         WalletService walletService = new WalletService(daos.walletDAO());
         StoreService storeService = new StoreService(daos.storeDAO(), daos.listingFileDAO(), daos.walletDAO(), daos.purchaseDAO(), usersManager);
-        ModerationService moderationService = new ModerationService(daos.userDAO(), usersManager);
+        ModerationService moderationService = new ModerationService(daos.userDAO(), daos.storeDAO(), daos.purchaseDAO(), usersManager);
         Services services = new Services(authService, walletService, storeService, moderationService);
 
         MessageHandler messageHandler = new MessageHandler(services);

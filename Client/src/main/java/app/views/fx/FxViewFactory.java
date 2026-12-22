@@ -10,7 +10,8 @@ import app.views.fx.graphiccontrollers.home.FxHomeViewController;
 import app.views.fx.graphiccontrollers.home.FxUserBoxController;
 import app.views.fx.graphiccontrollers.home.explorer.*;
 import app.views.fx.graphiccontrollers.notification.FxNotificationController;
-import app.views.fx.graphiccontrollers.store.FxListingInfoController;
+import app.views.fx.graphiccontrollers.overlays.FxListingInfoController;
+import app.views.fx.graphiccontrollers.overlays.FxReportedListingInfoController;
 import app.views.fx.graphiccontrollers.viewer.FxViewerController;
 import app.views.fx.pages.auth.FxAuthLoginView;
 import app.views.fx.pages.auth.FxAuthRegisterView;
@@ -20,7 +21,8 @@ import app.views.fx.pages.home.FxHomeView;
 import app.views.fx.pages.home.FxUserBoxView;
 import app.views.fx.pages.home.explorer.*;
 import app.views.fx.pages.notification.FxNotificationView;
-import app.views.fx.pages.store.FxListingInfoView;
+import app.views.fx.pages.overlays.FxListingInfoView;
+import app.views.fx.pages.overlays.FxReportedListingInfoView;
 import app.views.fx.pages.viewer.FxViewerView;
 
 /**
@@ -65,7 +67,7 @@ public class FxViewFactory {
 
     public FxExplorerView createFxExplorerView() {
         FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), appControllers.storeController(), appControllers.moderationController(), appControllers.notificationController(), navigator, this);
-        return new FxExplorerView(graphicsController, models.explorerModel(), models.userModel(), this::createFxLibraryExplorerTopBarView, this::createFxStoreExplorerTopBarView, this::createFxMyListingsExplorerTopBarView, this::createFxBoughtNotesExplorerTopBarView, this::createFxUsersExplorerTopBarView);
+        return new FxExplorerView(graphicsController, models.explorerModel(), models.userModel(), this::createFxLibraryExplorerTopBarView, this::createFxStoreExplorerTopBarView, this::createFxMyListingsExplorerTopBarView, this::createFxBoughtNotesExplorerTopBarView, this::createFxUsersExplorerTopBarView, this::createFxReportedNotesExplorerTopBarView);
     }
 
     public FxLibraryExplorerTopBarView createFxLibraryExplorerTopBarView() {
@@ -93,6 +95,11 @@ public class FxViewFactory {
         return new FxUsersExplorerTopBarView(graphicsController, models.explorerModel());
     }
 
+    public FxReportedNotesExplorerTopBarView createFxReportedNotesExplorerTopBarView() {
+        FxReportedNotesExplorerTopBarController graphicsController = new FxReportedNotesExplorerTopBarController(appControllers.moderationController(), appControllers.notificationController());
+        return new FxReportedNotesExplorerTopBarView(graphicsController, models.explorerModel());
+    }
+
     public FxNotificationView createFxNotificationView() {
         FxNotificationController graphicsController = new FxNotificationController();
         return new FxNotificationView(graphicsController);
@@ -111,5 +118,10 @@ public class FxViewFactory {
     public FxListingInfoView createFxListingInfoView() {
         FxListingInfoController graphicsController = new FxListingInfoController(navigator, appControllers.storeController(), appControllers.notificationController());
         return new FxListingInfoView(graphicsController);
+    }
+
+    public FxReportedListingInfoView createFxReportedListingInfoView() {
+        FxReportedListingInfoController graphicsController = new FxReportedListingInfoController(navigator, this, appControllers.libraryController(), appControllers.notificationController());
+        return new FxReportedListingInfoView(graphicsController);
     }
 }

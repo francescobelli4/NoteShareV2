@@ -79,7 +79,7 @@ class StoreControllerTest {
 
         QueryListingsBean mockedBean = mock(QueryListingsBean.class);
         List<ListingDTO> list = new ArrayList<>();
-        list.add(new ListingDTO("testId", "testName", "testSeller", 100, 4, 4, "testDescription"));
+        list.add(new ListingDTO("testId", "testName", "testSeller", 100, 4, 4, "testDescription", 0));
         QueryListingsResponseDTO response = new QueryListingsResponseDTO(1L, list);
 
         try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {

@@ -1,6 +1,7 @@
 package app.appcontrollers;
 
 import app.entities.ExplorerItemEntity;
+import app.entities.ReportedListingEntity;
 import app.entities.UserEntity;
 import app.exceptions.ModerationException;
 import app.models.explorermodel.ExplorerMode;
@@ -25,6 +26,72 @@ public class ModerationController {
     public ModerationController(ExplorerModel explorerModel, ModerationModel moderationModel) {
         this.explorerModel = explorerModel;
         this.moderationModel = moderationModel;
+    }
+
+    public CompletableFuture<Void> performDeleteSelectedListing() throws ModerationException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+
+        if (!(selectedItem instanceof ReportedListingEntity reportedListing)) throw new ModerationException(ModerationServiceError.NOT_A_REPORTED_LISTING);
+
+        return performDeleteListing(reportedListing.getId());
+    }
+
+    public CompletableFuture<Void> performDeleteListing(String listingId) {
+
+        ModeratorDeleteListingRequestDTO request = new ModeratorDeleteListingRequestDTO(
+                ConnectionManager.nextRequestId(),
+                listingId
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case ModeratorDeleteListingResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error         -> throw new ModerationException((ModerationError) error.error());
+                        default                             -> throw new IllegalStateException("Unexpected response");
+                    }
+                });
+    }
+
+    public CompletableFuture<Void> performQueryReportedListings(String nameQuery) {
+
+        QueryReportedListingsRequestDTO request = new QueryReportedListingsRequestDTO(
+                ConnectionManager.nextRequestId(),
+                nameQuery
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case QueryReportedListingsResponseDTO queryReportedListingsResponseDTO -> {
+
+                            List<ReportedListingEntity> reportedListings = new ArrayList<>();
+
+                            for (ReportedListingDTO reportedListingDTO : queryReportedListingsResponseDTO.listings()) {
+                                reportedListings.add(
+                                        new ReportedListingEntity(
+                                            reportedListingDTO.listingDTO().id(),
+                                            reportedListingDTO.listingDTO().name(),
+                                            reportedListingDTO.listingDTO().sellerUsername(),
+                                            reportedListingDTO.listingDTO().price(),
+                                            reportedListingDTO.listingDTO().ratingsNumber(),
+                                            reportedListingDTO.listingDTO().ratingAverage(),
+                                            reportedListingDTO.listingDTO().description(),
+                                            reportedListingDTO.listingDTO().reportsNumber(),
+                                            reportedListingDTO.reportReasons()
+                                        )
+                                );
+                            }
+
+                            moderationModel.setReportedListing(reportedListings);
+
+                            if (inReportedListingsMode()) explorerModel.setItems(reportedListings);
+                        }
+                        case ErrorResponseDTO error         -> throw new ModerationException((ModerationError) error.error());
+                        default                             -> throw new IllegalStateException("Unexpected response");
+                    }
+                });
     }
 
     /**
@@ -104,5 +171,9 @@ public class ModerationController {
 
     private boolean inUsersMode() {
         return explorerModel.getMode() == ExplorerMode.USERS;
+    }
+
+    private boolean inReportedListingsMode() {
+        return explorerModel.getMode() == ExplorerMode.REPORTED_LISTINGS;
     }
 }

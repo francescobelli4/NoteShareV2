@@ -59,4 +59,8 @@ public class FxHomeViewController implements GraphicController {
     public void onUsersButtonClicked() {
         explorerController.setExplorerMode(ExplorerMode.USERS);
     }
+
+    public void onReportedNotesButtonClicked() {
+        explorerController.setExplorerMode(ExplorerMode.REPORTED_LISTINGS);
+    }
 }

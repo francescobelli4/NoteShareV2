@@ -1,5 +1,7 @@
 package app.services;
 
+import app.daos.purchase.PurchaseDAO;
+import app.daos.store.StoreDAO;
 import app.daos.user.UserDAO;
 import app.entities.UserEntity;
 import app.exceptions.ModerationServiceException;
@@ -26,6 +28,8 @@ import static org.mockito.Mockito.*;
 class ModerationServiceTest {
 
     private UserDAO userDAO;
+    private StoreDAO storeDAO;
+    private PurchaseDAO purchaseDAO;
     private UsersManager usersManager;
 
     private ModerationService moderationService;
@@ -33,9 +37,11 @@ class ModerationServiceTest {
     @BeforeEach
     void setUp() {
         userDAO = mock(UserDAO.class);
+        storeDAO = mock(StoreDAO.class);
+        purchaseDAO = mock(PurchaseDAO.class);
         usersManager = mock(UsersManager.class);
 
-        moderationService = new ModerationService(userDAO, usersManager);
+        moderationService = new ModerationService(userDAO, storeDAO, purchaseDAO, usersManager);
 
         ArgumentCaptor<UserEntity> captor = ArgumentCaptor.forClass(UserEntity.class);
         verify(userDAO).saveUser(captor.capture());

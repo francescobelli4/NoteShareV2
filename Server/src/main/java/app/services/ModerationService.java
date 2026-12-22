@@ -1,29 +1,93 @@
 package app.services;
 
+import app.daos.purchase.PurchaseDAO;
+import app.daos.store.StoreDAO;
 import app.daos.user.UserDAO;
+import app.entities.PurchaseEntity;
+import app.entities.StoreListingEntity;
 import app.entities.UserEntity;
 import app.exceptions.ModerationServiceException;
+import app.exceptions.StoreServiceException;
 import app.network.Session;
 import app.network.UsersManager;
 import dtos.*;
 import errors.ModerationServiceError;
+import errors.StoreServiceError;
 import permissions.Permission;
 import permissions.Role;
 import utils.Hashing;
+import utils.ReportReason;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ModerationService {
 
     private final UserDAO userDAO;
+    private final StoreDAO storeDAO;
+    private final PurchaseDAO purchaseDAO;
     private final UsersManager usersManager;
 
-    public ModerationService(UserDAO userDAO, UsersManager usersManager) {
+    public ModerationService(UserDAO userDAO, StoreDAO storeDAO, PurchaseDAO purchaseDAO, UsersManager usersManager) {
         this.userDAO = userDAO;
+        this.storeDAO = storeDAO;
+        this.purchaseDAO = purchaseDAO;
         this.usersManager = usersManager;
 
         createDefaultModerator();
+    }
+
+    public Response performModeratorDeleteListing(ModeratorDeleteListingRequestDTO moderatorDeleteListingRequestDTO, Session userSession) throws ModerationServiceException {
+        if (!userSession.isLoggedIn()) throw new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN);
+        if (!userSession.hasPermission(Permission.DELETE_NOTES)) throw new ModerationServiceException(ModerationServiceError.USER_CAN_NOT_DELETE_LISTINGS);
+
+        if (!storeDAO.deleteListing(moderatorDeleteListingRequestDTO.listingId())) {
+            throw new ModerationServiceException(ModerationServiceError.LISTING_NOT_FOUND);
+        }
+
+        return new ModeratorDeleteListingResponseDTO(moderatorDeleteListingRequestDTO.requestId());
+    }
+
+    public Response performQueryReportedListings(QueryReportedListingsRequestDTO queryReportedListingsRequestDTO, Session userSession) throws ModerationServiceException {
+        if (!userSession.isLoggedIn()) throw new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN);
+        if (!userSession.hasPermission(Permission.VIEW_REPORTED_NOTES)) throw new ModerationServiceException(ModerationServiceError.USER_CAN_NOT_QUERY_REPORTED_LISTINGS);
+
+        List<ReportedListingDTO> reportedListings = new ArrayList<>();
+        for (StoreListingEntity listing : storeDAO.queryReportedListings(queryReportedListingsRequestDTO.nameQuery())) {
+
+            Map<ReportReason, Integer> reportReasons = new HashMap<>();
+            for (PurchaseEntity purchase : purchaseDAO.getListingPurchases(listing.id())) {
+                ReportReason reportReason = purchase.reportReason();
+
+                if (purchase.reportReason() == null) continue;
+
+                Integer reports = reportReasons.get(reportReason);
+                if (reports == null) {
+                    reportReasons.put(reportReason, 1);
+                    continue;
+                }
+
+                reportReasons.put(reportReason, reports+1);
+            }
+
+            reportedListings.add(new ReportedListingDTO(
+                    new ListingDTO(
+                        listing.id(),
+                        listing.name(),
+                        listing.sellerUsername(),
+                        listing.price(),
+                        listing.ratingsNumber(),
+                        listing.getAvgRating(),
+                        listing.description(),
+                        listing.reports()
+                    ),
+                    reportReasons
+            ));
+        }
+
+        return new QueryReportedListingsResponseDTO(queryReportedListingsRequestDTO.requestId(), reportedListings);
     }
 
     /**

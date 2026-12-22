@@ -28,6 +28,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     private final Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier;
     private final Supplier<FxBoughtNotesExplorerTopBarView> boughtNotesExplorerTopBarViewSupplier;
     private final Supplier<FxUsersExplorerTopBarView> usersExplorerTopBarViewSupplier;
+    private final Supplier<FxReportedNotesExplorerTopBarView> reportedNotesExplorerTopBarViewSupplier;
     private FxView<?> topBarView;
     private ExplorerMode currentMode;
 
@@ -48,7 +49,8 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
             Supplier<FxStoreExplorerTopBarView> storeExplorerTopBarViewSupplier,
             Supplier<FxMyListingsExplorerTopBarView> myListingsExplorerTopBarViewSupplier,
             Supplier<FxBoughtNotesExplorerTopBarView> boughtNotesExplorerTopBarViewSupplier,
-            Supplier<FxUsersExplorerTopBarView> usersExplorerTopBarViewSupplier
+            Supplier<FxUsersExplorerTopBarView> usersExplorerTopBarViewSupplier,
+            Supplier<FxReportedNotesExplorerTopBarView> reportedNotesExplorerTopBarViewSupplier
     )
     {
         super(controller);
@@ -59,6 +61,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
         this.myListingsExplorerTopBarViewSupplier = myListingsExplorerTopBarViewSupplier;
         this.boughtNotesExplorerTopBarViewSupplier = boughtNotesExplorerTopBarViewSupplier;
         this.usersExplorerTopBarViewSupplier = usersExplorerTopBarViewSupplier;
+        this.reportedNotesExplorerTopBarViewSupplier = reportedNotesExplorerTopBarViewSupplier;
     }
 
     @Override
@@ -93,6 +96,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
                 }
                 case BoughtNoteEntity boughtNote -> new FxBoughtNoteItem(boughtNote, () -> controller.onItemClicked(item), () -> {});
                 case UserEntity user -> new FxUserItem(user, () -> controller.onItemClicked(item), () -> {});
+                case ReportedListingEntity reportedListing -> new FxReportedListingItem(reportedListing, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
             };
 
             items.put(item, fxItem);
@@ -132,6 +136,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
                 case MY_LISTINGS -> controller.onMyListingsModeSet();
                 case BOUGHT_NOTES -> controller.onBoughtNotesModeSet();
                 case USERS -> controller.onUsersModeSet();
+                case REPORTED_LISTINGS -> controller.onReportedNotesModeSet();
                 default -> {
                     // No-op
                 }
@@ -157,6 +162,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
             case MY_LISTINGS -> setTopBar(myListingsExplorerTopBarViewSupplier.get());
             case BOUGHT_NOTES -> setTopBar(boughtNotesExplorerTopBarViewSupplier.get());
             case USERS -> setTopBar(usersExplorerTopBarViewSupplier.get());
+            case REPORTED_LISTINGS -> setTopBar(reportedNotesExplorerTopBarViewSupplier.get());
             default -> clearTopBar();
         }
     }

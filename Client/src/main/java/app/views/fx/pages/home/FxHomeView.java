@@ -91,7 +91,7 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
         });
         reportedNotesButton.setOnAction(_ -> {
             updateUI(() -> navBarUpdate(reportedNotesButton));
-            // TODO
+            controller.onReportedNotesButtonClicked();
         });
 
         controller.tryLoginUsingToken();

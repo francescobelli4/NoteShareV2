@@ -7,5 +7,5 @@ public enum ExplorerMode {
     MY_LISTINGS,
     BOUGHT_NOTES,
     USERS,
-    REPORTED_NOTES
+    REPORTED_LISTINGS
 }

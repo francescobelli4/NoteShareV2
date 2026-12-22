@@ -1,4 +1,4 @@
-package app.views.fx.graphiccontrollers.store;
+package app.views.fx.graphiccontrollers.overlays;
 
 import app.appcontrollers.NotificationController;
 import app.appcontrollers.StoreController;
