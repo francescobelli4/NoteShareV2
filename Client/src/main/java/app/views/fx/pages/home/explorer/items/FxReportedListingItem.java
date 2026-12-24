@@ -1,7 +1,6 @@
 package app.views.fx.pages.home.explorer.items;
 
 import app.entities.ReportedListingEntity;
-import app.entities.StoreListingEntity;
 import app.views.fx.pages.home.explorer.ExplorerItemIcon;
 import app.views.fx.pages.home.explorer.FxExplorerItem;
 import app.views.fx.pages.home.explorer.widgets.FxRatingBox;

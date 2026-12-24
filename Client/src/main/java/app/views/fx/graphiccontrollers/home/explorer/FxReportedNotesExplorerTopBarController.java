@@ -4,18 +4,7 @@ import app.appcontrollers.ModerationController;
 import app.appcontrollers.NotificationController;
 import app.exceptions.ModerationException;
 import app.utils.Locales;
-import app.utils.dialogs.DialogSpecs;
 import app.views.GraphicController;
-import app.views.fx.FxNavigator;
-import app.views.fx.FxViewFactory;
-import app.views.fx.pages.dialog.FxDialogView;
-import errors.ModerationServiceError;
-import permissions.Role;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
 
 public class FxReportedNotesExplorerTopBarController implements GraphicController {
 

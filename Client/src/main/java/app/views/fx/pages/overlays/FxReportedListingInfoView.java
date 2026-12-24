@@ -1,10 +1,8 @@
 package app.views.fx.pages.overlays;
 
 import app.entities.ReportedListingEntity;
-import app.entities.StoreListingEntity;
 import app.utils.Locales;
 import app.views.fx.FxView;
-import app.views.fx.graphiccontrollers.overlays.FxListingInfoController;
 import app.views.fx.graphiccontrollers.overlays.FxReportedListingInfoController;
 import app.views.fx.pages.home.explorer.ExplorerItemIcon;
 import app.views.fx.pages.home.explorer.widgets.FxRatingBox;
@@ -80,17 +78,17 @@ public class FxReportedListingInfoView extends FxView<FxReportedListingInfoContr
         HBox priceBox = new HBox(5);
         priceBox.setAlignment(Pos.CENTER);
 
-        Label priceLabel = new Label(Locales.get("ReportReason." + reportReason.name()) + ": " + amount);
-        priceLabel.setWrapText(true);
-        priceLabel.setMaxWidth(Double.MAX_VALUE);
-        priceLabel.setAlignment(Pos.CENTER);
-        priceLabel.setTextAlignment(TextAlignment.CENTER);
+        Label listingPriceLabel = new Label(Locales.get("ReportReason." + reportReason.name()) + ": " + amount);
+        listingPriceLabel.setWrapText(true);
+        listingPriceLabel.setMaxWidth(Double.MAX_VALUE);
+        listingPriceLabel.setAlignment(Pos.CENTER);
+        listingPriceLabel.setTextAlignment(TextAlignment.CENTER);
 
         ImageView reportIcon = new ImageView(ExplorerItemIcon.REPORT.getImage());
         reportIcon.setPreserveRatio(true);
-        reportIcon.fitHeightProperty().bind(priceLabel.fontProperty().map(Font::getSize));
+        reportIcon.fitHeightProperty().bind(listingPriceLabel.fontProperty().map(Font::getSize));
 
-        priceBox.getChildren().setAll(reportIcon, priceLabel);
+        priceBox.getChildren().setAll(reportIcon, listingPriceLabel);
 
         return priceBox;
     }

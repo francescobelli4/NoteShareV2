@@ -2,11 +2,7 @@ package app.views.fx.graphiccontrollers.overlays;
 
 import app.appcontrollers.LibraryController;
 import app.appcontrollers.NotificationController;
-import app.appcontrollers.StoreController;
-import app.entities.LibraryNoteEntity;
-import app.entities.StoreListingEntity;
 import app.exceptions.LibraryException;
-import app.exceptions.StoreException;
 import app.utils.Locales;
 import app.views.GraphicController;
 import app.views.fx.FxNavigator;
