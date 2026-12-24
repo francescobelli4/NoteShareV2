@@ -28,6 +28,11 @@ public class ModerationController {
         this.moderationModel = moderationModel;
     }
 
+    /**
+     * This function should contact the server to delete a reported listing after a moderator's review
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     * @throws ModerationException in case the selected item is not a ReportedListingEntity
+     */
     public CompletableFuture<Void> performDeleteSelectedListing() throws ModerationException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
@@ -37,6 +42,11 @@ public class ModerationController {
         return performDeleteListing(reportedListing.getId());
     }
 
+    /**
+     * This function should contact the server to delete a reported listing after a moderator's review.
+     * @param listingId the listing's id
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performDeleteListing(String listingId) {
 
         ModeratorDeleteListingRequestDTO request = new ModeratorDeleteListingRequestDTO(
@@ -54,6 +64,11 @@ public class ModerationController {
                 });
     }
 
+    /**
+     * This function should contact the server to retrieve a list of reported listings, basing on the nameQuery.
+     * @param nameQuery the query on listings name
+     * @return a CompletableFuture<Void> used by the view to display an error if there's one.
+     */
     public CompletableFuture<Void> performQueryReportedListings(String nameQuery) {
 
         QueryReportedListingsRequestDTO request = new QueryReportedListingsRequestDTO(

@@ -3,21 +3,21 @@ package app.services;
 import app.daos.purchase.PurchaseDAO;
 import app.daos.store.StoreDAO;
 import app.daos.user.UserDAO;
+import app.entities.PurchaseEntity;
+import app.entities.StoreListingEntity;
 import app.entities.UserEntity;
 import app.exceptions.ModerationServiceException;
 import app.network.NetworkUser;
 import app.network.Session;
 import app.network.UsersManager;
-import dtos.ChangeUserRoleRequestDTO;
-import dtos.ChangeUserRoleResponseDTO;
-import dtos.QueryUsersRequestDTO;
-import dtos.QueryUsersResponseDTO;
+import dtos.*;
 import errors.ModerationServiceError;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import permissions.Role;
 import utils.Hashing;
+import utils.ReportReason;
 
 import java.util.List;
 
@@ -50,6 +50,142 @@ class ModerationServiceTest {
         assertTrue(Hashing.verifyHash("moderator", moderator.hashedPassword()));
         assertEquals(Role.MODERATOR, moderator.role());
         assertNull(moderator.token());
+    }
+
+    @Test
+    void performModeratorDeleteListing() throws ModerationServiceException {
+
+        ModeratorDeleteListingRequestDTO request = new ModeratorDeleteListingRequestDTO(
+                1L,
+                "listingId"
+        );
+        Session userSession = new Session();
+
+        userSession.logIn("username", Role.MODERATOR);
+
+        when(storeDAO.deleteListing(request.listingId())).thenReturn(true);
+
+        ModeratorDeleteListingResponseDTO response = assertInstanceOf(ModeratorDeleteListingResponseDTO.class, moderationService.performModeratorDeleteListing(request, userSession));
+        assertEquals(request.requestId(), response.requestId());
+    }
+
+    @Test
+    void performModeratorDeleteListing_UserNotLoggedIn() {
+
+        ModeratorDeleteListingRequestDTO request = new ModeratorDeleteListingRequestDTO(
+                1L,
+                "listingId"
+        );
+        Session userSession = new Session();
+
+        ModerationServiceException e = assertThrows(ModerationServiceException.class, () -> moderationService.performModeratorDeleteListing(request, userSession));
+        assertEquals(ModerationServiceError.USER_NOT_LOGGED_IN, e.getModerationError());
+    }
+
+    @Test
+    void performModeratorDeleteListing_UserCanNotDeleteListings() {
+
+        ModeratorDeleteListingRequestDTO request = new ModeratorDeleteListingRequestDTO(
+                1L,
+                "listingId"
+        );
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        ModerationServiceException e = assertThrows(ModerationServiceException.class, () -> moderationService.performModeratorDeleteListing(request, userSession));
+        assertEquals(ModerationServiceError.USER_CAN_NOT_DELETE_LISTINGS, e.getModerationError());
+    }
+
+    @Test
+    void performModeratorDeleteListing_ListingNotFound()  {
+
+        ModeratorDeleteListingRequestDTO request = new ModeratorDeleteListingRequestDTO(
+                1L,
+                "listingId"
+        );
+        Session userSession = new Session();
+
+        userSession.logIn("username", Role.MODERATOR);
+
+        when(storeDAO.deleteListing(request.listingId())).thenReturn(false);
+
+        ModerationServiceException e = assertThrows(ModerationServiceException.class, () -> moderationService.performModeratorDeleteListing(request, userSession));
+        assertEquals(ModerationServiceError.LISTING_NOT_FOUND, e.getModerationError());
+    }
+
+    @Test
+    void performQueryReportedListings() throws ModerationServiceException {
+
+        QueryReportedListingsRequestDTO request = new QueryReportedListingsRequestDTO(
+                1L,
+                "name"
+        );
+        Session userSession = new Session();
+
+        userSession.logIn("username", Role.MODERATOR);
+
+        StoreListingEntity listing = new StoreListingEntity(
+                "listingId",
+                "name",
+                "seller",
+                "desc",
+                1,
+                1,
+                1
+        ).addReport();
+
+        PurchaseEntity purchase = new PurchaseEntity(
+                "username",
+                "listingId",
+                1
+        ).setReport(ReportReason.NOT_AS_DESCRIBED);
+
+        when(storeDAO.queryReportedListings(request.nameQuery())).thenReturn(List.of(listing));
+        when(purchaseDAO.getListingPurchases(purchase.listingId())).thenReturn(List.of(purchase));
+
+        QueryReportedListingsResponseDTO response = assertInstanceOf(QueryReportedListingsResponseDTO.class, moderationService.performQueryReportedListings(request, userSession));
+        assertEquals(request.requestId(), response.requestId());
+
+        assertEquals(1, response.listings().size());
+
+        ReportedListingDTO reportedListingDTO = response.listings().getFirst();
+        assertEquals(reportedListingDTO.listingDTO().id(), listing.id());
+        assertEquals(reportedListingDTO.listingDTO().name(), listing.name());
+        assertEquals(reportedListingDTO.listingDTO().sellerUsername(), listing.sellerUsername());
+        assertEquals(reportedListingDTO.listingDTO().price(), listing.price());
+        assertEquals(reportedListingDTO.listingDTO().ratingsNumber(), listing.ratingsNumber());
+        assertEquals(reportedListingDTO.listingDTO().ratingAverage(), listing.getAvgRating());
+        assertEquals(reportedListingDTO.listingDTO().description(), listing.description());
+        assertEquals(reportedListingDTO.listingDTO().reportsNumber(), listing.reports());
+        assertEquals(1, reportedListingDTO.reportReasons().size());
+        assertEquals(1, reportedListingDTO.reportReasons().get(ReportReason.NOT_AS_DESCRIBED));
+    }
+
+    @Test
+    void performQueryReportedListings_UserNotLoggedIn() {
+
+        QueryReportedListingsRequestDTO request = new QueryReportedListingsRequestDTO(
+                1L,
+                "name"
+        );
+        Session userSession = new Session();
+
+        ModerationServiceException e = assertThrows(ModerationServiceException.class, () -> moderationService.performQueryReportedListings(request, userSession));
+        assertEquals(ModerationServiceError.USER_NOT_LOGGED_IN, e.getModerationError());
+    }
+
+    @Test
+    void performQueryReportedListings_UserCanNotQueryReportedListings() {
+
+        QueryReportedListingsRequestDTO request = new QueryReportedListingsRequestDTO(
+                1L,
+                "name"
+        );
+        Session userSession = new Session();
+
+        userSession.logIn("username", Role.STUDENT);
+        ModerationServiceException e = assertThrows(ModerationServiceException.class, () -> moderationService.performQueryReportedListings(request, userSession));
+        assertEquals(ModerationServiceError.USER_CAN_NOT_QUERY_REPORTED_LISTINGS, e.getModerationError());
     }
 
     @Test
