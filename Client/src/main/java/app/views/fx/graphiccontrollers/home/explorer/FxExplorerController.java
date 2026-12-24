@@ -145,7 +145,7 @@ public class FxExplorerController implements GraphicController {
     }
 
     public void onUsersModeSet() {
-        moderationController.performQueryUsers(null).orTimeout(10, TimeUnit.SECONDS)
+        moderationController.performQueryUsers(null)
                 .exceptionally(error -> {
                     Throwable cause = error.getCause() != null ? error.getCause() : error;
 
@@ -158,7 +158,7 @@ public class FxExplorerController implements GraphicController {
     }
 
     public void onReportedNotesModeSet() {
-        moderationController.performQueryReportedListings(null).orTimeout(10, TimeUnit.SECONDS)
+        moderationController.performQueryReportedListings(null)
                 .exceptionally(error -> {
                     Throwable cause = error.getCause() != null ? error.getCause() : error;
 

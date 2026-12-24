@@ -80,21 +80,25 @@ public class FxUsersExplorerTopBarController implements GraphicController {
                 return;
             }
 
-            moderationController.performChangeSelectedUserRole(selectedRole)
-                    .thenRun(() -> {
-                        notificationController.showSuccess(Locales.get("success"), Locales.get("role_changed"));
-                        onSearchButtonClicked(currentQuery);
-                    })
-                    .exceptionally(error -> {
+            try {
+                moderationController.performChangeSelectedUserRole(selectedRole)
+                        .thenRun(() -> {
+                            notificationController.showSuccess(Locales.get("success"), Locales.get("role_changed"));
+                            onSearchButtonClicked(currentQuery);
+                        })
+                        .exceptionally(error -> {
 
-                        Throwable cause = error.getCause() != null ? error.getCause() : error;
+                            Throwable cause = error.getCause() != null ? error.getCause() : error;
 
-                        if (cause instanceof ModerationException moderationException) {
-                            notificationController.showError(errorTitle, Locales.getErrorLabel(moderationException.getModerationError()));
-                        }
+                            if (cause instanceof ModerationException moderationException) {
+                                notificationController.showError(errorTitle, Locales.getErrorLabel(moderationException.getModerationError()));
+                            }
 
-                        return null;
-                    });
+                            return null;
+                        });
+            } catch (ModerationException e) {
+                notificationController.showError(errorTitle, Locales.getErrorLabel(e.getModerationError()));
+            }
         });
 
         navigator.showOverlay(roleDialog);

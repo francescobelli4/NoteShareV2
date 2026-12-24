@@ -122,28 +122,30 @@ public class ModerationController {
                 nameQuery
         );
 
-        return ConnectionManager.sendAsync(request).thenAccept(response -> {
-            switch (response) {
-                case QueryUsersResponseDTO queryUsersResponseDTO -> {
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case QueryUsersResponseDTO queryUsersResponseDTO -> {
 
-                    List<UserEntity> users = new ArrayList<>();
-                    for (UserDTO userDTO : queryUsersResponseDTO.users()) {
-                        users.add(
-                                new UserEntity(
-                                        userDTO.username(),
-                                        userDTO.role()
-                                )
-                        );
+                            List<UserEntity> users = new ArrayList<>();
+                            for (UserDTO userDTO : queryUsersResponseDTO.users()) {
+                                users.add(
+                                        new UserEntity(
+                                                userDTO.username(),
+                                                userDTO.role()
+                                        )
+                                );
+                            }
+
+                            moderationModel.setUsers(users);
+
+                            if (inUsersMode()) explorerModel.setItems(users);
+                        }
+                        case ErrorResponseDTO error         -> throw new ModerationException((ModerationError) error.error());
+                        default                             -> throw new IllegalStateException("Unexpected response");
                     }
-
-                    moderationModel.setUsers(users);
-
-                    if (inUsersMode()) explorerModel.setItems(users);
                 }
-                case ErrorResponseDTO error         -> throw new ModerationException((ModerationError) error.error());
-                default                             -> throw new IllegalStateException("Unexpected response");
-            }
-        });
+                );
     }
 
     /**
