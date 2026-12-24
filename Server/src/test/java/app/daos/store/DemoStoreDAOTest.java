@@ -5,6 +5,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import utils.ReportReason;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class DemoStoreDAOTest {
@@ -110,5 +112,15 @@ class DemoStoreDAOTest {
         demoStoreDAO.saveListing(testStoreListingEntity);
 
         assertFalse(demoStoreDAO.reportListing("aasdasdad", ReportReason.NOT_AS_DESCRIBED));
+    }
+
+    @Test
+    void queryReportedListings() {
+        StoreListingEntity reportedListing = testStoreListingEntity.addReport();
+        demoStoreDAO.saveListing(reportedListing);
+        List<StoreListingEntity> reportedListings = demoStoreDAO.queryReportedListings(testStoreListingEntity.name());
+
+        assertEquals(1, reportedListings.size());
+        assertEquals(reportedListing, reportedListings.getFirst());
     }
 }

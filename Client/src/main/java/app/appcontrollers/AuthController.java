@@ -53,8 +53,8 @@ public class AuthController {
                             TokenManager.saveToken(success.token());
                             userModel.logIn(success.username(), success.role());
                         }
-                        case ErrorResponseDTO error      -> throw new AuthException((AuthError) error.error());
-                        default                          -> throw new IllegalStateException("Unexpected response");
+                        case ErrorResponseDTO error         -> throw new AuthException((AuthError) error.error());
+                        default                             -> throw new IllegalStateException("Unexpected response");
                     }
                 });
     }
@@ -84,8 +84,8 @@ public class AuthController {
                             TokenManager.saveToken(success.token());
                             userModel.logIn(success.username(), success.role());
                         }
-                        case ErrorResponseDTO error      -> throw new AuthException((AuthError) error.error());
-                        default                          -> throw new IllegalStateException("Unexpected response");
+                        case ErrorResponseDTO error         -> throw new AuthException((AuthError) error.error());
+                        default                             -> throw new IllegalStateException("Unexpected response");
                     }
                 });
     }
@@ -125,4 +125,6 @@ public class AuthController {
 
         userModel.logOut();
     }
+
+
 }

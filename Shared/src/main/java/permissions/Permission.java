@@ -13,6 +13,6 @@ public enum Permission {
     UPLOAD_NOTES_IN_CLASSES,    // Teachers can share their notes with students
 
     VIEW_REPORTED_NOTES,        // Moderators can view all the reported notes
-    VIEW_ALL_NOTES,             // Moderators can view all notes in the listings without buying them
     DELETE_NOTES,               // Moderators can delete notes in the listings
+    VIEW_ALL_USERS              // Moderators can view all users
 }

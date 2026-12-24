@@ -2,6 +2,7 @@ package app.models;
 
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
+import app.models.moderationmodel.ModerationModel;
 import app.models.notificationmodel.NotificationModel;
 import app.models.storemodel.StoreModel;
 import app.models.usermodel.UserModel;
@@ -27,9 +28,10 @@ class ModelsManagerTest {
         NotificationModel notification = mock(NotificationModel.class);
         ViewerModel viewer = mock(ViewerModel.class);
         StoreModel store = mock(StoreModel.class);
+        ModerationModel moderationModel = mock(ModerationModel.class);
 
-        List<Model> models = List.of(userModel, wallet, explorer, library, notification, viewer, store);
-        Models m = new Models(userModel, wallet, explorer, library, notification, viewer, store);
+        List<Model> models = List.of(userModel, wallet, explorer, library, notification, viewer, store, moderationModel);
+        Models m = new Models(userModel, wallet, explorer, library, notification, viewer, store, moderationModel);
 
         new ModelsManager(m);
 

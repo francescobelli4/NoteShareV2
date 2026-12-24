@@ -451,7 +451,7 @@ class StoreServiceTest {
         GetBoughtNoteFileRequestDTO getBoughtNoteFileRequestDTO = new GetBoughtNoteFileRequestDTO(1L, "testId");
         Session userSession = new Session();
 
-        userSession.logIn("testUsername", Role.MODERATOR);
+        userSession.logIn("testUsername", Role.TEACHER);
 
         StoreServiceException e = assertThrows(StoreServiceException.class, () -> storeService.performGetBoughtNoteFile(getBoughtNoteFileRequestDTO, userSession));
         assertEquals(StoreServiceError.USER_CAN_NOT_BUY_NOTES, e.getStoreError());

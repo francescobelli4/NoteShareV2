@@ -162,6 +162,15 @@ class DemoPurchaseDAOTest {
     }
 
     @Test
+    void getListingPurchases() {
+        demoPurchaseDAO.register(testPurchase);
+
+        List<PurchaseEntity> listingPurchases = demoPurchaseDAO.getListingPurchases(testPurchase.listingId());
+        assertEquals(1, listingPurchases.size());
+        assertEquals(testPurchase, listingPurchases.getFirst());
+    }
+
+    @Test
     void getPurchase() {
         assertNull(demoPurchaseDAO.getPurchase("username", "listingId"));
         demoPurchaseDAO.register(testPurchase);

@@ -97,6 +97,23 @@ public class DemoStoreDAO implements StoreDAO {
         return List.of(orderedArray);
     }
 
+    @Override
+    public List<StoreListingEntity> queryReportedListings(String nameQuery) {
+
+        Stream<StoreListingEntity> filteredListings = listings.values().stream().filter(l -> !l.deleted() && l.reports() > 0);
+        if (nameQuery != null && !nameQuery.isBlank()) {
+            String name = nameQuery.toLowerCase();
+            filteredListings = filteredListings.filter(l -> l.name().toLowerCase().contains(name));
+        }
+
+        StoreListingEntity[] orderedArray = filteredListings.toArray(StoreListingEntity[]::new);
+        if (orderedArray.length == 0) return List.of();
+
+        Utils.quickSort(orderedArray, StoreListingEntity::reports);
+
+        return List.of(orderedArray);
+    }
+
 
     @Override
     public boolean deleteListing(String listingId) {

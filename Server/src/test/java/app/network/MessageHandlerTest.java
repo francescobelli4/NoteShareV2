@@ -1,12 +1,10 @@
 package app.network;
 
 import app.exceptions.AuthServiceException;
+import app.exceptions.ModerationServiceException;
 import app.exceptions.ProfileServiceException;
 import app.exceptions.StoreServiceException;
-import app.services.AuthService;
-import app.services.Services;
-import app.services.StoreService;
-import app.services.WalletService;
+import app.services.*;
 import dtos.*;
 import errors.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +24,7 @@ class MessageHandlerTest {
     private static AuthService authService;
     private static WalletService walletService;
     private static StoreService storeService;
+    private static ModerationService moderationService;
     private static Session session;
     private static MessageHandler messageHandler;
 
@@ -34,7 +33,8 @@ class MessageHandlerTest {
         authService = mock(AuthService.class);
         walletService = mock(WalletService.class);
         storeService = mock(StoreService.class);
-        Services services = new Services(authService, walletService, storeService);
+        moderationService = mock(ModerationService.class);
+        Services services = new Services(authService, walletService, storeService, moderationService);
         session = new Session();
 
         messageHandler = new MessageHandler(services);
@@ -422,6 +422,110 @@ class MessageHandlerTest {
         Response resp = messageHandler.handleMessage(getLogoutRequestDTO, session);
 
         verify(authService).performLogout(getLogoutRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ChangeUserRole() throws ModerationServiceException {
+
+        ChangeUserRoleRequestDTO getChangeUserRoleRequestDTO = new ChangeUserRoleRequestDTO(1L, "username", Role.MODERATOR);
+
+        when(moderationService.performChangeUserRole(getChangeUserRoleRequestDTO, session)).thenReturn(new ChangeUserRoleResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(getChangeUserRoleRequestDTO, session);
+
+        verify(moderationService).performChangeUserRole(getChangeUserRoleRequestDTO, session);
+        assertInstanceOf(ChangeUserRoleResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ChangeUserRoleError() throws ModerationServiceException {
+
+        ChangeUserRoleRequestDTO changeUserRoleRequestDTO = new ChangeUserRoleRequestDTO(1L, "username", Role.MODERATOR);
+
+        when(moderationService.performChangeUserRole(changeUserRoleRequestDTO, session)).thenThrow(new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(changeUserRoleRequestDTO, session);
+
+        verify(moderationService).performChangeUserRole(changeUserRoleRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QueryUsers() throws ModerationServiceException {
+
+        QueryUsersRequestDTO queryUsersRequestDTO = new QueryUsersRequestDTO(1L, null);
+
+        when(moderationService.performQueryUsers(queryUsersRequestDTO, session)).thenReturn(new QueryUsersResponseDTO(1L, new ArrayList<>()));
+
+        Response resp = messageHandler.handleMessage(queryUsersRequestDTO, session);
+
+        verify(moderationService).performQueryUsers(queryUsersRequestDTO, session);
+        assertInstanceOf(QueryUsersResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QueryUsersError() throws ModerationServiceException {
+
+        QueryUsersRequestDTO queryUsersRequestDTO = new QueryUsersRequestDTO(1L, null);
+
+        when(moderationService.performQueryUsers(queryUsersRequestDTO, session)).thenThrow(new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(queryUsersRequestDTO, session);
+
+        verify(moderationService).performQueryUsers(queryUsersRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QueryReportedListings() throws ModerationServiceException {
+
+        QueryReportedListingsRequestDTO queryReportedListingsRequestDTO = new QueryReportedListingsRequestDTO(1L, null);
+
+        when(moderationService.performQueryReportedListings(queryReportedListingsRequestDTO, session)).thenReturn(new QueryReportedListingsResponseDTO(1L, new ArrayList<>()));
+
+        Response resp = messageHandler.handleMessage(queryReportedListingsRequestDTO, session);
+
+        verify(moderationService).performQueryReportedListings(queryReportedListingsRequestDTO, session);
+        assertInstanceOf(QueryReportedListingsResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QueryReportedListingsError() throws ModerationServiceException {
+
+        QueryReportedListingsRequestDTO queryReportedListingsRequestDTO = new QueryReportedListingsRequestDTO(1L, null);
+
+        when(moderationService.performQueryReportedListings(queryReportedListingsRequestDTO, session)).thenThrow(new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(queryReportedListingsRequestDTO, session);
+
+        verify(moderationService).performQueryReportedListings(queryReportedListingsRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ModeratorDeleteListing() throws ModerationServiceException {
+
+        ModeratorDeleteListingRequestDTO moderatorDeleteListingRequestDTO = new ModeratorDeleteListingRequestDTO(1L, "listingId");
+
+        when(moderationService.performModeratorDeleteListing(moderatorDeleteListingRequestDTO, session)).thenReturn(new ModeratorDeleteListingResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(moderatorDeleteListingRequestDTO, session);
+
+        verify(moderationService).performModeratorDeleteListing(moderatorDeleteListingRequestDTO, session);
+        assertInstanceOf(ModeratorDeleteListingResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_ModeratorDeleteListingError() throws ModerationServiceException {
+
+        ModeratorDeleteListingRequestDTO moderatorDeleteListingRequestDTO = new ModeratorDeleteListingRequestDTO(1L, "listingId");
+
+        when(moderationService.performModeratorDeleteListing(moderatorDeleteListingRequestDTO, session)).thenThrow(new ModerationServiceException(ModerationServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(moderatorDeleteListingRequestDTO, session);
+
+        verify(moderationService).performModeratorDeleteListing(moderatorDeleteListingRequestDTO, session);
         assertInstanceOf(ErrorResponseDTO.class, resp);
     }
 }

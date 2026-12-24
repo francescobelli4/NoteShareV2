@@ -13,7 +13,7 @@
             <URL value="@../styles/explorer.css" />
         </stylesheets>
 
-        <TextField fx:id="searchTextField" promptText="Search for a note..." HBox.hgrow="ALWAYS">
+        <TextField fx:id="searchTextField" promptText="%search_note" HBox.hgrow="ALWAYS">
           <font>
              <Font size="16.0" />
           </font>

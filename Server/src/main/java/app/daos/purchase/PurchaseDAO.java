@@ -14,5 +14,6 @@ public interface PurchaseDAO {
     boolean clearReport(String username, String listingId);
     boolean hasPurchased(String username, String listingId);
     List<PurchaseEntity> getUserPurchases(String username);
+    List<PurchaseEntity> getListingPurchases(String listingId);
     PurchaseEntity getPurchase(String username, String listingId);
 }

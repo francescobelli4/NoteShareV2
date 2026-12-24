@@ -17,6 +17,7 @@ class EventHandlerTest {
     private ViewerController viewerController;
     private ExplorerController explorerController;
     private StoreController storeController;
+    private ModerationController moderationController;
 
     private EventHandler eventHandler;
 
@@ -30,6 +31,7 @@ class EventHandlerTest {
         viewerController = mock(ViewerController.class);
         explorerController = mock(ExplorerController.class);
         storeController = mock(StoreController.class);
+        moderationController = mock(ModerationController.class);
 
         AppControllers appControllers = new AppControllers(
                 authController,
@@ -38,7 +40,8 @@ class EventHandlerTest {
                 notificationController,
                 viewerController,
                 explorerController,
-                storeController
+                storeController,
+                moderationController
         );
 
         eventHandler = new EventHandler(appControllers);

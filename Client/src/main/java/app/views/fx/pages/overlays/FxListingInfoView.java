@@ -1,8 +1,8 @@
-package app.views.fx.pages.store;
+package app.views.fx.pages.overlays;
 
 import app.entities.StoreListingEntity;
 import app.views.fx.FxView;
-import app.views.fx.graphiccontrollers.store.FxListingInfoController;
+import app.views.fx.graphiccontrollers.overlays.FxListingInfoController;
 import app.views.fx.pages.home.explorer.widgets.FxRatingBox;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;

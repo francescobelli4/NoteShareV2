@@ -16,5 +16,6 @@ public interface StoreDAO {
     StoreListingEntity findPendingListingById(String listingId);
     StoreListingEntity findListingById(String listingId);
     List<StoreListingEntity> queryListings(String nameQuery, String sellerUsernameQuery, ListingQueryOrder order);
+    List<StoreListingEntity> queryReportedListings(String nameQuery);
     boolean deleteListing(String listingId);
 }

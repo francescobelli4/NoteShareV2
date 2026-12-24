@@ -94,6 +94,19 @@ public class DemoPurchaseDAO implements PurchaseDAO {
         return List.copyOf(purchases.getOrDefault(username, new ArrayList<>()));
     }
 
+    @Override
+    public List<PurchaseEntity> getListingPurchases(String listingId) {
+        List<PurchaseEntity> purchasesFromListingId = new ArrayList<>();
+
+        purchases.forEach((_, userPurchases) -> {
+            for (PurchaseEntity purchase : userPurchases) {
+                if (Objects.equals(purchase.listingId(), listingId)) purchasesFromListingId.add(purchase);
+            }
+        });
+
+        return purchasesFromListingId;
+    }
+
     private List<PurchaseEntity> userPurchases(String username) {
         return purchases.getOrDefault(username, new ArrayList<>());
     }

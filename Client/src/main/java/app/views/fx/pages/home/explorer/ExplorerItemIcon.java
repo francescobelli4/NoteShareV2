@@ -16,7 +16,8 @@ public enum ExplorerItemIcon {
     ORDER_RATING_UP("rating_up.png"),
     ORDER_RATING_DOWN("rating_down.png"),
     ORDER_RATING_NUM_UP("rating_num_up.png"),
-    ORDER_RATING_NUM_DOWN("rating_num_down.png");
+    ORDER_RATING_NUM_DOWN("rating_num_down.png"),
+    REPORT("report.png");
 
     private final Image image;
 

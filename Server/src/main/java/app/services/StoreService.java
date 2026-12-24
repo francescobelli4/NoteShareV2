@@ -45,10 +45,10 @@ public class StoreService {
     public Response performGetBoughtNoteFile(GetBoughtNoteFileRequestDTO getBoughtNoteFileRequestDTO, Session userSession) throws StoreServiceException {
         if (!userSession.isLoggedIn()) throw new StoreServiceException(StoreServiceError.USER_NOT_LOGGED_IN);
 
-        if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
+        if (!userSession.hasPermission(Permission.BUY_NOTES) && !userSession.hasPermission(Permission.VIEW_REPORTED_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
 
         PurchaseEntity purchase = purchaseDAO.getPurchase(userSession.getUsername(), getBoughtNoteFileRequestDTO.listingId());
-        if (purchase == null) throw new StoreServiceException(StoreServiceError.USER_DID_NOT_BUY_THIS_LISTING);
+        if (purchase == null && !userSession.hasPermission(Permission.VIEW_REPORTED_NOTES)) throw new StoreServiceException(StoreServiceError.USER_DID_NOT_BUY_THIS_LISTING);
 
         byte[] file = listingFileDAO.load(getBoughtNoteFileRequestDTO.listingId());
         if (file == null) throw new StoreServiceException(StoreServiceError.FAILURE_LOADING_FILE);
@@ -275,7 +275,8 @@ public class StoreService {
                 listing.price(),
                 listing.ratingsNumber(),
                 listing.getAvgRating(),
-                listing.description()
+                listing.description(),
+                listing.reports()
                 ))
         );
 
