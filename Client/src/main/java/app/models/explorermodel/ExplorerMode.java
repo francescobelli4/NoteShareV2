@@ -3,7 +3,8 @@ package app.models.explorermodel;
 public enum ExplorerMode {
     LIBRARY,
     STORE,
-    CLASS,
+    MANAGE_CLASSES,
+    MY_CLASSES,
     MY_LISTINGS,
     BOUGHT_NOTES,
     USERS,

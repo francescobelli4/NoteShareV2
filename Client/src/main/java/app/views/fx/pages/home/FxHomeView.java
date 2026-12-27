@@ -36,7 +36,9 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
     @FXML
     private Button boughtNotesButton;
     @FXML
-    private Button sharedNotesButton;
+    private Button manageClassesButton;
+    @FXML
+    private Button myClassesButton;
     @FXML
     private Button usersButton;
     @FXML
@@ -93,6 +95,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
             updateUI(() -> navBarUpdate(reportedNotesButton));
             controller.onReportedNotesButtonClicked();
         });
+        manageClassesButton.setOnAction(_ -> {
+            updateUI(() -> navBarUpdate(manageClassesButton));
+            controller.onManageClassesButtonClicked();
+        });
 
         controller.tryLoginUsingToken();
 
@@ -130,18 +136,20 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
                 setShown(boughtNotesButton, userModel.isLoggedIn());
                 setShown(storeButton, userModel.isLoggedIn());
                 setShown(myListingsButton, userModel.isLoggedIn());
-                setShown(sharedNotesButton, userModel.isLoggedIn());
+                setShown(myClassesButton, userModel.isLoggedIn());
+                setShown(manageClassesButton, false);
                 setShown(usersButton, false);
                 setShown(reportedNotesButton, false);
             }
             case TEACHER ->  {
-
-                navBarUpdate(sharedNotesButton);
+                controller.onManageClassesButtonClicked();
+                navBarUpdate(manageClassesButton);
                 setShown(yourNotesButton, false);
                 setShown(boughtNotesButton, false);
                 setShown(storeButton, false);
                 setShown(myListingsButton, false);
-                setShown(sharedNotesButton, userModel.isLoggedIn());
+                setShown(myClassesButton, false);
+                setShown(manageClassesButton, userModel.isLoggedIn());
                 setShown(usersButton, false);
                 setShown(reportedNotesButton, false);
             }
@@ -152,7 +160,8 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
                 setShown(boughtNotesButton, false);
                 setShown(storeButton, false);
                 setShown(myListingsButton, false);
-                setShown(sharedNotesButton, false);
+                setShown(myClassesButton, false);
+                setShown(manageClassesButton, false);
                 setShown(usersButton, userModel.isLoggedIn());
                 setShown(reportedNotesButton, userModel.isLoggedIn());
             }
@@ -162,7 +171,8 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
                 setShown(boughtNotesButton, false);
                 setShown(storeButton, false);
                 setShown(myListingsButton, false);
-                setShown(sharedNotesButton, false);
+                setShown(myClassesButton, false);
+                setShown(manageClassesButton, false);
                 setShown(usersButton, false);
                 setShown(reportedNotesButton, false);
             }
@@ -179,8 +189,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
             pageTitle.setText(Locales.get("store"));
         } else if (clickedButton == myListingsButton) {
             pageTitle.setText(Locales.get("my_listings"));
-        } else if (clickedButton == sharedNotesButton) {
-            pageTitle.setText(Locales.get("shared_notes"));
+        } else if (clickedButton == manageClassesButton) {
+            pageTitle.setText(Locales.get("manage_classes"));
+        } else if (clickedButton == myClassesButton) {
+            pageTitle.setText(Locales.get("my_classes"));
         } else if (clickedButton == usersButton) {
             pageTitle.setText(Locales.get("users"));
         } else if (clickedButton == reportedNotesButton) {
@@ -193,7 +205,8 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
         boughtNotesButton.getStyleClass().remove(activeClassName);
         storeButton.getStyleClass().remove(activeClassName);
         myListingsButton.getStyleClass().remove(activeClassName);
-        sharedNotesButton.getStyleClass().remove(activeClassName);
+        manageClassesButton.getStyleClass().remove(activeClassName);
+        myClassesButton.getStyleClass().remove(activeClassName);
         usersButton.getStyleClass().remove(activeClassName);
         reportedNotesButton.getStyleClass().remove(activeClassName);
 

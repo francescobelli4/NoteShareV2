@@ -10,6 +10,7 @@ public enum Permission {
     REPORT_NOTES,               // Students can report stolen notes and fake notes
 
     CREATE_CLASSES,             // Teachers can create classes to share their notes with students
+    MANAGE_CLASSES,             // Teachers can manage their classes
     UPLOAD_NOTES_IN_CLASSES,    // Teachers can share their notes with students
 
     VIEW_REPORTED_NOTES,        // Moderators can view all the reported notes

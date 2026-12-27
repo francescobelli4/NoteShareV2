@@ -3,6 +3,7 @@ package app.views.fx.graphiccontrollers.home.explorer;
 import app.appcontrollers.*;
 import app.beans.QueryListingsBean;
 import app.entities.*;
+import app.exceptions.ClassException;
 import app.exceptions.LibraryException;
 import app.exceptions.ModerationException;
 import app.exceptions.StoreException;
@@ -25,17 +26,19 @@ public class FxExplorerController implements GraphicController {
     private final LibraryController libraryController;
     private final StoreController storeController;
     private final ModerationController moderationController;
+    private final ClassesController classesController;
     private final NotificationController notificationController;
     private final FxNavigator navigator;
     private final FxViewFactory factory;
 
     private final String errorTitle = Locales.get("error");
 
-    public FxExplorerController(ExplorerController explorerController, LibraryController libraryController, StoreController storeController, ModerationController moderationController, NotificationController notificationController, FxNavigator navigator, FxViewFactory factory) {
+    public FxExplorerController(ExplorerController explorerController, LibraryController libraryController, StoreController storeController, ModerationController moderationController, ClassesController classesController, NotificationController notificationController, FxNavigator navigator, FxViewFactory factory) {
         this.explorerController = explorerController;
         this.libraryController = libraryController;
         this.storeController = storeController;
         this.moderationController = moderationController;
+        this.classesController = classesController;
         this.notificationController = notificationController;
         this.navigator = navigator;
         this.factory = factory;
@@ -53,6 +56,8 @@ public class FxExplorerController implements GraphicController {
             case BoughtNoteEntity _, UserEntity _ -> { /* No-op */ }
 
             case ReportedListingEntity reportedListing -> onReportedListingDoubleClick(reportedListing);
+
+            case ClassEntity _ -> { /* No-op */ }
         }
     }
 
@@ -164,6 +169,19 @@ public class FxExplorerController implements GraphicController {
 
                     if (cause instanceof ModerationException e) {
                         notificationController.showError(errorTitle, Locales.getErrorLabel(e.getModerationError()));
+                    }
+
+                    return null;
+                });
+    }
+
+    public void onManageClassesModeSet() {
+        classesController.performGetCreatedClasses()
+                .exceptionally(error -> {
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof ClassException e) {
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(e.getClassError()));
                     }
 
                     return null;

@@ -3,6 +3,8 @@ package app;
 import app.config.AppConfig;
 import app.config.Mode;
 import app.daos.DAOs;
+import app.daos.classes.ClassesDAO;
+import app.daos.classes.DemoClassesDAO;
 import app.daos.listing.DemoListingFileDAO;
 import app.daos.listing.ListingFileDAO;
 import app.daos.purchase.DemoPurchaseDAO;
@@ -52,13 +54,16 @@ public class Server {
         StoreDAO storeDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoStoreDAO() : null;
         ListingFileDAO listingFileDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoListingFileDAO() : null;
         PurchaseDAO purchaseDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoPurchaseDAO() : null;
-        DAOs daos = new DAOs(userDAO, walletDAO, storeDAO, listingFileDAO, purchaseDAO);
+        ClassesDAO classesDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoClassesDAO() : null;
+        DAOs daos = new DAOs(userDAO, walletDAO, storeDAO, listingFileDAO, purchaseDAO, classesDAO);
 
         AuthService authService = new AuthService(daos.userDAO(), daos.walletDAO());
         WalletService walletService = new WalletService(daos.walletDAO());
         StoreService storeService = new StoreService(daos.storeDAO(), daos.listingFileDAO(), daos.walletDAO(), daos.purchaseDAO(), usersManager);
         ModerationService moderationService = new ModerationService(daos.userDAO(), daos.storeDAO(), daos.purchaseDAO(), usersManager);
-        Services services = new Services(authService, walletService, storeService, moderationService);
+        ClassesService classesService = new ClassesService(daos.classesDAO());
+
+        Services services = new Services(authService, walletService, storeService, moderationService, classesService);
 
         MessageHandler messageHandler = new MessageHandler(services);
 

@@ -58,6 +58,9 @@ public class MessageHandler {
             case QueryUsersRequestDTO r -> services.moderationService().performQueryUsers(r, userSession);
             case QueryReportedListingsRequestDTO r -> services.moderationService().performQueryReportedListings(r, userSession);
             case ModeratorDeleteListingRequestDTO r -> services.moderationService().performModeratorDeleteListing(r, userSession);
+            case CreateClassRequestDTO r -> services.classesService().performCreateClass(r, userSession);
+            case GetCreatedClassesRequestDTO r -> services.classesService().performGetCreatedClasses(r, userSession);
+            case DeleteClassRequestDTO r -> services.classesService().performDeleteClass(r, userSession);
         };
     }
 }

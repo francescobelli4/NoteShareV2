@@ -1,5 +1,6 @@
 package app.daos;
 
+import app.daos.classes.ClassesDAO;
 import app.daos.listing.ListingFileDAO;
 import app.daos.purchase.PurchaseDAO;
 import app.daos.store.StoreDAO;
@@ -8,7 +9,7 @@ import app.daos.wallet.WalletDAO;
 
 import java.util.Objects;
 
-public record DAOs(UserDAO userDAO, WalletDAO walletDAO, StoreDAO storeDAO, ListingFileDAO listingFileDAO, PurchaseDAO purchaseDAO) {
+public record DAOs(UserDAO userDAO, WalletDAO walletDAO, StoreDAO storeDAO, ListingFileDAO listingFileDAO, PurchaseDAO purchaseDAO, ClassesDAO classesDAO) {
 
     public DAOs {
         Objects.requireNonNull(userDAO);
@@ -16,5 +17,6 @@ public record DAOs(UserDAO userDAO, WalletDAO walletDAO, StoreDAO storeDAO, List
         Objects.requireNonNull(storeDAO);
         Objects.requireNonNull(listingFileDAO);
         Objects.requireNonNull(purchaseDAO);
+        Objects.requireNonNull(classesDAO);
     }
 }
