@@ -144,8 +144,8 @@ public class FxExplorerController implements GraphicController {
                 .exceptionally(error -> {
                     Throwable cause = error.getCause() != null ? error.getCause() : error;
 
-                    if (cause instanceof StoreException storeException) {
-                        notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
+                    if (cause instanceof ClassException classException) {
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(classException.getClassError()));
                     }
 
                     return null;

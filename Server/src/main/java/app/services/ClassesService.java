@@ -11,6 +11,7 @@ import app.network.Session;
 import dtos.*;
 import errors.AddClassNoteError;
 import errors.ClassesServiceError;
+import errors.CreateClassError;
 import permissions.Permission;
 import utils.ClassRules;
 
@@ -77,8 +78,11 @@ public class ClassesService {
                 addClassNoteRequestDTO.noteName()
         );
 
-        Optional<AddClassNoteError> classNoteError = ClassRules.isFileValid(addClassNoteRequestDTO.file());
-        if (classNoteError.isPresent()) throw new ClassesServiceException(classNoteError.get());
+        Optional<AddClassNoteError> nameError = ClassRules.isNoteNameValid(addClassNoteRequestDTO.noteName());
+        if (nameError.isPresent()) throw new ClassesServiceException(nameError.get());
+
+        Optional<AddClassNoteError> fileError = ClassRules.isFileValid(addClassNoteRequestDTO.file());
+        if (fileError.isPresent()) throw new ClassesServiceException(fileError.get());
 
         if (!classNotesDAO.add(newNote)) throw new ClassesServiceException(ClassesServiceError.COULD_NOT_ADD_NOTE);
         if (!filesDAO.saveFile(newNote.id(), addClassNoteRequestDTO.file())) {
@@ -121,6 +125,9 @@ public class ClassesService {
     public Response performCreateClass(CreateClassRequestDTO createClassRequestDTO, Session userSession) throws ClassesServiceException {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.CREATE_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_CREATE_CLASSES);
+
+        Optional<CreateClassError> nameError = ClassRules.isClassNameValid(createClassRequestDTO.className());
+        if (nameError.isPresent()) throw new ClassesServiceException(nameError.get());
 
         String id = UUID.randomUUID().toString();
         ClassEntity classEntity = new ClassEntity(
