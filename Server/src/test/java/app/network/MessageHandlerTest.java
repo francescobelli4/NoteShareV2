@@ -25,6 +25,7 @@ class MessageHandlerTest {
     private static WalletService walletService;
     private static StoreService storeService;
     private static ModerationService moderationService;
+    private static ClassesService classesService;
     private static Session session;
     private static MessageHandler messageHandler;
 
@@ -34,7 +35,8 @@ class MessageHandlerTest {
         walletService = mock(WalletService.class);
         storeService = mock(StoreService.class);
         moderationService = mock(ModerationService.class);
-        Services services = new Services(authService, walletService, storeService, moderationService);
+        classesService = mock(ClassesService.class);
+        Services services = new Services(authService, walletService, storeService, moderationService, classesService);
         session = new Session();
 
         messageHandler = new MessageHandler(services);
