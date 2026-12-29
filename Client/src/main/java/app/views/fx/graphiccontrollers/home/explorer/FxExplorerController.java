@@ -57,8 +57,22 @@ public class FxExplorerController implements GraphicController {
 
             case ReportedListingEntity reportedListing -> onReportedListingDoubleClick(reportedListing);
 
-            case ClassEntity _ -> { /* No-op */ }
+            case ClassEntity classEntity -> onClassDoubleClick(classEntity);
         }
+    }
+
+    private void onClassDoubleClick(ClassEntity classEntity) {
+
+        classesController.performGetClassData(classEntity.getId())
+                .exceptionally(error -> {
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof ClassException e) {
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(e.getClassError()));
+                    }
+
+                    return null;
+                });
     }
 
     private void openNote(LibraryNoteEntity noteEntity) {

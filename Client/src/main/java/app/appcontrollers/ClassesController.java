@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 public class ClassesController {
 
@@ -44,6 +43,23 @@ public class ClassesController {
                 });
     }
 
+    public CompletableFuture<Void> performGetClassData(String classId) {
+
+        GetClassDataRequestDTO request = new GetClassDataRequestDTO(
+                ConnectionManager.nextRequestId(),
+                classId
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                   switch (response) {
+                       case GetClassDataResponseDTO getClassDataResponseDTO -> {}
+                       case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
+                       default -> throw new IllegalStateException("Unexpected Response");
+                   }
+                });
+    }
+
     public CompletableFuture<Void> performGetCreatedClasses() {
         GetCreatedClassesRequestDTO request = new GetCreatedClassesRequestDTO(
                 ConnectionManager.nextRequestId()
@@ -55,7 +71,7 @@ public class ClassesController {
                         case GetCreatedClassesResponseDTO getCreatedClassesResponseDTO -> {
 
                             List<ClassEntity> createdClasses = new ArrayList<>();
-                            for (CreatedClassDTO createdClassDTO : getCreatedClassesResponseDTO.createdClasses()) {
+                            for (ClassDTO createdClassDTO : getCreatedClassesResponseDTO.createdClasses()) {
                                 createdClasses.add(new ClassEntity(
                                         createdClassDTO.id(),
                                         createdClassDTO.name()

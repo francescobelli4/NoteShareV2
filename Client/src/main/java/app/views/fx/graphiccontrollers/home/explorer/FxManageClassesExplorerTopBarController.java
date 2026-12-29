@@ -24,8 +24,6 @@ public class FxManageClassesExplorerTopBarController implements GraphicControlle
 
     private final String errorTitle = Locales.get("error");
 
-
-
     public FxManageClassesExplorerTopBarController(FxViewFactory factory, FxNavigator navigator, ClassesController classesController, NotificationController notificationController) {
         this.factory = factory;
         this.navigator = navigator;

@@ -1,24 +1,12 @@
 package app.services;
 
 import app.daos.classes.ClassesDAO;
-import app.daos.purchase.PurchaseDAO;
-import app.daos.store.StoreDAO;
-import app.daos.user.UserDAO;
 import app.entities.ClassEntity;
-import app.entities.PurchaseEntity;
-import app.entities.StoreListingEntity;
-import app.entities.UserEntity;
 import app.exceptions.ClassesServiceException;
-import app.exceptions.ModerationServiceException;
 import app.network.Session;
-import app.network.UsersManager;
 import dtos.*;
 import errors.ClassesServiceError;
-import errors.ModerationServiceError;
 import permissions.Permission;
-import permissions.Role;
-import utils.Hashing;
-import utils.ReportReason;
 
 import java.util.*;
 
@@ -50,10 +38,10 @@ public class ClassesService {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.CREATE_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_CREATE_CLASSES);
 
-        List<CreatedClassDTO> dtos = new ArrayList<>();
+        List<ClassDTO> dtos = new ArrayList<>();
 
         for (ClassEntity classEntity : classesDAO.getTeacherClasses(userSession.getUsername())) {
-            dtos.add(new CreatedClassDTO(
+            dtos.add(new ClassDTO(
                     classEntity.id(),
                     classEntity.name(),
                     classEntity.teacherUsername()
