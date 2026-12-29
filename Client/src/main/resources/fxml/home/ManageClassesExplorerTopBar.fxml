@@ -12,6 +12,22 @@
             <URL value="@../styles/explorer.css" />
         </stylesheets>
 
+        <Button fx:id="backButton" styleClass="icon-button" managed="false" visible="false">
+            <graphic>
+                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/left-arrow.png" />
+                </ImageView>
+            </graphic>
+        </Button>
+
+        <Button fx:id="copyIdButton" styleClass="icon-button" managed="false" visible="false">
+            <graphic>
+                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/copy_id.png" />
+                </ImageView>
+            </graphic>
+        </Button>
+
         <Region HBox.hgrow="ALWAYS" />
 
         <Button fx:id="createClassButton" styleClass="icon-button">
@@ -23,6 +39,22 @@
         </Button>
 
         <Button fx:id="deleteClassButton" styleClass="icon-button" disable="true">
+            <graphic>
+                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/delete.png" />
+                </ImageView>
+            </graphic>
+        </Button>
+
+        <Button fx:id="addNoteButton" styleClass="icon-button" managed="false" visible="false">
+            <graphic>
+                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../styles/icons/file_plus.png" />
+                </ImageView>
+            </graphic>
+        </Button>
+
+        <Button fx:id="deleteNoteButton" styleClass="icon-button" disable="true" managed="false" visible="false">
             <graphic>
                 <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
                     <Image url="@../styles/icons/delete.png" />

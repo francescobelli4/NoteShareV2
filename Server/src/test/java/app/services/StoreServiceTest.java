@@ -1,6 +1,6 @@
 package app.services;
 
-import app.daos.listing.ListingFileDAO;
+import app.daos.files.FilesDAO;
 import app.daos.purchase.PurchaseDAO;
 import app.daos.store.StoreDAO;
 import app.daos.wallet.WalletDAO;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.*;
 class StoreServiceTest {
 
     private static StoreDAO mockedStoreDAO;
-    private static ListingFileDAO mockedListingFileDAO;
+    private static FilesDAO mockedListingFilesDAO;
     private static WalletDAO mockedWalletDAO;
     private static PurchaseDAO purchaseDAO;
     private static StoreService storeService;
@@ -41,11 +41,11 @@ class StoreServiceTest {
     @BeforeAll
     static void beforeAll() {
         mockedStoreDAO = mock(StoreDAO.class);
-        mockedListingFileDAO = mock(ListingFileDAO.class);
+        mockedListingFilesDAO = mock(FilesDAO.class);
         mockedWalletDAO = mock(WalletDAO.class);
         purchaseDAO = mock(PurchaseDAO.class);
         userNotifier = mock(UserNotifier.class);
-        storeService = new StoreService(mockedStoreDAO, mockedListingFileDAO, mockedWalletDAO, purchaseDAO, userNotifier);
+        storeService = new StoreService(mockedStoreDAO, mockedListingFilesDAO, mockedWalletDAO, purchaseDAO, userNotifier);
     }
 
     @Test
@@ -185,7 +185,7 @@ class StoreServiceTest {
 
         when(mockedStoreDAO.savePendingListing("testId")).thenReturn(true);
 
-        when(mockedListingFileDAO.saveListingFile(anyString(), any())).thenReturn(true);
+        when(mockedListingFilesDAO.saveFile(anyString(), any())).thenReturn(true);
 
         UploadListingFileResponseDTO resp = assertInstanceOf(UploadListingFileResponseDTO.class, storeService.performSaveListing(uploadListingFileRequestDTO, userSession));
         assertEquals(1L, resp.requestId());
@@ -231,7 +231,7 @@ class StoreServiceTest {
 
         when(mockedStoreDAO.savePendingListing("testId")).thenReturn(true);
 
-        when(mockedListingFileDAO.saveListingFile(anyString(), any())).thenReturn(true);
+        when(mockedListingFilesDAO.saveFile(anyString(), any())).thenReturn(true);
 
         StoreServiceException e = assertThrows(StoreServiceException.class, () -> storeService.performSaveListing(uploadListingFileRequestDTO, userSession));
         assertEquals(StoreServiceError.USER_CAN_NOT_UPLOAD_NOTES, e.getStoreError());
@@ -262,7 +262,7 @@ class StoreServiceTest {
 
         when(mockedStoreDAO.savePendingListing("testId")).thenReturn(true);
 
-        when(mockedListingFileDAO.saveListingFile(anyString(), any())).thenReturn(true);
+        when(mockedListingFilesDAO.saveFile(anyString(), any())).thenReturn(true);
 
         StoreServiceException e = assertThrows(StoreServiceException.class, () -> storeService.performSaveListing(uploadListingFileRequestDTO, userSession));
         assertEquals(StoreServiceError.PENDING_LISTING_NOT_FOUND, e.getStoreError());
@@ -284,7 +284,7 @@ class StoreServiceTest {
 
         when(mockedStoreDAO.savePendingListing("testId")).thenReturn(true);
 
-        when(mockedListingFileDAO.saveListingFile(anyString(), any())).thenReturn(true);
+        when(mockedListingFilesDAO.saveFile(anyString(), any())).thenReturn(true);
 
         StoreServiceException e = assertThrows(StoreServiceException.class, () -> storeService.performSaveListing(uploadListingFileRequestDTO, userSession));
         assertEquals(StoreServiceError.PENDING_LISTING_NOT_FOUND, e.getStoreError());
@@ -315,7 +315,7 @@ class StoreServiceTest {
 
         when(mockedStoreDAO.savePendingListing("testId")).thenReturn(true);
 
-        when(mockedListingFileDAO.saveListingFile(anyString(), any())).thenReturn(false);
+        when(mockedListingFilesDAO.saveFile(anyString(), any())).thenReturn(false);
 
         StoreServiceException e = assertThrows(StoreServiceException.class, () -> storeService.performSaveListing(uploadListingFileRequestDTO, userSession));
         assertEquals(StoreServiceError.FAILURE_SAVING_FILE, e.getStoreError());
@@ -431,7 +431,7 @@ class StoreServiceTest {
         PurchaseEntity purchase = new PurchaseEntity("testUsername", "testId", 5);
         when(purchaseDAO.getPurchase("testUsername", "testId")).thenReturn(purchase);
 
-        when(mockedListingFileDAO.load("testId")).thenReturn(new byte[2]);
+        when(mockedListingFilesDAO.load("testId")).thenReturn(new byte[2]);
 
         GetBoughtNoteFileResponseDTO response = assertInstanceOf(GetBoughtNoteFileResponseDTO.class, storeService.performGetBoughtNoteFile(getBoughtNoteFileRequestDTO, userSession));
         assertEquals("testId", response.listingId());
@@ -480,7 +480,7 @@ class StoreServiceTest {
         PurchaseEntity purchase = new PurchaseEntity("testUsername", "testId", 5);
         when(purchaseDAO.getPurchase("testUsername", "testId")).thenReturn(purchase);
 
-        when(mockedListingFileDAO.load("testId")).thenReturn(null);
+        when(mockedListingFilesDAO.load("testId")).thenReturn(null);
 
         StoreServiceException e = assertThrows(StoreServiceException.class, () -> storeService.performGetBoughtNoteFile(getBoughtNoteFileRequestDTO, userSession));
         assertEquals(StoreServiceError.FAILURE_LOADING_FILE, e.getStoreError());
@@ -666,7 +666,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
 
         StoreListingEntity buyingListing = new StoreListingEntity(
                 buyListingRequestDTO.listingId(),
@@ -724,7 +724,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(null);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(null);
 
         StoreServiceException e = assertThrows(StoreServiceException.class, () -> storeService.performBuyListing(buyListingRequestDTO, userSession));
         assertEquals(StoreServiceError.FAILURE_LOADING_FILE, e.getStoreError());
@@ -738,7 +738,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
 
         StoreListingEntity buyingListing = new StoreListingEntity(
                 buyListingRequestDTO.listingId(),
@@ -763,7 +763,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
 
         StoreListingEntity buyingListing = new StoreListingEntity(
                 buyListingRequestDTO.listingId(),
@@ -788,7 +788,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
 
         StoreListingEntity buyingListing = new StoreListingEntity(
                 buyListingRequestDTO.listingId(),
@@ -815,7 +815,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
 
         StoreListingEntity buyingListing = new StoreListingEntity(
                 buyListingRequestDTO.listingId(),
@@ -843,7 +843,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
 
         StoreListingEntity buyingListing = new StoreListingEntity(
                 buyListingRequestDTO.listingId(),
@@ -871,7 +871,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
 
         StoreListingEntity buyingListing = new StoreListingEntity(
                 buyListingRequestDTO.listingId(),
@@ -901,7 +901,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
 
         StoreListingEntity buyingListing = new StoreListingEntity(
                 buyListingRequestDTO.listingId(),
@@ -933,7 +933,7 @@ class StoreServiceTest {
 
         userSession.logIn("testUsername", Role.STUDENT);
 
-        when(mockedListingFileDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
+        when(mockedListingFilesDAO.load(buyListingRequestDTO.listingId())).thenReturn(new byte[1]);
 
         StoreListingEntity buyingListing = new StoreListingEntity(
                 buyListingRequestDTO.listingId(),

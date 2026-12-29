@@ -113,7 +113,7 @@ public class FxViewFactory {
 
     public FxManageClassesExplorerTopBarView createFxManageClassesExplorerTopBarView() {
         FxManageClassesExplorerTopBarController graphicsController = new FxManageClassesExplorerTopBarController(this, navigator, appControllers.classesController(), appControllers.notificationController());
-        return new FxManageClassesExplorerTopBarView(graphicsController, models.explorerModel());
+        return new FxManageClassesExplorerTopBarView(graphicsController, models.explorerModel(), models.classesModel());
     }
 
     public FxNotificationView createFxNotificationView() {

@@ -100,7 +100,8 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
                 case BoughtNoteEntity boughtNote -> new FxBoughtNoteItem(boughtNote, () -> controller.onItemClicked(item), () -> {});
                 case UserEntity user -> new FxUserItem(user, () -> controller.onItemClicked(item), () -> {});
                 case ReportedListingEntity reportedListing -> new FxReportedListingItem(reportedListing, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
-                case ClassEntity classEntity -> new FxClassItem(classEntity, () -> controller.onItemClicked(item), () -> {});
+                case ClassEntity classEntity -> new FxClassItem(classEntity, () -> controller.onItemClicked(item), () -> controller.onItemDoubleClicked(item));
+                case ClassNoteEntity classNoteEntity -> new FxClassNoteItem(classNoteEntity, () -> controller.onItemClicked(item), () -> {});
             };
 
             items.put(item, fxItem);

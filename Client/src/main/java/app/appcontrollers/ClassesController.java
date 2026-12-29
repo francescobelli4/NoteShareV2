@@ -1,18 +1,27 @@
 package app.appcontrollers;
 
+import app.beans.AddNoteBean;
+import app.beans.DeleteNoteBean;
 import app.entities.ClassEntity;
+import app.entities.ClassNoteEntity;
 import app.entities.ExplorerItemEntity;
 import app.exceptions.ClassException;
+import app.exceptions.StoreException;
 import app.models.classmodel.ClassesModel;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.network.ConnectionManager;
 import dtos.*;
-import errors.ClassError;
-import errors.DeleteClassError;
+import errors.*;
+import utils.ClassRules;
+import utils.StoreRules;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -24,6 +33,73 @@ public class ClassesController {
     public ClassesController (ExplorerModel explorerModel, ClassesModel classesModel) {
         this.explorerModel = explorerModel;
         this.classesModel = classesModel;
+    }
+
+    public CompletableFuture<Void> performDeleteSelectedClassNote() throws ClassException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+
+        if (!(selectedItem instanceof ClassNoteEntity classNoteEntity)) throw new ClassException(ClassesServiceError.ITEM_IS_NOT_A_CLASS_NOTE);
+
+        ClassEntity selectedClass = classesModel.getSelectedClass();
+        if (selectedClass == null) throw new ClassException(AddClassNoteError.NO_CLASS_SELECTED);
+
+        DeleteNoteBean deleteNoteBean = new DeleteNoteBean(
+                selectedClass.getId(),
+                classNoteEntity.getId()
+        );
+
+        return performDeleteClassNote(deleteNoteBean);
+    }
+
+    public CompletableFuture<Void> performDeleteClassNote(DeleteNoteBean deleteNoteBean) {
+
+        DeleteClassNoteRequestDTO request = new DeleteClassNoteRequestDTO(
+                ConnectionManager.nextRequestId(),
+                deleteNoteBean.classId(),
+                deleteNoteBean.noteId()
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case DeleteClassNoteResponseDTO _ -> performGetClassData(deleteNoteBean.classId());
+                        case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
+    }
+
+    public CompletableFuture<Void> performAddClassNote(AddNoteBean addNoteBean) throws ClassException {
+
+        ClassEntity selectedClass = classesModel.getSelectedClass();
+        if (selectedClass == null) throw new ClassException(AddClassNoteError.NO_CLASS_SELECTED);
+
+        byte[] fileBytes;
+        try {
+            fileBytes = Files.readAllBytes(Path.of(addNoteBean.path()));
+        } catch (IOException _) {
+            throw new ClassException(AddClassNoteError.COULD_NOT_READ_FILE);
+        }
+
+        Optional<AddClassNoteError> fileError = ClassRules.isFileValid(fileBytes);
+        if (fileError.isPresent()) throw new ClassException(fileError.get());
+
+        AddClassNoteRequestDTO request = new AddClassNoteRequestDTO(
+                ConnectionManager.nextRequestId(),
+                selectedClass.getId(),
+                addNoteBean.name(),
+                fileBytes
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(60, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case AddClassNoteResponseDTO _ -> performGetClassData(selectedClass.getId());
+                        case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
     }
 
     public CompletableFuture<Void> performCreateClass(String name) {
@@ -53,7 +129,29 @@ public class ClassesController {
         return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
                 .thenAccept(response -> {
                    switch (response) {
-                       case GetClassDataResponseDTO getClassDataResponseDTO -> {}
+                       case GetClassDataResponseDTO getClassDataResponseDTO -> {
+
+                           ClassDTO selectedClassDTO = getClassDataResponseDTO.selectedClass();
+                           ClassEntity selectedClass = new ClassEntity(
+                                   selectedClassDTO.id(),
+                                   selectedClassDTO.name(),
+                                   selectedClassDTO.teacherUsername()
+                           );
+
+                           List<ClassNoteDTO> selectedClassNotesDTOs = getClassDataResponseDTO.classNotes();
+                           List<ClassNoteEntity> selectedClassNotes = new ArrayList<>();
+                           for (ClassNoteDTO classNoteDTO : selectedClassNotesDTOs) {
+                               selectedClassNotes.add(new ClassNoteEntity(
+                                       classNoteDTO.name(),
+                                       classNoteDTO.id(),
+                                       classNoteDTO.classId()
+                               ));
+                           }
+
+                           classesModel.setSelectedClass(selectedClass, selectedClassNotes);
+
+                           if (inManageClassesMode()) explorerModel.setItems(selectedClassNotes);
+                       }
                        case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
                        default -> throw new IllegalStateException("Unexpected Response");
                    }
@@ -74,11 +172,12 @@ public class ClassesController {
                             for (ClassDTO createdClassDTO : getCreatedClassesResponseDTO.createdClasses()) {
                                 createdClasses.add(new ClassEntity(
                                         createdClassDTO.id(),
-                                        createdClassDTO.name()
+                                        createdClassDTO.name(),
+                                        createdClassDTO.teacherUsername()
                                 ));
                             }
 
-                            classesModel.setCreatedClasses(createdClasses);
+                            classesModel.setClasses(createdClasses);
 
                             if (inManageClassesMode()) explorerModel.setItems(createdClasses);
                         }
@@ -111,6 +210,15 @@ public class ClassesController {
                         default -> throw new IllegalStateException("Unexpected Response");
                     }
                 });
+    }
+
+    public void resetSelectedClass() {
+        classesModel.reset();
+    }
+
+    public String getSelectedClassId() {
+        ClassEntity selectedClass = classesModel.getSelectedClass();
+        return selectedClass != null ? selectedClass.getId() : null;
     }
 
     private boolean inManageClassesMode() {

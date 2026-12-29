@@ -58,6 +58,8 @@ public class FxExplorerController implements GraphicController {
             case ReportedListingEntity reportedListing -> onReportedListingDoubleClick(reportedListing);
 
             case ClassEntity classEntity -> onClassDoubleClick(classEntity);
+
+            case ClassNoteEntity classNoteEntity -> {}
         }
     }
 

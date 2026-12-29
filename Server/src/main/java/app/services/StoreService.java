@@ -1,6 +1,6 @@
 package app.services;
 
-import app.daos.listing.ListingFileDAO;
+import app.daos.files.FilesDAO;
 import app.daos.purchase.PurchaseDAO;
 import app.daos.store.StoreDAO;
 import app.daos.wallet.WalletDAO;
@@ -22,14 +22,14 @@ import java.util.*;
 public class StoreService {
 
     private final StoreDAO storeDAO;
-    private final ListingFileDAO listingFileDAO;
+    private final FilesDAO listingFilesDAO;
     private final WalletDAO walletDAO;
     private final PurchaseDAO purchaseDAO;
     private final UserNotifier userNotifier;
 
-    public StoreService(StoreDAO storeDAO, ListingFileDAO listingFileDAO, WalletDAO walletDAO, PurchaseDAO purchaseDAO, UserNotifier userNotifier) {
+    public StoreService(StoreDAO storeDAO, FilesDAO listingFilesDAO, WalletDAO walletDAO, PurchaseDAO purchaseDAO, UserNotifier userNotifier) {
         this.storeDAO = storeDAO;
-        this.listingFileDAO = listingFileDAO;
+        this.listingFilesDAO = listingFilesDAO;
         this.walletDAO = walletDAO;
         this.purchaseDAO = purchaseDAO;
         this.userNotifier = userNotifier;
@@ -50,7 +50,7 @@ public class StoreService {
         PurchaseEntity purchase = purchaseDAO.getPurchase(userSession.getUsername(), getBoughtNoteFileRequestDTO.listingId());
         if (purchase == null && !userSession.hasPermission(Permission.VIEW_REPORTED_NOTES)) throw new StoreServiceException(StoreServiceError.USER_DID_NOT_BUY_THIS_LISTING);
 
-        byte[] file = listingFileDAO.load(getBoughtNoteFileRequestDTO.listingId());
+        byte[] file = listingFilesDAO.load(getBoughtNoteFileRequestDTO.listingId());
         if (file == null) throw new StoreServiceException(StoreServiceError.FAILURE_LOADING_FILE);
 
         return new GetBoughtNoteFileResponseDTO(getBoughtNoteFileRequestDTO.requestId(), getBoughtNoteFileRequestDTO.listingId(), file);
@@ -121,7 +121,7 @@ public class StoreService {
 
         if (!userSession.hasPermission(Permission.BUY_NOTES)) throw new StoreServiceException(StoreServiceError.USER_CAN_NOT_BUY_NOTES);
 
-        if (listingFileDAO.load(buyListingRequestDTO.listingId()) == null) throw new StoreServiceException(StoreServiceError.FAILURE_LOADING_FILE);
+        if (listingFilesDAO.load(buyListingRequestDTO.listingId()) == null) throw new StoreServiceException(StoreServiceError.FAILURE_LOADING_FILE);
 
         StoreListingEntity buyingListing = storeDAO.findListingById(buyListingRequestDTO.listingId());
         if (buyingListing == null) throw new StoreServiceException(StoreServiceError.LISTING_NOT_FOUND);
@@ -246,7 +246,7 @@ public class StoreService {
 
         if (!storeDAO.savePendingListing(uploadListingFileRequestDTO.listingId())) throw new StoreServiceException(StoreServiceError.FAILURE_SAVING_LISTING);
 
-        if (!listingFileDAO.saveListingFile(uploadListingFileRequestDTO.listingId(), uploadListingFileRequestDTO.listingFile())) {
+        if (!listingFilesDAO.saveFile(uploadListingFileRequestDTO.listingId(), uploadListingFileRequestDTO.listingFile())) {
             storeDAO.deleteListing(uploadListingFileRequestDTO.listingId());
             throw new StoreServiceException(StoreServiceError.FAILURE_SAVING_FILE);
         }
