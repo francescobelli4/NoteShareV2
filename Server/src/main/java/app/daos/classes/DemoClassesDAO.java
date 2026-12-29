@@ -55,4 +55,17 @@ public class DemoClassesDAO implements ClassesDAO {
     public List<ClassParticipationEntity> getParticipants(String classId) {
         return List.copyOf(participations.get(classId));
     }
+
+    @Override
+    public boolean participates(String classId, String username) {
+
+        ClassEntity classEntity = get(classId);
+        if (classEntity == null) return false;
+
+        for (ClassParticipationEntity participation : getParticipants(classId)) {
+            if (Objects.equals(participation.username(), username)) return true;
+        }
+
+        return false;
+    }
 }

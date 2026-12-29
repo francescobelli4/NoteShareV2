@@ -11,4 +11,5 @@ public interface ClassesDAO {
     ClassEntity get(String classId);
     List<ClassEntity> getTeacherClasses(String username);
     List<ClassParticipationEntity> getParticipants(String classId);
+    boolean participates(String classId, String username);
 }

@@ -5,11 +5,14 @@ import app.daos.classnotes.ClassNotesDAO;
 import app.daos.files.FilesDAO;
 import app.entities.ClassEntity;
 import app.entities.ClassNoteEntity;
+import app.entities.ClassParticipationEntity;
 import app.exceptions.ClassesServiceException;
 import app.network.Session;
 import dtos.*;
+import errors.AddClassNoteError;
 import errors.ClassesServiceError;
 import permissions.Permission;
+import utils.ClassRules;
 
 import java.util.*;
 
@@ -23,6 +26,23 @@ public class ClassesService {
         this.classesDAO = classesDAO;
         this.classNotesDAO = classNotesDAO;
         this.filesDAO = filesDAO;
+    }
+
+    public Response performGetClassNoteFile(GetClassNoteFileRequestDTO getClassNoteFileRequestDTO, Session userSession) throws ClassesServiceException {
+
+        if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
+
+        ClassEntity selectedClass = classesDAO.get(getClassNoteFileRequestDTO.classId());
+        if (selectedClass == null) throw new ClassesServiceException(ClassesServiceError.CLASS_NOT_FOUND);
+        if (!(Objects.equals(selectedClass.teacherUsername(), userSession.getUsername())) && !classesDAO.participates(selectedClass.id(), userSession.getUsername())) throw new ClassesServiceException(ClassesServiceError.USER_DOES_NOT_PARTICIPATE);
+
+        ClassNoteEntity noteEntity = classNotesDAO.getNote(selectedClass.id(), getClassNoteFileRequestDTO.noteId());
+        if (noteEntity == null) throw new ClassesServiceException(ClassesServiceError.COULD_NOT_FIND_NOTE);
+
+        byte[] file = filesDAO.load(noteEntity.id());
+        if (file == null) throw new ClassesServiceException(ClassesServiceError.COULD_NOT_FIND_NOTE_FILE);
+
+        return new GetClassNoteFileResponseDTO(getClassNoteFileRequestDTO.requestId(), file);
     }
 
     public Response performDeleteClassNote(DeleteClassNoteRequestDTO deleteClassNoteRequestDTO, Session userSession) throws ClassesServiceException {
@@ -57,6 +77,9 @@ public class ClassesService {
                 addClassNoteRequestDTO.noteName()
         );
 
+        Optional<AddClassNoteError> classNoteError = ClassRules.isFileValid(addClassNoteRequestDTO.file());
+        if (classNoteError.isPresent()) throw new ClassesServiceException(classNoteError.get());
+
         if (!classNotesDAO.add(newNote)) throw new ClassesServiceException(ClassesServiceError.COULD_NOT_ADD_NOTE);
         if (!filesDAO.saveFile(newNote.id(), addClassNoteRequestDTO.file())) {
             classNotesDAO.delete(newNote);
@@ -72,6 +95,8 @@ public class ClassesService {
 
         ClassEntity selectedClass = classesDAO.get(getClassDataRequestDTO.classId());
         if (selectedClass == null) throw new ClassesServiceException(ClassesServiceError.CLASS_NOT_FOUND);
+
+        if (!(Objects.equals(selectedClass.teacherUsername(), userSession.getUsername())) && !classesDAO.participates(selectedClass.id(), userSession.getUsername())) throw new ClassesServiceException(ClassesServiceError.USER_DOES_NOT_PARTICIPATE);
 
         List<ClassNoteEntity> classNotes = classNotesDAO.getClassNotes(getClassDataRequestDTO.classId());
         List<ClassNoteDTO> classNotesDTOs = new ArrayList<>();

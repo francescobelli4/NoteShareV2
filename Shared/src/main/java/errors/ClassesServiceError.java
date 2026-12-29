@@ -16,5 +16,6 @@ public enum ClassesServiceError implements ClassError {
     COULD_NOT_SAVE_NOTE_FILE,
     COULD_NOT_FIND_NOTE,
     COULD_NOT_FIND_NOTE_FILE,
-    ITEM_IS_NOT_A_CLASS_NOTE
+    ITEM_IS_NOT_A_CLASS_NOTE,
+    USER_DOES_NOT_PARTICIPATE
 }

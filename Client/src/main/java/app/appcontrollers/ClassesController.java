@@ -2,20 +2,24 @@ package app.appcontrollers;
 
 import app.beans.AddNoteBean;
 import app.beans.DeleteNoteBean;
+import app.beans.GetClassNoteFileBean;
 import app.entities.ClassEntity;
 import app.entities.ClassNoteEntity;
 import app.entities.ExplorerItemEntity;
 import app.exceptions.ClassException;
+import app.exceptions.LibraryException;
 import app.exceptions.StoreException;
 import app.models.classmodel.ClassesModel;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
 import app.network.ConnectionManager;
+import app.utils.Utils;
 import dtos.*;
 import errors.*;
 import utils.ClassRules;
 import utils.StoreRules;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,6 +37,32 @@ public class ClassesController {
     public ClassesController (ExplorerModel explorerModel, ClassesModel classesModel) {
         this.explorerModel = explorerModel;
         this.classesModel = classesModel;
+    }
+
+    public CompletableFuture<File> performGetClassNoteFile(GetClassNoteFileBean getClassNoteFileBean) {
+
+        GetClassNoteFileRequestDTO request = new GetClassNoteFileRequestDTO(
+                ConnectionManager.nextRequestId(),
+                getClassNoteFileBean.classId(),
+                getClassNoteFileBean.noteId()
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(60, TimeUnit.SECONDS)
+                .thenApply(response -> {
+                    switch (response) {
+                        case GetClassNoteFileResponseDTO getClassNoteFileResponseDTO -> {
+                            try {
+                                Path path = Utils.getTempDir().resolve(getClassNoteFileBean.noteId() + ".pdf");
+                                Utils.createFile(path, getClassNoteFileResponseDTO.file());
+                                return path.toFile();
+                            } catch (IOException _) {
+                                throw new ClassException(ClassesServiceError.COULD_NOT_SAVE_NOTE_FILE);
+                            }
+                        }
+                        case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
     }
 
     public CompletableFuture<Void> performDeleteSelectedClassNote() throws ClassException {

@@ -1,6 +1,7 @@
 package app.views.fx.graphiccontrollers.home.explorer;
 
 import app.appcontrollers.*;
+import app.beans.GetClassNoteFileBean;
 import app.beans.QueryListingsBean;
 import app.entities.*;
 import app.exceptions.ClassException;
@@ -59,7 +60,7 @@ public class FxExplorerController implements GraphicController {
 
             case ClassEntity classEntity -> onClassDoubleClick(classEntity);
 
-            case ClassNoteEntity classNoteEntity -> {}
+            case ClassNoteEntity classNoteEntity -> onClassNoteDoubleClick(classNoteEntity);
         }
     }
 
@@ -129,6 +130,26 @@ public class FxExplorerController implements GraphicController {
         FxReportedListingInfoView reportedListingInfoView = factory.createFxReportedListingInfoView();
         navigator.showOverlay(reportedListingInfoView);
         reportedListingInfoView.setListing(reportedListing);
+    }
+
+    private void onClassNoteDoubleClick(ClassNoteEntity classNoteEntity) {
+
+        GetClassNoteFileBean getClassNoteFileBean = new GetClassNoteFileBean(
+                classNoteEntity.getClassId(),
+                classNoteEntity.getId()
+        );
+
+        classesController.performGetClassNoteFile(getClassNoteFileBean)
+                .thenAccept(this::openViewer)
+                .exceptionally(error -> {
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof StoreException storeException) {
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(storeException.getStoreError()));
+                    }
+
+                    return null;
+                });
     }
 
     public void onMyListingsModeSet() {

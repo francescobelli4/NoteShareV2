@@ -64,6 +64,7 @@ public class MessageHandler {
             case GetClassDataRequestDTO r -> services.classesService().performGetClassData(r, userSession);
             case AddClassNoteRequestDTO r -> services.classesService().performAddClassNote(r, userSession);
             case DeleteClassNoteRequestDTO r -> services.classesService().performDeleteClassNote(r, userSession);
+            case GetClassNoteFileRequestDTO r -> services.classesService().performGetClassNoteFile(r, userSession);
         };
     }
 }
