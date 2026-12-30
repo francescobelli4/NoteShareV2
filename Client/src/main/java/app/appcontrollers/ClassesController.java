@@ -36,6 +36,11 @@ public class ClassesController {
         this.classesModel = classesModel;
     }
 
+    /**
+     * This function should retrieve a class note's PDF file from server.
+     * @param getClassNoteFileBean a bean containing class id and note id
+     * @return a CompletableFuture<File> used by the view to start the PDF viewer
+     */
     public CompletableFuture<File> performGetClassNoteFile(GetClassNoteFileBean getClassNoteFileBean) {
 
         GetClassNoteFileRequestDTO request = new GetClassNoteFileRequestDTO(
@@ -62,6 +67,11 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This function should delete a class note from the server.
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     * @throws ClassException in case selected item is not a ClassEntity
+     */
     public CompletableFuture<Void> performDeleteSelectedClassNote() throws ClassException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
@@ -79,6 +89,11 @@ public class ClassesController {
         return performDeleteClassNote(deleteNoteBean);
     }
 
+    /**
+     * This function should delete a class note from the server basing on its class id and note id.
+     * @param deleteNoteBean a bean containing class id and note id
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     */
     public CompletableFuture<Void> performDeleteClassNote(DeleteNoteBean deleteNoteBean) {
 
         DeleteClassNoteRequestDTO request = new DeleteClassNoteRequestDTO(
@@ -97,6 +112,12 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This function should upload a new class note PDF to the server.
+     * @param addNoteBean a bean containing the local PDF file's path and the note's name
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     * @throws ClassException in case a class is not selected, or it was impossible to read the file at path.
+     */
     public CompletableFuture<Void> performAddClassNote(AddNoteBean addNoteBean) throws ClassException {
 
         ClassEntity selectedClass = classesModel.getSelectedClass();
@@ -129,6 +150,11 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This class should create a new class on the server
+     * @param name the class name
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     */
     public CompletableFuture<Void> performCreateClass(String name) {
 
         CreateClassRequestDTO request = new CreateClassRequestDTO(
@@ -146,6 +172,11 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This function should retrieve a class' data basing on the class id
+     * @param classId the class id
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     */
     public CompletableFuture<Void> performGetClassData(String classId) {
 
         GetClassDataRequestDTO request = new GetClassDataRequestDTO(
@@ -185,6 +216,10 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This function should retrieve a list of this user's created classes
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     */
     public CompletableFuture<Void> performGetCreatedClasses() {
         GetCreatedClassesRequestDTO request = new GetCreatedClassesRequestDTO(
                 ConnectionManager.nextRequestId()
@@ -214,6 +249,11 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This function should delete the selected class from the server.
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     * @throws ClassException in case the selected item is not a class
+     */
     public CompletableFuture<Void> performDeleteSelectedClass() throws ClassException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
@@ -223,6 +263,11 @@ public class ClassesController {
         return performDeleteClass(classEntity.getId());
     }
 
+    /**
+     * This function should delete a class from the server basing on its class id
+     * @param classId the class id
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     */
     public CompletableFuture<Void> performDeleteClass(String classId) {
         DeleteClassRequestDTO request = new DeleteClassRequestDTO(
                 ConnectionManager.nextRequestId(),
@@ -239,6 +284,9 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This function should reset the classes model to clear the selected class
+     */
     public void resetSelectedClass() {
         classesModel.reset();
     }
