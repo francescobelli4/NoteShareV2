@@ -56,7 +56,11 @@
             **/ReportListingError.java,
             **/ReportReason.java,
             **/ReviewListingError.java,
-            **/ModerationServiceError.java
+            **/ModerationServiceError.java,
+            **/AddClassNoteError.java,
+            **/ClassesServiceError.java,
+            **/CreateClassError.java,
+            **/DeleteClassError.java
         </sonar.coverage.exclusions>
         <!-- Excluding views from code duplication checks -->
         <sonar.cpd.exclusions>**/views/fx/**</sonar.cpd.exclusions>

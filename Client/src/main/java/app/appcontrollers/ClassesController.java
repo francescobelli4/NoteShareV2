@@ -7,8 +7,6 @@ import app.entities.ClassEntity;
 import app.entities.ClassNoteEntity;
 import app.entities.ExplorerItemEntity;
 import app.exceptions.ClassException;
-import app.exceptions.LibraryException;
-import app.exceptions.StoreException;
 import app.models.classmodel.ClassesModel;
 import app.models.explorermodel.ExplorerMode;
 import app.models.explorermodel.ExplorerModel;
@@ -17,7 +15,6 @@ import app.utils.Utils;
 import dtos.*;
 import errors.*;
 import utils.ClassRules;
-import utils.StoreRules;
 
 import java.io.File;
 import java.io.IOException;
