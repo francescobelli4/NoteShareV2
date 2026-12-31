@@ -1,7 +1,6 @@
 package app.exceptions;
 
 import errors.ClassError;
-import errors.ModerationError;
 
 public class ClassesServiceException extends ServiceException {
 

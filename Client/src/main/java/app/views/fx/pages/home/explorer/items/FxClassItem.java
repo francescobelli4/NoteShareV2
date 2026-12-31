@@ -1,15 +1,11 @@
 package app.views.fx.pages.home.explorer.items;
 
 import app.entities.ClassEntity;
-import app.entities.StoreListingEntity;
 import app.views.fx.pages.home.explorer.ExplorerItemIcon;
 import app.views.fx.pages.home.explorer.FxExplorerItem;
-import app.views.fx.pages.home.explorer.widgets.FxRatingBox;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
 public class FxClassItem extends FxExplorerItem {

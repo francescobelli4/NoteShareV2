@@ -1,7 +1,7 @@
 package utils;
 
-import errors.CreateClassError;
 import errors.AddClassNoteError;
+import errors.CreateClassError;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;

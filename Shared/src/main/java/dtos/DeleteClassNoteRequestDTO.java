@@ -1,6 +1,5 @@
 package dtos;
 
-import java.util.Arrays;
 import java.util.Objects;
 
 public record DeleteClassNoteRequestDTO(long requestId, String classId, String noteId) implements Request {

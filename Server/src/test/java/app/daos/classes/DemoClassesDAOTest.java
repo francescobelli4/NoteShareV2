@@ -73,9 +73,4 @@ class DemoClassesDAOTest {
         assertEquals(createdClass.name(), createdEnt.name());
         assertEquals(createdClass.teacherUsername(), createdEnt.teacherUsername());
     }
-
-
-    @Test
-    void participates() {
-    }
 }

@@ -19,7 +19,6 @@ import javafx.application.Platform;
 import utils.ListingQueryOrder;
 
 import java.io.File;
-import java.util.concurrent.TimeUnit;
 
 public class FxExplorerController implements GraphicController {
 

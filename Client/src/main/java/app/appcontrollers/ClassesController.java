@@ -13,7 +13,10 @@ import app.models.explorermodel.ExplorerModel;
 import app.network.ConnectionManager;
 import app.utils.Utils;
 import dtos.*;
-import errors.*;
+import errors.AddClassNoteError;
+import errors.ClassError;
+import errors.ClassesServiceError;
+import errors.DeleteClassError;
 import utils.ClassRules;
 
 import java.io.File;
