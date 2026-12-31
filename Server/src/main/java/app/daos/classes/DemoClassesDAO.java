@@ -53,7 +53,10 @@ public class DemoClassesDAO implements ClassesDAO {
 
     @Override
     public List<ClassParticipationEntity> getParticipants(String classId) {
-        return List.copyOf(participations.get(classId));
+        List<ClassParticipationEntity> participants = participations.get(classId);
+        if (participants == null) return new ArrayList<>();
+
+        return List.copyOf(participants);
     }
 
     @Override

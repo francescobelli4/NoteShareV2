@@ -1,9 +1,6 @@
 package app.network;
 
-import app.exceptions.AuthServiceException;
-import app.exceptions.ModerationServiceException;
-import app.exceptions.ProfileServiceException;
-import app.exceptions.StoreServiceException;
+import app.exceptions.*;
 import app.services.*;
 import dtos.*;
 import errors.*;
@@ -528,6 +525,188 @@ class MessageHandlerTest {
         Response resp = messageHandler.handleMessage(moderatorDeleteListingRequestDTO, session);
 
         verify(moderationService).performModeratorDeleteListing(moderatorDeleteListingRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_CreateClass() throws ClassesServiceException {
+
+        CreateClassRequestDTO createClassRequestDTO = new CreateClassRequestDTO(1L, "className");
+
+        when(classesService.performCreateClass(createClassRequestDTO, session)).thenReturn(new CreateClassResponseDTO(1L, "id"));
+
+        Response resp = messageHandler.handleMessage(createClassRequestDTO, session);
+
+        verify(classesService).performCreateClass(createClassRequestDTO, session);
+        assertInstanceOf(CreateClassResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_CreateClassError() throws ClassesServiceException {
+
+        CreateClassRequestDTO createClassRequestDTO = new CreateClassRequestDTO(1L, "className");
+
+        when(classesService.performCreateClass(createClassRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(createClassRequestDTO, session);
+
+        verify(classesService).performCreateClass(createClassRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetCreatedClasses() throws ClassesServiceException {
+
+        GetCreatedClassesRequestDTO getCreatedClassesRequestDTO = new GetCreatedClassesRequestDTO(1L);
+
+        when(classesService.performGetCreatedClasses(getCreatedClassesRequestDTO, session)).thenReturn(new GetCreatedClassesResponseDTO(1L, new ArrayList<>()));
+
+        Response resp = messageHandler.handleMessage(getCreatedClassesRequestDTO, session);
+
+        verify(classesService).performGetCreatedClasses(getCreatedClassesRequestDTO, session);
+        assertInstanceOf(GetCreatedClassesResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetCreatedClassesError() throws ClassesServiceException {
+
+        GetCreatedClassesRequestDTO getCreatedClassesRequestDTO = new GetCreatedClassesRequestDTO(1L);
+
+        when(classesService.performGetCreatedClasses(getCreatedClassesRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(getCreatedClassesRequestDTO, session);
+
+        verify(classesService).performGetCreatedClasses(getCreatedClassesRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_DeleteClass() throws ClassesServiceException {
+
+        DeleteClassRequestDTO deleteClassRequestDTO = new DeleteClassRequestDTO(1L, "classId");
+
+        when(classesService.performDeleteClass(deleteClassRequestDTO, session)).thenReturn(new DeleteClassResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(deleteClassRequestDTO, session);
+
+        verify(classesService).performDeleteClass(deleteClassRequestDTO, session);
+        assertInstanceOf(DeleteClassResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_DeleteClassError() throws ClassesServiceException {
+
+        DeleteClassRequestDTO deleteClassRequestDTO = new DeleteClassRequestDTO(1L, "classId");
+
+        when(classesService.performDeleteClass(deleteClassRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(deleteClassRequestDTO, session);
+
+        verify(classesService).performDeleteClass(deleteClassRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetClassData() throws ClassesServiceException {
+
+        GetClassDataRequestDTO getClassDataRequestDTO = new GetClassDataRequestDTO(1L, "className");
+
+        when(classesService.performGetClassData(getClassDataRequestDTO, session)).thenReturn(new GetClassDataResponseDTO(1L, mock(ClassDTO.class), new ArrayList<>()));
+
+        Response resp = messageHandler.handleMessage(getClassDataRequestDTO, session);
+
+        verify(classesService).performGetClassData(getClassDataRequestDTO, session);
+        assertInstanceOf(GetClassDataResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetClassDataError() throws ClassesServiceException {
+
+        GetClassDataRequestDTO getClassDataRequestDTO = new GetClassDataRequestDTO(1L, "className");
+
+        when(classesService.performGetClassData(getClassDataRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(getClassDataRequestDTO, session);
+
+        verify(classesService).performGetClassData(getClassDataRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_AddClassNote() throws ClassesServiceException {
+
+        AddClassNoteRequestDTO addClassNoteRequestDTO = new AddClassNoteRequestDTO(1L, "classId", "note", new byte[1]);
+
+        when(classesService.performAddClassNote(addClassNoteRequestDTO, session)).thenReturn(new AddClassNoteResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(addClassNoteRequestDTO, session);
+
+        verify(classesService).performAddClassNote(addClassNoteRequestDTO, session);
+        assertInstanceOf(AddClassNoteResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_AddClassNoteError() throws ClassesServiceException {
+
+        AddClassNoteRequestDTO addClassNoteRequestDTO = new AddClassNoteRequestDTO(1L, "classId", "note", new byte[1]);
+
+        when(classesService.performAddClassNote(addClassNoteRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(addClassNoteRequestDTO, session);
+
+        verify(classesService).performAddClassNote(addClassNoteRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_DeleteClassNote() throws ClassesServiceException {
+
+        DeleteClassNoteRequestDTO deleteClassNoteRequestDTO = new DeleteClassNoteRequestDTO(1L, "classId", "note");
+
+        when(classesService.performDeleteClassNote(deleteClassNoteRequestDTO, session)).thenReturn(new DeleteClassNoteResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(deleteClassNoteRequestDTO, session);
+
+        verify(classesService).performDeleteClassNote(deleteClassNoteRequestDTO, session);
+        assertInstanceOf(DeleteClassNoteResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_DeleteClassNoteError() throws ClassesServiceException {
+
+        DeleteClassNoteRequestDTO deleteClassNoteRequestDTO = new DeleteClassNoteRequestDTO(1L, "classId", "note");
+
+        when(classesService.performDeleteClassNote(deleteClassNoteRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(deleteClassNoteRequestDTO, session);
+
+        verify(classesService).performDeleteClassNote(deleteClassNoteRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetClassNoteFile() throws ClassesServiceException {
+
+        GetClassNoteFileRequestDTO getClassNoteFileRequestDTO = new GetClassNoteFileRequestDTO(1L, "classId", "note");
+
+        when(classesService.performGetClassNoteFile(getClassNoteFileRequestDTO, session)).thenReturn(new GetClassNoteFileResponseDTO(1L, new byte[1]));
+
+        Response resp = messageHandler.handleMessage(getClassNoteFileRequestDTO, session);
+
+        verify(classesService).performGetClassNoteFile(getClassNoteFileRequestDTO, session);
+        assertInstanceOf(GetClassNoteFileResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetClassNoteFileError() throws ClassesServiceException {
+
+        GetClassNoteFileRequestDTO getClassNoteFileRequestDTO = new GetClassNoteFileRequestDTO(1L, "classId", "note");
+
+        when(classesService.performGetClassNoteFile(getClassNoteFileRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(getClassNoteFileRequestDTO, session);
+
+        verify(classesService).performGetClassNoteFile(getClassNoteFileRequestDTO, session);
         assertInstanceOf(ErrorResponseDTO.class, resp);
     }
 }

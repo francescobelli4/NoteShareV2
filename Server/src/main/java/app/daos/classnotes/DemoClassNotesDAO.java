@@ -15,7 +15,14 @@ public class DemoClassNotesDAO implements ClassNotesDAO {
     @Override
     public boolean add(ClassNoteEntity classNoteEntity) {
         classNotes.computeIfAbsent(classNoteEntity.classId(), _ -> new ArrayList<>());
-        return classNotes.get(classNoteEntity.classId()).add(classNoteEntity);
+
+        List<ClassNoteEntity> thisClassNotes = classNotes.get(classNoteEntity.classId());
+
+        for (ClassNoteEntity classNote : thisClassNotes) {
+            if (Objects.equals(classNote.id(), classNoteEntity.id())) return false;
+        }
+
+        return thisClassNotes.add(classNoteEntity);
     }
 
     @Override

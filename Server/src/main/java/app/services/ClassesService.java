@@ -5,7 +5,6 @@ import app.daos.classnotes.ClassNotesDAO;
 import app.daos.files.FilesDAO;
 import app.entities.ClassEntity;
 import app.entities.ClassNoteEntity;
-import app.entities.ClassParticipationEntity;
 import app.exceptions.ClassesServiceException;
 import app.network.Session;
 import dtos.*;
