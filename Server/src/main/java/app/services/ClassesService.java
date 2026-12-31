@@ -29,6 +29,13 @@ public class ClassesService {
         this.filesDAO = filesDAO;
     }
 
+    /**
+     * This function should retrieve a ClassNoteEntity's PDF file and send it to the client
+     * @param getClassNoteFileRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a GetClassNoteFileResponseDTO containing the PDF file
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performGetClassNoteFile(GetClassNoteFileRequestDTO getClassNoteFileRequestDTO, Session userSession) throws ClassesServiceException {
 
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
@@ -46,6 +53,13 @@ public class ClassesService {
         return new GetClassNoteFileResponseDTO(getClassNoteFileRequestDTO.requestId(), file);
     }
 
+    /**
+     * This function should delete a class note from a class. It should also delete the PDF file.
+     * @param deleteClassNoteRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a DeleteClassNoteResponseDTO that confirms the deletion to the client
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performDeleteClassNote(DeleteClassNoteRequestDTO deleteClassNoteRequestDTO, Session userSession) throws ClassesServiceException {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.UPLOAD_NOTES_IN_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_ADD_NOTES_IN_CLASSES);
@@ -64,6 +78,13 @@ public class ClassesService {
         return new DeleteClassNoteResponseDTO(deleteClassNoteRequestDTO.requestId());
     }
 
+    /**
+     * This function should add a new ClassNoteEntity to the specified class and save its PDF file
+     * @param addClassNoteRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a AddClassNoteResponseDTO to confirm the operation
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performAddClassNote(AddClassNoteRequestDTO addClassNoteRequestDTO, Session userSession) throws ClassesServiceException {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.UPLOAD_NOTES_IN_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_ADD_NOTES_IN_CLASSES);
@@ -93,6 +114,13 @@ public class ClassesService {
         return new AddClassNoteResponseDTO(addClassNoteRequestDTO.requestId());
     }
 
+    /**
+     * This function should retrieve a class' data (class details + class notes details) to the client.
+     * @param getClassDataRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a GetClassDataResponseDTO containing the details
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performGetClassData(GetClassDataRequestDTO getClassDataRequestDTO, Session userSession) throws ClassesServiceException {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.JOIN_CLASSES) && !userSession.hasPermission(Permission.MANAGE_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_CREATE_CLASSES);
@@ -122,6 +150,13 @@ public class ClassesService {
         return new GetClassDataResponseDTO(getClassDataRequestDTO.requestId(), selectedClassDTO, classNotesDTOs);
     }
 
+    /**
+     * This function should create a new ClassEntity.
+     * @param createClassRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a CreateClassResponseDTO to confirm the operation
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performCreateClass(CreateClassRequestDTO createClassRequestDTO, Session userSession) throws ClassesServiceException {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.CREATE_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_CREATE_CLASSES);
@@ -141,6 +176,13 @@ public class ClassesService {
         return new CreateClassResponseDTO(createClassRequestDTO.requestId(), id);
     }
 
+    /**
+     * This function should retrieve a list of this user's created classes to the client.
+     * @param getCreatedClassesRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a GetCreatedClassesResponseDTO with the list of created classes
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performGetCreatedClasses(GetCreatedClassesRequestDTO getCreatedClassesRequestDTO, Session userSession) throws ClassesServiceException {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.CREATE_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_CREATE_CLASSES);
@@ -158,6 +200,13 @@ public class ClassesService {
         return new GetCreatedClassesResponseDTO(getCreatedClassesRequestDTO.requestId(), dtos);
     }
 
+    /**
+     * This function should delete a class and its contents
+     * @param deleteClassRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a DeleteClassResponseDTO to confirm the operation
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performDeleteClass(DeleteClassRequestDTO deleteClassRequestDTO, Session userSession) throws ClassesServiceException {
 
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
