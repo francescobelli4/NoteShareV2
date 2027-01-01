@@ -224,6 +224,19 @@ public class FxExplorerController implements GraphicController {
                 });
     }
 
+    public void onMyClassesModeSet() {
+        classesController.performGetJoinedClasses()
+                .exceptionally(error -> {
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+
+                    if (cause instanceof ClassException classException) {
+                        notificationController.showError(errorTitle, Locales.getErrorLabel(classException.getClassError()));
+                    }
+
+                    return null;
+                });
+    }
+
     private void openViewer(File file) {
 
         Platform.runLater(() -> {

@@ -77,7 +77,8 @@ public class FxViewFactory {
                 this::createFxBoughtNotesExplorerTopBarView,
                 this::createFxUsersExplorerTopBarView,
                 this::createFxReportedNotesExplorerTopBarView,
-                this::createFxManageClassesExplorerTopBarView
+                this::createFxManageClassesExplorerTopBarView,
+                this::createFxMyClassesExplorerTopBarView
         );
     }
 
@@ -114,6 +115,11 @@ public class FxViewFactory {
     public FxManageClassesExplorerTopBarView createFxManageClassesExplorerTopBarView() {
         FxManageClassesExplorerTopBarController graphicsController = new FxManageClassesExplorerTopBarController(this, navigator, appControllers.classesController(), appControllers.notificationController());
         return new FxManageClassesExplorerTopBarView(graphicsController, models.explorerModel(), models.classesModel());
+    }
+
+    public FxMyClassesExplorerTopBarView createFxMyClassesExplorerTopBarView() {
+        FxMyClassesExplorerTopBarController graphicsController = new FxMyClassesExplorerTopBarController(this, navigator, appControllers.classesController(), appControllers.notificationController());
+        return new FxMyClassesExplorerTopBarView(graphicsController, models.explorerModel(), models.classesModel());
     }
 
     public FxNotificationView createFxNotificationView() {

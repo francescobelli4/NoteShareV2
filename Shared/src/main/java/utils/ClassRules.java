@@ -2,8 +2,10 @@ package utils;
 
 import errors.AddClassNoteError;
 import errors.CreateClassError;
+import errors.JoinClassError;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public class ClassRules {
     public static final int CLASS_NAME_MAX = 20;
@@ -49,6 +51,15 @@ public class ClassRules {
         if (file == null || file.length == 0) return Optional.of(AddClassNoteError.FILE_NON_VALID);
         if (!isPDF(file)) return Optional.of(AddClassNoteError.FILE_NOT_A_PDF);
         if (file.length > MAX_FILE_SIZE) return Optional.of(AddClassNoteError.FILE_TOO_LARGE);
+
+        return Optional.empty();
+    }
+
+    public static Optional<JoinClassError> isClassIdValid(String id) {
+        String comparingUUID = UUID.randomUUID().toString();
+
+        if (id == null || id.isEmpty()) return Optional.of(JoinClassError.ID_NULL);
+        if (id.length() != comparingUUID.length()) return Optional.of(JoinClassError.ID_NOT_VALID);
 
         return Optional.empty();
     }

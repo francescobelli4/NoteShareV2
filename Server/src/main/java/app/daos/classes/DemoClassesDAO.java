@@ -40,6 +40,31 @@ public class DemoClassesDAO implements ClassesDAO {
     }
 
     @Override
+    public boolean addParticipant(ClassParticipationEntity classParticipationEntity) {
+
+        if (get(classParticipationEntity.classId()) == null) return false;
+
+        List<ClassParticipationEntity> classParticipations = participations.get(classParticipationEntity.classId());
+        if (classParticipations == null) return false;
+
+        if (participates(classParticipationEntity.classId(), classParticipationEntity.username())) return false;
+
+        return classParticipations.add(classParticipationEntity);
+    }
+
+    @Override
+    public boolean removeParticipant(String classId, String username) {
+        if (get(classId) == null) return false;
+
+        List<ClassParticipationEntity> classParticipations = participations.get(classId);
+        if (classParticipations == null) return false;
+
+        if (!participates(classId, username)) return false;
+
+        return classParticipations.removeIf(classParticipationEntity -> Objects.equals(classParticipationEntity.username(), username));
+    }
+
+    @Override
     public List<ClassEntity> getTeacherClasses(String username) {
 
         List<ClassEntity> createdClasses = new ArrayList<>();
@@ -49,6 +74,18 @@ public class DemoClassesDAO implements ClassesDAO {
         });
 
         return List.copyOf(createdClasses);
+    }
+
+    @Override
+    public List<ClassEntity> getJoinedClasses(String username) {
+
+        List<ClassEntity> joinedClasses = new ArrayList<>();
+
+        classes.forEach((classId, classEntity) -> getParticipants(classId).forEach(classParticipationEntity -> {
+            if (Objects.equals(classParticipationEntity.username(), username)) joinedClasses.add(classEntity);
+        }));
+
+        return List.copyOf(joinedClasses);
     }
 
     @Override

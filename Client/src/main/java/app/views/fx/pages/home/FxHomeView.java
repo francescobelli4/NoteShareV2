@@ -99,6 +99,10 @@ public class FxHomeView extends FxView<FxHomeViewController> implements UserMode
             updateUI(() -> navBarUpdate(manageClassesButton));
             controller.onManageClassesButtonClicked();
         });
+        myClassesButton.setOnAction(_ -> {
+            updateUI(() -> navBarUpdate(myClassesButton));
+            controller.onMyClassesButtonClicked();
+        });
 
         controller.tryLoginUsingToken();
 

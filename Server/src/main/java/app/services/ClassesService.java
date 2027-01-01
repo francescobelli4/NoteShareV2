@@ -5,6 +5,7 @@ import app.daos.classnotes.ClassNotesDAO;
 import app.daos.files.FilesDAO;
 import app.entities.ClassEntity;
 import app.entities.ClassNoteEntity;
+import app.entities.ClassParticipationEntity;
 import app.exceptions.ClassesServiceException;
 import app.network.Session;
 import dtos.*;
@@ -224,5 +225,54 @@ public class ClassesService {
         if (!classesDAO.delete(deleteClassRequestDTO.classId())) throw new ClassesServiceException(ClassesServiceError.FAILED_DELETING_CLASS);
 
         return new DeleteClassResponseDTO(deleteClassRequestDTO.requestId());
+    }
+
+    public Response performJoinClass(JoinClassRequestDTO joinClassRequestDTO, Session userSession) throws ClassesServiceException {
+        if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
+        if (!userSession.hasPermission(Permission.JOIN_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_JOIN_CLASSES);
+
+        ClassEntity classEntity = classesDAO.get(joinClassRequestDTO.classId());
+        if (classEntity == null) throw new ClassesServiceException(ClassesServiceError.CLASS_NOT_FOUND);
+
+        if (classesDAO.participates(joinClassRequestDTO.classId(), userSession.getUsername())) throw new ClassesServiceException(ClassesServiceError.USER_ALREADY_PARTICIPATES);
+
+        ClassParticipationEntity classParticipationEntity = new ClassParticipationEntity(
+                joinClassRequestDTO.classId(),
+                userSession.getUsername()
+        );
+
+        if (!classesDAO.addParticipant(classParticipationEntity)) throw new ClassesServiceException(ClassesServiceError.FAILED_ADDING_PARTICIPATION);
+
+        return new JoinClassResponseDTO(joinClassRequestDTO.requestId());
+    }
+
+    public Response performGetJoinedClasses(GetJoinedClassesRequestDTO getJoinedClassesRequestDTO, Session userSession) throws ClassesServiceException {
+        if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
+        if (!userSession.hasPermission(Permission.JOIN_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_JOIN_CLASSES);
+
+        List<ClassDTO> classDTOS = new ArrayList<>();
+        for (ClassEntity classEntity : classesDAO.getJoinedClasses(userSession.getUsername())) {
+            classDTOS.add(new ClassDTO(
+                    classEntity.id(),
+                    classEntity.name(),
+                    classEntity.teacherUsername()
+            ));
+        }
+
+        return new GetJoinedClassesResponseDTO(getJoinedClassesRequestDTO.requestId(), classDTOS);
+    }
+
+    public Response performQuitClass(QuitClassRequestDTO quitClassRequestDTO, Session userSession) throws ClassesServiceException {
+        if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
+        if (!userSession.hasPermission(Permission.JOIN_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_JOIN_CLASSES);
+
+        ClassEntity classEntity = classesDAO.get(quitClassRequestDTO.classId());
+        if (classEntity == null) throw new ClassesServiceException(ClassesServiceError.CLASS_NOT_FOUND);
+
+        if (!classesDAO.participates(classEntity.id(), userSession.getUsername())) throw new ClassesServiceException(ClassesServiceError.USER_DOES_NOT_PARTICIPATE);
+
+        if (!classesDAO.removeParticipant(classEntity.id(), userSession.getUsername())) throw new ClassesServiceException(ClassesServiceError.FAILED_REMOVING_PARTICIPATION);
+
+        return new QuitClassResponseDTO(quitClassRequestDTO.requestId());
     }
 }

@@ -211,7 +211,7 @@ public class ClassesController {
 
                            classesModel.setSelectedClass(selectedClass, selectedClassNotes);
 
-                           if (inManageClassesMode()) explorerModel.setItems(selectedClassNotes);
+                           if (inManageClassesMode() || inMyClassesMode()) explorerModel.setItems(selectedClassNotes);
                        }
                        case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
                        default -> throw new IllegalStateException("Unexpected Response");
@@ -280,7 +280,77 @@ public class ClassesController {
         return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
                 .thenAccept(response -> {
                     switch (response) {
-                        case DeleteClassResponseDTO _ -> {/* No-op */ }
+                        case DeleteClassResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
+    }
+
+    public CompletableFuture<Void> performJoinClass(String classId) {
+        JoinClassRequestDTO request = new JoinClassRequestDTO(
+                ConnectionManager.nextRequestId(),
+                classId
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case JoinClassResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
+    }
+
+    public CompletableFuture<Void> performQuitSelectedClass() throws ClassException {
+
+        ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
+
+        if (!(selectedItem instanceof ClassEntity classEntity)) throw new ClassException(ClassesServiceError.ITEM_IS_NOT_A_CLASS_ENTITY);
+
+        return performQuitClass(classEntity.getId());
+    }
+
+    public CompletableFuture<Void> performQuitClass(String classId) {
+        QuitClassRequestDTO request = new QuitClassRequestDTO(
+                ConnectionManager.nextRequestId(),
+                classId
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case QuitClassResponseDTO _ -> { /* No-op */ }
+                        case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
+                        default -> throw new IllegalStateException("Unexpected Response");
+                    }
+                });
+    }
+
+    public CompletableFuture<Void> performGetJoinedClasses() {
+        GetJoinedClassesRequestDTO request = new GetJoinedClassesRequestDTO(
+                ConnectionManager.nextRequestId()
+        );
+
+        return ConnectionManager.sendAsync(request).orTimeout(10, TimeUnit.SECONDS)
+                .thenAccept(response -> {
+                    switch (response) {
+                        case GetJoinedClassesResponseDTO getJoinedClassesResponseDTO -> {
+
+                            List<ClassEntity> joinedClasses = new ArrayList<>();
+                            for (ClassDTO createdClassDTO : getJoinedClassesResponseDTO.joinedClasses()) {
+                                joinedClasses.add(new ClassEntity(
+                                        createdClassDTO.id(),
+                                        createdClassDTO.name(),
+                                        createdClassDTO.teacherUsername()
+                                ));
+                            }
+
+                            classesModel.setClasses(joinedClasses);
+
+                            if (inMyClassesMode()) explorerModel.setItems(joinedClasses);
+                        }
                         case ErrorResponseDTO error -> throw new ClassException((ClassError) error.error());
                         default -> throw new IllegalStateException("Unexpected Response");
                     }
@@ -301,5 +371,9 @@ public class ClassesController {
 
     private boolean inManageClassesMode() {
         return explorerModel.getMode() == ExplorerMode.MANAGE_CLASSES;
+    }
+
+    private boolean inMyClassesMode() {
+        return explorerModel.getMode() == ExplorerMode.MY_CLASSES;
     }
 }

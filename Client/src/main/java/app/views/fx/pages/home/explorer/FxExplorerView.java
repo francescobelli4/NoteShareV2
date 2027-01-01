@@ -30,6 +30,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
     private final Supplier<FxUsersExplorerTopBarView> usersExplorerTopBarViewSupplier;
     private final Supplier<FxReportedNotesExplorerTopBarView> reportedNotesExplorerTopBarViewSupplier;
     private final Supplier<FxManageClassesExplorerTopBarView> manageClassesExplorerTopBarViewSupplier;
+    private final Supplier<FxMyClassesExplorerTopBarView> myClassesExplorerTopBarViewSupplier;
     private FxView<?> topBarView;
     private ExplorerMode currentMode;
 
@@ -52,7 +53,8 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
             Supplier<FxBoughtNotesExplorerTopBarView> boughtNotesExplorerTopBarViewSupplier,
             Supplier<FxUsersExplorerTopBarView> usersExplorerTopBarViewSupplier,
             Supplier<FxReportedNotesExplorerTopBarView> reportedNotesExplorerTopBarViewSupplier,
-            Supplier<FxManageClassesExplorerTopBarView> manageClassesExplorerTopBarViewSupplier
+            Supplier<FxManageClassesExplorerTopBarView> manageClassesExplorerTopBarViewSupplier,
+            Supplier<FxMyClassesExplorerTopBarView> myClassesExplorerTopBarViewSupplier
     )
     {
         super(controller);
@@ -65,6 +67,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
         this.usersExplorerTopBarViewSupplier = usersExplorerTopBarViewSupplier;
         this.reportedNotesExplorerTopBarViewSupplier = reportedNotesExplorerTopBarViewSupplier;
         this.manageClassesExplorerTopBarViewSupplier = manageClassesExplorerTopBarViewSupplier;
+        this.myClassesExplorerTopBarViewSupplier = myClassesExplorerTopBarViewSupplier;
     }
 
     @Override
@@ -143,6 +146,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
                 case USERS -> controller.onUsersModeSet();
                 case REPORTED_LISTINGS -> controller.onReportedNotesModeSet();
                 case MANAGE_CLASSES -> controller.onManageClassesModeSet();
+                case MY_CLASSES -> controller.onMyClassesModeSet();
                 default -> {
                     // No-op
                 }
@@ -170,6 +174,7 @@ public class FxExplorerView extends FxView<FxExplorerController> implements Expl
             case USERS -> setTopBar(usersExplorerTopBarViewSupplier.get());
             case REPORTED_LISTINGS -> setTopBar(reportedNotesExplorerTopBarViewSupplier.get());
             case MANAGE_CLASSES -> setTopBar(manageClassesExplorerTopBarViewSupplier.get());
+            case MY_CLASSES -> setTopBar(myClassesExplorerTopBarViewSupplier.get());
             default -> clearTopBar();
         }
     }
