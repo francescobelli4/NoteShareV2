@@ -2,9 +2,11 @@ package utils;
 
 import errors.AddClassNoteError;
 import errors.CreateClassError;
+import errors.JoinClassError;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -125,5 +127,19 @@ class ClassRulesTest {
         Optional<AddClassNoteError> lenErr = ClassRules.isFileValid(file);
         assertTrue(lenErr.isPresent());
         assertEquals(AddClassNoteError.FILE_TOO_LARGE, lenErr.get());
+    }
+
+    @Test
+    void isClassIdValid() {
+        Optional<JoinClassError> nullErr = ClassRules.isClassIdValid(null);
+        assertTrue(nullErr.isPresent());
+        assertEquals(JoinClassError.ID_NULL, nullErr.get());
+
+        Optional<JoinClassError> lenErr = ClassRules.isClassIdValid("dsadasdasdas");
+        assertTrue(lenErr.isPresent());
+        assertEquals(JoinClassError.ID_NOT_VALID, lenErr.get());
+
+        Optional<JoinClassError> ok = ClassRules.isClassIdValid(UUID.randomUUID().toString());
+        assertFalse(ok.isPresent());
     }
 }

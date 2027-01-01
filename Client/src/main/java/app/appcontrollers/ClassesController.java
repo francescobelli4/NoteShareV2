@@ -287,6 +287,11 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This function should add a participation to a class for this user.
+     * @param classId the class' id
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     */
     public CompletableFuture<Void> performJoinClass(String classId) {
         JoinClassRequestDTO request = new JoinClassRequestDTO(
                 ConnectionManager.nextRequestId(),
@@ -303,6 +308,11 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This function should remove this user's participation from the selected class
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     * @throws ClassException in case selected item is not a class
+     */
     public CompletableFuture<Void> performQuitSelectedClass() throws ClassException {
 
         ExplorerItemEntity selectedItem = explorerModel.getSelectedItem();
@@ -312,6 +322,11 @@ public class ClassesController {
         return performQuitClass(classEntity.getId());
     }
 
+    /**
+     * This function should remove this user's participation from the class specified by classId
+     * @param classId the class' id
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     */
     public CompletableFuture<Void> performQuitClass(String classId) {
         QuitClassRequestDTO request = new QuitClassRequestDTO(
                 ConnectionManager.nextRequestId(),
@@ -328,6 +343,10 @@ public class ClassesController {
                 });
     }
 
+    /**
+     * This function should retrieve a list of this user's joined classes from the server
+     * @return a CompletableFuture<Void> used by the view to show possible errors
+     */
     public CompletableFuture<Void> performGetJoinedClasses() {
         GetJoinedClassesRequestDTO request = new GetJoinedClassesRequestDTO(
                 ConnectionManager.nextRequestId()

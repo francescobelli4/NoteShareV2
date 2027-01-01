@@ -930,4 +930,282 @@ class ClassesServiceTest {
         ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performDeleteClass(request, userSession));
         assertEquals(ClassesServiceError.FAILED_DELETING_CLASS, e.getClassError());
     }
+
+    @Test
+    void performJoinClass() throws ClassesServiceException {
+        JoinClassRequestDTO request = new JoinClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        ClassEntity selectedClass = new ClassEntity(
+                "classId",
+                "className",
+                "teacher"
+        );
+        when(classesDAO.get(anyString())).thenReturn(selectedClass);
+
+        when(classesDAO.participates(anyString(), anyString())).thenReturn(false);
+        when(classesDAO.addParticipant(any())).thenReturn(true);
+
+        JoinClassResponseDTO response = assertInstanceOf(JoinClassResponseDTO.class, classesService.performJoinClass(request, userSession));
+        assertEquals(request.requestId(), response.requestId());
+    }
+
+    @Test
+    void performJoinClass_UserNotLoggedIn() {
+        JoinClassRequestDTO request = new JoinClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performJoinClass(request, userSession));
+        assertEquals(ClassesServiceError.USER_NOT_LOGGED_IN, e.getClassError());
+    }
+
+    @Test
+    void performJoinClass_UserCanNotJoinClasses() {
+        JoinClassRequestDTO request = new JoinClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.MODERATOR);
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performJoinClass(request, userSession));
+        assertEquals(ClassesServiceError.USER_CAN_NOT_JOIN_CLASSES, e.getClassError());
+    }
+
+    @Test
+    void performJoinClass_ClassNotFound() {
+        JoinClassRequestDTO request = new JoinClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        when(classesDAO.get(anyString())).thenReturn(null);
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performJoinClass(request, userSession));
+        assertEquals(ClassesServiceError.CLASS_NOT_FOUND, e.getClassError());
+    }
+
+    @Test
+    void performJoinClass_UserAlreadyParticipates() {
+        JoinClassRequestDTO request = new JoinClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        ClassEntity selectedClass = new ClassEntity(
+                "classId",
+                "className",
+                "teacher"
+        );
+        when(classesDAO.get(anyString())).thenReturn(selectedClass);
+
+        when(classesDAO.participates(anyString(), anyString())).thenReturn(true);
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performJoinClass(request, userSession));
+        assertEquals(ClassesServiceError.USER_ALREADY_PARTICIPATES, e.getClassError());
+    }
+
+    @Test
+    void performJoinClass_FailedAddingParticipations() {
+        JoinClassRequestDTO request = new JoinClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        ClassEntity selectedClass = new ClassEntity(
+                "classId",
+                "className",
+                "teacher"
+        );
+        when(classesDAO.get(anyString())).thenReturn(selectedClass);
+
+        when(classesDAO.participates(anyString(), anyString())).thenReturn(false);
+        when(classesDAO.addParticipant(any())).thenReturn(false);
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performJoinClass(request, userSession));
+        assertEquals(ClassesServiceError.FAILED_ADDING_PARTICIPATION, e.getClassError());
+    }
+
+    @Test
+    void performGetJoinedClasses() throws ClassesServiceException {
+        GetJoinedClassesRequestDTO request = new GetJoinedClassesRequestDTO(
+                1L
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        ClassEntity joinedClass = new ClassEntity(
+                "classId",
+                "className",
+                "teacher"
+        );
+        when(classesDAO.getJoinedClasses(anyString())).thenReturn(List.of(joinedClass));
+
+        GetJoinedClassesResponseDTO response = assertInstanceOf(GetJoinedClassesResponseDTO.class, classesService.performGetJoinedClasses(request, userSession));
+        assertEquals(request.requestId(), response.requestId());
+        assertEquals(1, response.joinedClasses().size());
+        ClassDTO classDTO = response.joinedClasses().getFirst();
+        assertEquals(joinedClass.id(), classDTO.id());
+        assertEquals(joinedClass.name(), classDTO.name());
+        assertEquals(joinedClass.teacherUsername(), classDTO.teacherUsername());
+    }
+
+    @Test
+    void performGetJoinedClasses_UserNotLoggedIn() {
+        GetJoinedClassesRequestDTO request = new GetJoinedClassesRequestDTO(
+                1L
+        );
+
+        Session userSession = new Session();
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performGetJoinedClasses(request, userSession));
+        assertEquals(ClassesServiceError.USER_NOT_LOGGED_IN, e.getClassError());
+    }
+
+    @Test
+    void performGetJoinedClasses_UserCanNotJoinClasses() {
+        GetJoinedClassesRequestDTO request = new GetJoinedClassesRequestDTO(
+                1L
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.MODERATOR);
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performGetJoinedClasses(request, userSession));
+        assertEquals(ClassesServiceError.USER_CAN_NOT_JOIN_CLASSES, e.getClassError());
+    }
+
+    @Test
+    void performQuitClass() throws ClassesServiceException {
+        QuitClassRequestDTO request = new QuitClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        ClassEntity selectedClass = new ClassEntity(
+                "classId",
+                "className",
+                "teacher"
+        );
+        when(classesDAO.get(anyString())).thenReturn(selectedClass);
+
+        when(classesDAO.participates(anyString(), anyString())).thenReturn(true);
+        when(classesDAO.removeParticipant(anyString(), anyString())).thenReturn(true);
+
+        QuitClassResponseDTO response = assertInstanceOf(QuitClassResponseDTO.class, classesService.performQuitClass(request, userSession));
+        assertEquals(request.requestId(), response.requestId());
+    }
+
+    @Test
+    void performQuitClass_UserNotLoggedIn() {
+        QuitClassRequestDTO request = new QuitClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performQuitClass(request, userSession));
+        assertEquals(ClassesServiceError.USER_NOT_LOGGED_IN, e.getClassError());
+    }
+
+    @Test
+    void performQuitClass_UserCanNotJoinClasses() {
+        QuitClassRequestDTO request = new QuitClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.MODERATOR);
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performQuitClass(request, userSession));
+        assertEquals(ClassesServiceError.USER_CAN_NOT_JOIN_CLASSES, e.getClassError());
+    }
+
+    @Test
+    void performQuitClass_ClassNotFound() {
+        QuitClassRequestDTO request = new QuitClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        when(classesDAO.get(anyString())).thenReturn(null);
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performQuitClass(request, userSession));
+        assertEquals(ClassesServiceError.CLASS_NOT_FOUND, e.getClassError());
+    }
+
+    @Test
+    void performQuitClass_UserDoesNotParticipate() {
+        QuitClassRequestDTO request = new QuitClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        ClassEntity selectedClass = new ClassEntity(
+                "classId",
+                "className",
+                "teacher"
+        );
+        when(classesDAO.get(anyString())).thenReturn(selectedClass);
+
+        when(classesDAO.participates(anyString(), anyString())).thenReturn(false);
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performQuitClass(request, userSession));
+        assertEquals(ClassesServiceError.USER_DOES_NOT_PARTICIPATE, e.getClassError());
+    }
+
+    @Test
+    void performQuitClass_FailedRemovingParticipation() {
+        QuitClassRequestDTO request = new QuitClassRequestDTO(
+                1L,
+                "classId"
+        );
+
+        Session userSession = new Session();
+        userSession.logIn("username", Role.STUDENT);
+
+        ClassEntity selectedClass = new ClassEntity(
+                "classId",
+                "className",
+                "teacher"
+        );
+        when(classesDAO.get(anyString())).thenReturn(selectedClass);
+
+        when(classesDAO.participates(anyString(), anyString())).thenReturn(true);
+        when(classesDAO.removeParticipant(anyString(), anyString())).thenReturn(false);
+
+        ClassesServiceException e = assertThrows(ClassesServiceException.class, () -> classesService.performQuitClass(request, userSession));
+        assertEquals(ClassesServiceError.FAILED_REMOVING_PARTICIPATION, e.getClassError());
+    }
 }

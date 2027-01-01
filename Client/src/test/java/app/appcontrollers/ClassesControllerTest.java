@@ -408,6 +408,92 @@ class ClassesControllerTest {
         assertEquals(DeleteClassError.ITEM_IS_NOT_CLASSENTITY, e.getClassError());
     }
 
+    @Test
+    void performJoinClass() {
+
+        JoinClassResponseDTO response = new JoinClassResponseDTO(1L);
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(JoinClassRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            assertDoesNotThrow(classesController.performJoinClass("classId")::join);
+        }
+    }
+
+    @Test
+    void performQuitSelectedClass() {
+
+        ClassEntity selectedItem = new ClassEntity(
+                "id",
+                "name",
+                "teacher"
+        );
+
+        when(explorerModel.getSelectedItem()).thenReturn(selectedItem);
+
+        QuitClassResponseDTO response = new QuitClassResponseDTO(1L);
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(QuitClassRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            assertDoesNotThrow(classesController.performQuitSelectedClass()::join);
+        }
+    }
+
+    @Test
+    void performQuitSelectedClass_ItemIsNotAClassEntity() {
+
+        ClassNoteEntity selectedItem = new ClassNoteEntity(
+                "id",
+                "name",
+                "teacher"
+        );
+
+        when(explorerModel.getSelectedItem()).thenReturn(selectedItem);
+
+        ClassException e = assertThrows(ClassException.class, () -> classesController.performQuitSelectedClass());
+        assertEquals(ClassesServiceError.ITEM_IS_NOT_A_CLASS_ENTITY, e.getClassError());
+    }
+
+    @Test
+    void performGetJoinedClasses() {
+        ClassDTO classDTO = new ClassDTO(
+                "id",
+                "name",
+                "teacher"
+        );
+        List<ClassDTO> classDTOS = List.of(classDTO);
+
+        GetJoinedClassesResponseDTO response = new GetJoinedClassesResponseDTO(
+                1L,
+                classDTOS
+        );
+
+        when(explorerModel.getMode()).thenReturn(ExplorerMode.MY_CLASSES);
+
+        try (MockedStatic<ConnectionManager> mockedCM = mockStatic(ConnectionManager.class)) {
+
+            mockedCM.when(ConnectionManager::nextRequestId).thenReturn(1L);
+            mockedCM.when(() -> ConnectionManager.sendAsync(any(GetJoinedClassesRequestDTO.class))).thenReturn(CompletableFuture.completedFuture(response));
+
+            assertDoesNotThrow(classesController.performGetJoinedClasses()::join);
+
+            ArgumentCaptor<List<ClassEntity>> captor = ArgumentCaptor.forClass(List.class);
+
+            verify(classesModel).setClasses(captor.capture());
+            verify(explorerModel).setItems(captor.capture());
+
+            List<ClassEntity> createdClasses = captor.getValue();
+            assertEquals(1, createdClasses.size());
+            ClassEntity createdClass = createdClasses.getFirst();
+            assertEquals(classDTO.id(), createdClass.getId());
+            assertEquals(classDTO.name(), createdClass.getName());
+            assertEquals(classDTO.teacherUsername(), createdClass.getTeacherUsername());
+        }
+    }
 
     @Test
     void resetSelectedClass() {

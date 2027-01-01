@@ -60,7 +60,8 @@
             **/AddClassNoteError.java,
             **/ClassesServiceError.java,
             **/CreateClassError.java,
-            **/DeleteClassError.java
+            **/DeleteClassError.java,
+            **/JoinClassError.java
         </sonar.coverage.exclusions>
         <!-- Excluding views from code duplication checks -->
         <sonar.cpd.exclusions>**/views/fx/**</sonar.cpd.exclusions>

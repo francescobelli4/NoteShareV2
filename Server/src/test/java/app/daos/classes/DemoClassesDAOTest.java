@@ -1,6 +1,7 @@
 package app.daos.classes;
 
 import app.entities.ClassEntity;
+import app.entities.ClassParticipationEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -72,5 +73,56 @@ class DemoClassesDAOTest {
         assertEquals(createdClass.id(), createdEnt.id());
         assertEquals(createdClass.name(), createdEnt.name());
         assertEquals(createdClass.teacherUsername(), createdEnt.teacherUsername());
+    }
+
+    @Test
+    void add_removeParticipant() {
+        ClassEntity classEntity = new ClassEntity(
+                "classId",
+                "className",
+                "teacher"
+        );
+
+        demoClassesDAO.create(classEntity);
+
+        ClassParticipationEntity classParticipationEntity = new ClassParticipationEntity(
+                "classId",
+                "username"
+        );
+
+        assertFalse(demoClassesDAO.removeParticipant("classId", "username"));
+        assertTrue(demoClassesDAO.addParticipant(classParticipationEntity));
+
+        assertTrue(demoClassesDAO.participates("classId", "username"));
+
+        assertFalse(demoClassesDAO.addParticipant(classParticipationEntity));
+        assertTrue(demoClassesDAO.removeParticipant("classId", "username"));
+        assertFalse(demoClassesDAO.participates("classId", "username"));
+    }
+
+    @Test
+    void getJoinedClasses() {
+        ClassEntity classEntity = new ClassEntity(
+                "classId",
+                "className",
+                "teacher"
+        );
+
+        demoClassesDAO.create(classEntity);
+
+        ClassParticipationEntity classParticipationEntity = new ClassParticipationEntity(
+                "classId",
+                "username"
+        );
+
+        assertTrue(demoClassesDAO.addParticipant(classParticipationEntity));
+
+        List<ClassEntity> joinedClasses = demoClassesDAO.getJoinedClasses("username");
+
+        assertEquals(1, joinedClasses.size());
+        ClassEntity joinedClass = joinedClasses.getFirst();
+        assertEquals(classEntity.id(), joinedClass.id());
+        assertEquals(classEntity.name(), joinedClass.name());
+        assertEquals(classEntity.teacherUsername(), joinedClass.teacherUsername());
     }
 }

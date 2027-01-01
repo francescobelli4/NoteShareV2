@@ -709,4 +709,82 @@ class MessageHandlerTest {
         verify(classesService).performGetClassNoteFile(getClassNoteFileRequestDTO, session);
         assertInstanceOf(ErrorResponseDTO.class, resp);
     }
+
+    @Test
+    void handleMessage_JoinClass() throws ClassesServiceException {
+
+        JoinClassRequestDTO joinClassRequestDTO = new JoinClassRequestDTO(1L, "classId");
+
+        when(classesService.performJoinClass(joinClassRequestDTO, session)).thenReturn(new JoinClassResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(joinClassRequestDTO, session);
+
+        verify(classesService).performJoinClass(joinClassRequestDTO, session);
+        assertInstanceOf(JoinClassResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_JoinClassError() throws ClassesServiceException {
+
+        JoinClassRequestDTO joinClassRequestDTO = new JoinClassRequestDTO(1L, "classId");
+
+        when(classesService.performJoinClass(joinClassRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(joinClassRequestDTO, session);
+
+        verify(classesService).performJoinClass(joinClassRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetJoinedClasses() throws ClassesServiceException {
+
+        GetJoinedClassesRequestDTO getJoinedClassesRequestDTO = new GetJoinedClassesRequestDTO(1L);
+
+        when(classesService.performGetJoinedClasses(getJoinedClassesRequestDTO, session)).thenReturn(new GetJoinedClassesResponseDTO(1L, new ArrayList<>()));
+
+        Response resp = messageHandler.handleMessage(getJoinedClassesRequestDTO, session);
+
+        verify(classesService).performGetJoinedClasses(getJoinedClassesRequestDTO, session);
+        assertInstanceOf(GetJoinedClassesResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_GetJoinedClassesError() throws ClassesServiceException {
+
+        GetJoinedClassesRequestDTO getJoinedClassesRequestDTO = new GetJoinedClassesRequestDTO(1L);
+
+        when(classesService.performGetJoinedClasses(getJoinedClassesRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(getJoinedClassesRequestDTO, session);
+
+        verify(classesService).performGetJoinedClasses(getJoinedClassesRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QuitClass() throws ClassesServiceException {
+
+        QuitClassRequestDTO quitClassRequestDTO = new QuitClassRequestDTO(1L, "classId");
+
+        when(classesService.performQuitClass(quitClassRequestDTO, session)).thenReturn(new QuitClassResponseDTO(1L));
+
+        Response resp = messageHandler.handleMessage(quitClassRequestDTO, session);
+
+        verify(classesService).performQuitClass(quitClassRequestDTO, session);
+        assertInstanceOf(QuitClassResponseDTO.class, resp);
+    }
+
+    @Test
+    void handleMessage_QuitClassError() throws ClassesServiceException {
+
+        QuitClassRequestDTO quitClassRequestDTO = new QuitClassRequestDTO(1L, "classId");
+
+        when(classesService.performQuitClass(quitClassRequestDTO, session)).thenThrow(new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN));
+
+        Response resp = messageHandler.handleMessage(quitClassRequestDTO, session);
+
+        verify(classesService).performQuitClass(quitClassRequestDTO, session);
+        assertInstanceOf(ErrorResponseDTO.class, resp);
+    }
 }

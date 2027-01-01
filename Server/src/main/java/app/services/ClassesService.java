@@ -227,6 +227,13 @@ public class ClassesService {
         return new DeleteClassResponseDTO(deleteClassRequestDTO.requestId());
     }
 
+    /**
+     * This function should add a new participation to a class
+     * @param joinClassRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a JoinClassResponseDTO that confirms the operation
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performJoinClass(JoinClassRequestDTO joinClassRequestDTO, Session userSession) throws ClassesServiceException {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.JOIN_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_JOIN_CLASSES);
@@ -246,6 +253,13 @@ public class ClassesService {
         return new JoinClassResponseDTO(joinClassRequestDTO.requestId());
     }
 
+    /**
+     * This function should retrieve a list of this user's joined classes
+     * @param getJoinedClassesRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a GetJoinedClassesResponseDTO that contains the user's joined classes
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performGetJoinedClasses(GetJoinedClassesRequestDTO getJoinedClassesRequestDTO, Session userSession) throws ClassesServiceException {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.JOIN_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_JOIN_CLASSES);
@@ -262,6 +276,13 @@ public class ClassesService {
         return new GetJoinedClassesResponseDTO(getJoinedClassesRequestDTO.requestId(), classDTOS);
     }
 
+    /**
+     * This function should remove a participation from a class
+     * @param quitClassRequestDTO the received DTO
+     * @param userSession this client's session
+     * @return a QuitClassResponseDTO that confirms the operation
+     * @throws ClassesServiceException in case of errors
+     */
     public Response performQuitClass(QuitClassRequestDTO quitClassRequestDTO, Session userSession) throws ClassesServiceException {
         if (!userSession.isLoggedIn()) throw new ClassesServiceException(ClassesServiceError.USER_NOT_LOGGED_IN);
         if (!userSession.hasPermission(Permission.JOIN_CLASSES)) throw new ClassesServiceException(ClassesServiceError.USER_CAN_NOT_JOIN_CLASSES);
