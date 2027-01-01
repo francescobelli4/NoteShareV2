@@ -66,8 +66,20 @@ public class FxViewFactory {
     }
 
     public FxExplorerView createFxExplorerView() {
-        FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), appControllers.storeController(), appControllers.moderationController(), appControllers.notificationController(), navigator, this);
-        return new FxExplorerView(graphicsController, models.explorerModel(), models.userModel(), this::createFxLibraryExplorerTopBarView, this::createFxStoreExplorerTopBarView, this::createFxMyListingsExplorerTopBarView, this::createFxBoughtNotesExplorerTopBarView, this::createFxUsersExplorerTopBarView, this::createFxReportedNotesExplorerTopBarView);
+        FxExplorerController graphicsController = new FxExplorerController(appControllers.explorerController(), appControllers.libraryController(), appControllers.storeController(), appControllers.moderationController(), appControllers.classesController(), appControllers.notificationController(), navigator, this);
+        return new FxExplorerView(
+                graphicsController,
+                models.explorerModel(),
+                models.userModel(),
+                this::createFxLibraryExplorerTopBarView,
+                this::createFxStoreExplorerTopBarView,
+                this::createFxMyListingsExplorerTopBarView,
+                this::createFxBoughtNotesExplorerTopBarView,
+                this::createFxUsersExplorerTopBarView,
+                this::createFxReportedNotesExplorerTopBarView,
+                this::createFxManageClassesExplorerTopBarView,
+                this::createFxMyClassesExplorerTopBarView
+        );
     }
 
     public FxLibraryExplorerTopBarView createFxLibraryExplorerTopBarView() {
@@ -98,6 +110,16 @@ public class FxViewFactory {
     public FxReportedNotesExplorerTopBarView createFxReportedNotesExplorerTopBarView() {
         FxReportedNotesExplorerTopBarController graphicsController = new FxReportedNotesExplorerTopBarController(appControllers.moderationController(), appControllers.notificationController());
         return new FxReportedNotesExplorerTopBarView(graphicsController, models.explorerModel());
+    }
+
+    public FxManageClassesExplorerTopBarView createFxManageClassesExplorerTopBarView() {
+        FxManageClassesExplorerTopBarController graphicsController = new FxManageClassesExplorerTopBarController(this, navigator, appControllers.classesController(), appControllers.notificationController());
+        return new FxManageClassesExplorerTopBarView(graphicsController, models.explorerModel(), models.classesModel());
+    }
+
+    public FxMyClassesExplorerTopBarView createFxMyClassesExplorerTopBarView() {
+        FxMyClassesExplorerTopBarController graphicsController = new FxMyClassesExplorerTopBarController(this, navigator, appControllers.classesController(), appControllers.notificationController());
+        return new FxMyClassesExplorerTopBarView(graphicsController, models.explorerModel(), models.classesModel());
     }
 
     public FxNotificationView createFxNotificationView() {

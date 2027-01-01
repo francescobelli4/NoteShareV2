@@ -38,7 +38,9 @@
                     managed="false"/>
             <Button fx:id="myListingsButton" maxWidth="Infinity" styleClass="nav-button" text="%my_listings"
                     visible="false" managed="false"/>
-            <Button fx:id="sharedNotesButton" maxWidth="Infinity" styleClass="nav-button" text="%shared_notes"
+            <Button fx:id="manageClassesButton" maxWidth="Infinity" styleClass="nav-button" text="%manage_classes"
+                    visible="false" managed="false"/>
+            <Button fx:id="myClassesButton" maxWidth="Infinity" styleClass="nav-button" text="%my_classes"
                     visible="false" managed="false"/>
             <Button fx:id="usersButton" maxWidth="Infinity" styleClass="nav-button" text="%users"
                     visible="false" managed="false"/>

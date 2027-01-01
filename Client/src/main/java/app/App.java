@@ -11,6 +11,7 @@ import app.daos.notefile.DemoNoteFileDAO;
 import app.daos.notefile.NoteFileDAO;
 import app.models.Models;
 import app.models.ModelsManager;
+import app.models.classmodel.ClassesModel;
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
 import app.models.moderationmodel.ModerationModel;
@@ -66,7 +67,8 @@ public class App {
                 new NotificationModel(),
                 new ViewerModel(),
                 new StoreModel(),
-                new ModerationModel()
+                new ModerationModel(),
+                new ClassesModel()
         );
         new ModelsManager(models);
 
@@ -78,7 +80,8 @@ public class App {
                 new ViewerController(models.viewerModel()),
                 new ExplorerController(models.explorerModel()),
                 new StoreController(models.storeModel(), models.explorerModel(), models.userModel()),
-                new ModerationController(models.explorerModel(), models.moderationModel())
+                new ModerationController(models.explorerModel(), models.moderationModel()),
+                new ClassesController(models.explorerModel(), models.classesModel())
         );
 
         try {

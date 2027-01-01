@@ -3,8 +3,12 @@ package app;
 import app.config.AppConfig;
 import app.config.Mode;
 import app.daos.DAOs;
-import app.daos.listing.DemoListingFileDAO;
-import app.daos.listing.ListingFileDAO;
+import app.daos.classes.ClassesDAO;
+import app.daos.classes.DemoClassesDAO;
+import app.daos.classnotes.ClassNotesDAO;
+import app.daos.classnotes.DemoClassNotesDAO;
+import app.daos.files.DemoFilesDAO;
+import app.daos.files.FilesDAO;
 import app.daos.purchase.DemoPurchaseDAO;
 import app.daos.purchase.PurchaseDAO;
 import app.daos.store.DemoStoreDAO;
@@ -50,15 +54,19 @@ public class Server {
         UserDAO userDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoUserDAO() : null;
         WalletDAO walletDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoWalletDAO() : null;
         StoreDAO storeDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoStoreDAO() : null;
-        ListingFileDAO listingFileDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoListingFileDAO() : null;
+        FilesDAO filesDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoFilesDAO() : null;
         PurchaseDAO purchaseDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoPurchaseDAO() : null;
-        DAOs daos = new DAOs(userDAO, walletDAO, storeDAO, listingFileDAO, purchaseDAO);
+        ClassesDAO classesDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoClassesDAO() : null;
+        ClassNotesDAO classNotesDAO = APPCONFIG.mode() == Mode.DEMO ? new DemoClassNotesDAO() : null;
+        DAOs daos = new DAOs(userDAO, walletDAO, storeDAO, filesDAO, purchaseDAO, classesDAO, classNotesDAO);
 
         AuthService authService = new AuthService(daos.userDAO(), daos.walletDAO());
         WalletService walletService = new WalletService(daos.walletDAO());
-        StoreService storeService = new StoreService(daos.storeDAO(), daos.listingFileDAO(), daos.walletDAO(), daos.purchaseDAO(), usersManager);
+        StoreService storeService = new StoreService(daos.storeDAO(), daos.filesDAO(), daos.walletDAO(), daos.purchaseDAO(), usersManager);
         ModerationService moderationService = new ModerationService(daos.userDAO(), daos.storeDAO(), daos.purchaseDAO(), usersManager);
-        Services services = new Services(authService, walletService, storeService, moderationService);
+        ClassesService classesService = new ClassesService(daos.classesDAO(), daos.classNotesDAO(), daos.filesDAO());
+
+        Services services = new Services(authService, walletService, storeService, moderationService, classesService);
 
         MessageHandler messageHandler = new MessageHandler(services);
 

@@ -1,5 +1,6 @@
 package app.models;
 
+import app.models.classmodel.ClassesModel;
 import app.models.explorermodel.ExplorerModel;
 import app.models.librarymodel.LibraryModel;
 import app.models.moderationmodel.ModerationModel;
@@ -29,9 +30,10 @@ class ModelsManagerTest {
         ViewerModel viewer = mock(ViewerModel.class);
         StoreModel store = mock(StoreModel.class);
         ModerationModel moderationModel = mock(ModerationModel.class);
+        ClassesModel classesModel = mock(ClassesModel.class);
 
-        List<Model> models = List.of(userModel, wallet, explorer, library, notification, viewer, store, moderationModel);
-        Models m = new Models(userModel, wallet, explorer, library, notification, viewer, store, moderationModel);
+        List<Model> models = List.of(userModel, wallet, explorer, library, notification, viewer, store, moderationModel, classesModel);
+        Models m = new Models(userModel, wallet, explorer, library, notification, viewer, store, moderationModel, classesModel);
 
         new ModelsManager(m);
 
